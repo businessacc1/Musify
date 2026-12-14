@@ -54,13 +54,18 @@ Falls ein Upstream-Update Konflikte verursacht, die nicht automatisch loesbar si
 ### A7. Homescreen-Widgets
 - [ ] Android Widget in android/
 
-### A8. Shuffle/Repeat-Verbesserungen
-- [ ] Vorhanden: shuffleNotifier, repeatNotifier
+### A8. Shuffle/Repeat-Verbesserungen - BEREITS VORHANDEN
+- [x] Shuffle-Button + Repeat-Button (none/one/all) in now_playing_controls.dart
+- [x] shuffleNotifier / repeatNotifier in settings_manager.dart persistiert
 
 ### A9. Beatmatching/DJ-Transition (optional, API-Key noetig)
 - [ ] Spaeter
 
 ### A10. Akkuschonung (Battery Saver) - ERLEDIGT
+- [x] settings_manager.dart: batterySaverEnabled (Hive-persistiert)
+- [x] audio_service.dart: Preloading-Lookahead 3 -> 1 bei aktivem Schoner (Preloading bleibt aktiv)
+- [x] now_playing_page.dart: reines Schwarz (#000000) bei aktivem Schoner (OLED)
+- [x] settings_page.dart + app_en.arb: Schalter + Strings
 - [x] `batterySaverEnabled` Schalter in settings_manager.dart + settings_page.dart
 - [x] Preloading-Lookahead wird bei aktivem Akku-Schoner von 3 auf 1 reduziert (Funktion bleibt aktiv, weniger Netzwerk)
 - [x] Now-Playing-Hintergrund wird bei aktivem Akku-Schoner auf reines Schwarz (#000000) gesetzt (OLED-sparend)
@@ -69,11 +74,11 @@ Falls ein Upstream-Update Konflikte verursacht, die nicht automatisch loesbar si
 
 ---
 
-## Abschnitt B: Einstellungen
-- [ ] Show audio quality badge entfernen
-- [ ] Use proxy entfernen
-- [ ] Show lokal files entfernen
-- [ ] Neue Sektion "Statistiken" via listening_stats_service
+## Abschnitt B: Einstellungen - IN ARBEIT
+- [x] Show audio quality badge entfernt (settings_page.dart; Notifier bleibt in settings_manager + now_playing_artwork bestehen, nur UI entfernt)
+- [x] Use proxy entfernt (settings_page.dart)
+- [x] Show lokal files entfernt (settings_page.dart)
+- [x] Neue Sektion "Statistiken" via listening_stats_service (Jahresgesamt-Minuten + Top 3 Songs des Jahres)
 
 ## Abschnitt C: Now-Playing-Leiste
 - [ ] Like weg
