@@ -23,6 +23,7 @@ import 'package:audio_service/audio_service.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:musify/main.dart';
+import 'package:musify/services/settings_manager.dart';
 import 'package:musify/widgets/flip_card.dart';
 import 'package:musify/widgets/now_playing/bottom_actions_row.dart';
 import 'package:musify/widgets/now_playing/now_playing_artwork.dart';
@@ -53,8 +54,14 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
         : 44.0;
     final miniIconSize = screenWidth < 360 ? 18.0 : 22.0;
 
+    // Akku-Schoner: OLED-sparendes reines Schwarz als Hintergrund in der
+    // Now-Playing-Ansicht, spart besonders bei OLED-Displays Energie.
+    final backgroundColor = batterySaverEnabled.value
+        ? const Color(0xFF000000)
+        : colorScheme.surface;
+
     return Scaffold(
-      backgroundColor: colorScheme.surface,
+      backgroundColor: backgroundColor,
       body: SafeArea(
         child: GestureDetector(
           onVerticalDragEnd: (details) {

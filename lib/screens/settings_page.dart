@@ -154,6 +154,21 @@ class SettingsPage extends StatelessWidget {
           },
         ),
         ValueListenableBuilder<bool>(
+          valueListenable: batterySaverEnabled,
+          builder: (_, value, __) {
+            return CustomBar(
+              context.l10n!.batterySaver,
+              FluentIcons.battery_saver_24_regular,
+              description: context.l10n!.batterySaverDescription,
+              borderRadius: commonCustomBarRadiusLast,
+              trailing: Switch(
+                value: value,
+                onChanged: (value) => _toggleBatterySaver(context, value),
+              ),
+            );
+          },
+        ),
+        ValueListenableBuilder<bool>(
           valueListenable: wrappedEnabled,
           builder: (_, value, __) {
             return CustomBar(
@@ -567,6 +582,12 @@ class SettingsPage extends StatelessWidget {
   void _toggleCrossfade(BuildContext context, bool value) {
     addOrUpdateData<bool>('settings', 'crossfadeEnabled', value);
     crossfadeEnabled.value = value;
+    showToast(context, context.l10n!.settingChangedMsg);
+  }
+
+  void _toggleBatterySaver(BuildContext context, bool value) {
+    addOrUpdateData<bool>('settings', 'batterySaverEnabled', value);
+    batterySaverEnabled.value = value;
     showToast(context, context.l10n!.settingChangedMsg);
   }
 

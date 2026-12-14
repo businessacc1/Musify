@@ -135,6 +135,10 @@ class MusifyAudioHandler extends BaseAudioHandler implements AndroidAutoHost {
   static const int _maxConsecutiveErrors = 3;
   static const int _maxHistorySize = 50;
   static const int _queueLookahead = 3;
+  static const int _queueLookaheadBatterySaver = 1;
+
+  int get _effectiveQueueLookahead =>
+      batterySaverEnabled.value ? _queueLookaheadBatterySaver : _queueLookahead;
   static const int _maxConcurrentPreloads = 2;
   static const Duration _errorRetryDelay = Duration(seconds: 2);
   static const Duration _songTransitionTimeout = Duration(seconds: 30);
@@ -1476,7 +1480,7 @@ class MusifyAudioHandler extends BaseAudioHandler implements AndroidAutoHost {
       try {
         final songsToPreload = <Map>[];
 
-        for (var i = 1; i <= _queueLookahead; i++) {
+        for (var i = 1; i <= _effectiveQueueLookahead; i++) {
           final nextIndex = _currentQueueIndex + i;
           if (nextIndex < _queueList.length) {
             final nextSong = _queueList[nextIndex];

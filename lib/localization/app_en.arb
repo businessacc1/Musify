@@ -35,6 +35,8 @@
   "automaticUpdateChecks": "Automatic update checks",
   "automaticUpdateChecksDescription": "Automatically check for app updates on startup.",
   "back": "Back",
+  "batterySaver": "Battery saver",
+  "batterySaverDescription": "Reduce background activity and use an OLED-friendly dark Now Playing view. Playback features stay fully active.",
   "backToFavorites": "Back to favorites",
   "backedupSuccess": "Data successfully backed up",
   "backupError": "Error occurred while backing up data",

@@ -100,6 +100,12 @@ final crossfadeDurationSeconds = ValueNotifier<int>(
   Hive.box('settings').get('crossfadeDurationSeconds', defaultValue: 10),
 );
 
+// Battery saver: reduces background activity and prefers pure-black UI
+// (OLED-friendly). All playback features (preload, crossfade, EQ) stay on.
+final batterySaverEnabled = ValueNotifier<bool>(
+  Hive.box('settings').get('batterySaverEnabled', defaultValue: false),
+);
+
 // Language is fixed to English.
 Locale languageSetting = const Locale('en');
 
@@ -204,6 +210,10 @@ void reloadSettingsFromStorage() {
   crossfadeDurationSeconds.value = settings.get(
     'crossfadeDurationSeconds',
     defaultValue: 10,
+  );
+  batterySaverEnabled.value = settings.get(
+    'batterySaverEnabled',
+    defaultValue: false,
   );
 
   // Theme mode stays on system and language stays on English.

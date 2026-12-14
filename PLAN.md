@@ -47,8 +47,9 @@ Falls ein Upstream-Update Konflikte verursacht, die nicht automatisch loesbar si
 ### A5. Playlists bearbeiten / Songs umbenennen
 - [ ] Vorhanden: rename_song_dialog.dart, edit_playlist_dialog.dart
 
-### A6. Queue per Drag&Drop
-- [ ] ReorderableListView in queue_list_view.dart
+### A6. Queue per Drag&Drop - BEREITS VORHANDEN
+- [x] ReorderableListView mit ReorderableDragStartListener in queue_list_view.dart
+- [x] reorderQueueById im audio_service
 
 ### A7. Homescreen-Widgets
 - [ ] Android Widget in android/
@@ -58,6 +59,13 @@ Falls ein Upstream-Update Konflikte verursacht, die nicht automatisch loesbar si
 
 ### A9. Beatmatching/DJ-Transition (optional, API-Key noetig)
 - [ ] Spaeter
+
+### A10. Akkuschonung (Battery Saver) - ERLEDIGT
+- [x] `batterySaverEnabled` Schalter in settings_manager.dart + settings_page.dart
+- [x] Preloading-Lookahead wird bei aktivem Akku-Schoner von 3 auf 1 reduziert (Funktion bleibt aktiv, weniger Netzwerk)
+- [x] Now-Playing-Hintergrund wird bei aktivem Akku-Schoner auf reines Schwarz (#000000) gesetzt (OLED-sparend)
+- [x] Alle Wiedergabe-Features (Crossfade, EQ, Preloading) bleiben voll aktiv
+- [x] l10n Strings batterySaver / batterySaverDescription
 
 ---
 
@@ -86,6 +94,8 @@ Falls ein Upstream-Update Konflikte verursacht, die nicht automatisch loesbar si
 ---
 
 ## Letzte Aenderungen
+- 2026-12-14: Akku-Schoner implementiert (settings_manager.dart, audio_service.dart Preloading-Drosselung, now_playing_page.dart schwarzer Hintergrund, settings_page.dart Schalter)
+- 2026-12-14: Queue-Drag&Drop geprueft - bereits vorhanden (ReorderableListView)
 - 2026-12-14: Streichgesten implementiert (now_playing_page.dart Swipe-down, playlist_page.dart Dismissible)
 - 2026-12-14: EQ geprueft - bereits vollstaendig vorhanden (Presets + Slider)
 - 2026-12-14: Crossfade implementiert (settings_manager.dart, audio_service.dart, settings_page.dart, app_en.arb)
