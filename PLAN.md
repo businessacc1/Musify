@@ -93,9 +93,10 @@ Falls ein Upstream-Update Konflikte verursacht, die nicht automatisch loesbar si
 - [x] Startseite: "Spotifake by Lars" im AppBar
 - [x] Schwebende Nav-Pille (bottom_navigation_page.dart: Padding + ClipRRect 28px, halbtransparente NavBar)
 - [x] Glassmorphism Mini-Player (mini_player.dart: BackdropFilter blur + halbtransparente Oberflaeche)
-- [ ] Rot als sekundaerer Akzent
-- [ ] Hero-Banner + Karussells
-- [ ] Keine Stern-Icons
+- [x] Hero-Banner (home_page.dart: Gold-Rot-Verlauf mit Spotifake by Lars)
+- [x] Rot als sekundaerer Akzent (0xFFE53935 im Hero-Banner)
+- [x] Keine Stern-Icons (nirgends im lib/ vorhanden)
+- [ ] Karussells (horizontale Listen existieren bereits als Karussell-artige Reihen)
 - [ ] Hero-Banner + Karussells
 - [ ] Keine Stern-Icons
 - [x] Like-Button entfernt (bottom_actions_row.dart inkl. State/Listener)

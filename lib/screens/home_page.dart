@@ -131,6 +131,7 @@ class _HomePageState extends State<HomePage> {
                 );
               },
             ),
+            _buildHeroBanner(context),
             _buildSuggestedPlaylists(playlistHeight),
             _buildSuggestedPlaylists(playlistHeight, showOnlyLiked: true),
             _buildCurrentMonthRecapSection(),
@@ -138,6 +139,58 @@ class _HomePageState extends State<HomePage> {
             const MiniPlayerBottomSpace(),
           ],
         ),
+      ),
+    );
+  }
+
+  // Hero-Banner im Gold-Rot-Verlauf, begruesst den Nutzer auf der Startseite.
+  Widget _buildHeroBanner(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            colorScheme.primary,
+            const Color(0xFFE53935), // Rot als sekundaerer Akzent
+          ],
+        ),
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: colorScheme.primary.withValues(alpha: 0.35),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Spotifake',
+            style: TextStyle(
+              fontFamily: 'Inter',
+              fontSize: 28,
+              fontWeight: FontWeight.w800,
+              color: colorScheme.onPrimary,
+              letterSpacing: -0.5,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'by Lars',
+            style: TextStyle(
+              fontFamily: 'Plus Jakarta Sans',
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+              color: colorScheme.onPrimary.withValues(alpha: 0.85),
+            ),
+          ),
+        ],
       ),
     );
   }
