@@ -31,8 +31,6 @@ import 'package:musify/utilities/platform_utils.dart';
 import 'package:musify/utilities/recap_share.dart';
 import 'package:musify/utilities/wrapped_utils.dart';
 import 'package:musify/widgets/no_artwork_cube.dart';
-import 'package:musify/widgets/shapes/four_sided_cookie_shape.dart';
-import 'package:musify/widgets/shapes/seven_sided_cookie_shape.dart';
 
 /// Opens the yearly Wrapped when the annual recap is available.
 class WrappedButton extends StatelessWidget {
@@ -444,32 +442,15 @@ const _displayNumberStyle = TextStyle(
   fontWeight: FontWeight.w400,
   height: 1,
 );
-const _topSongArtworkShape = StarBorder(
-  points: 8,
-  pointRounding: 0.8,
-  valleyRounding: 0.2,
-  innerRadiusRatio: 0.6,
-);
+const _topSongArtworkShape = CircleBorder();
 const _repeatArtworkShape = RoundedRectangleBorder(
   borderRadius: BorderRadius.all(Radius.circular(28)),
 );
 const _summaryArtworkShape = CircleBorder();
 const _storyAccentShapes = <ShapeBorder>[
-  StarBorder(
-    points: 8,
-    pointRounding: 0.75,
-    valleyRounding: 0.25,
-    innerRadiusRatio: 0.66,
-  ),
   CircleBorder(),
   RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(56))),
   BeveledRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(48))),
-  StarBorder(
-    points: 4,
-    pointRounding: 0.55,
-    valleyRounding: 0.4,
-    innerRadiusRatio: 0.78,
-  ),
   StadiumBorder(),
 ];
 
@@ -745,14 +726,6 @@ class _RepeatSongCard extends StatelessWidget {
                         alignment: Alignment.center,
                         clipBehavior: Clip.none,
                         children: [
-                          Transform.rotate(
-                            angle: -0.08,
-                            child: SevenSidedCookieShape(
-                              size: 108,
-                              color: accentColor.withAlpha(190),
-                              child: const SizedBox.shrink(),
-                            ),
-                          ),
                           _Artwork(
                             song: top.song,
                             size: 94,
@@ -826,9 +799,13 @@ class _RepeatSongCard extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          FourSidedCookieShape(
-                            size: 30,
-                            color: accentColor.withAlpha(88),
+                          Container(
+                            width: 30,
+                            height: 30,
+                            decoration: BoxDecoration(
+                              color: accentColor.withAlpha(88),
+                              shape: BoxShape.circle,
+                            ),
                             child: Icon(
                               FluentIcons.arrow_repeat_all_24_filled,
                               size: 17,
@@ -883,9 +860,13 @@ class _RepeatSongCard extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      FourSidedCookieShape(
-                        size: 32,
-                        color: accentColor.withAlpha(72),
+                      Container(
+                        width: 32,
+                        height: 32,
+                        decoration: BoxDecoration(
+                          color: accentColor.withAlpha(72),
+                          shape: BoxShape.circle,
+                        ),
                         child: const Icon(
                           FluentIcons.trophy_24_filled,
                           size: 17,
@@ -1132,9 +1113,13 @@ class _RankRow extends StatelessWidget {
         children: [
           SizedBox(
             width: 34,
-            child: SevenSidedCookieShape(
-              size: 32,
-              color: Colors.white.withAlpha(22),
+            child: Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                color: Colors.white.withAlpha(22),
+                shape: BoxShape.circle,
+              ),
               child: Text(
                 '#$rank',
                 textAlign: TextAlign.center,

@@ -24,7 +24,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:musify/models/radio_model.dart';
 import 'package:musify/services/common_services.dart';
 import 'package:musify/utilities/artwork_provider.dart';
-import 'package:musify/widgets/shapes/eight_leaf_clover_shape.dart';
 
 class RadioStationCard extends StatefulWidget {
   const RadioStationCard({
@@ -173,14 +172,20 @@ class _RadioStationCardState extends State<RadioStationCard> {
                 },
               ),
               const SizedBox(width: 5),
-              EightLeafClover(
-                size: 48,
-                color: colorScheme.secondaryContainer,
+              GestureDetector(
                 onTap: widget.onPressed,
-                child: Icon(
-                  FluentIcons.play_24_filled,
-                  size: 18,
-                  color: colorScheme.primary,
+                child: Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: colorScheme.secondaryContainer,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    FluentIcons.play_24_filled,
+                    size: 18,
+                    color: colorScheme.primary,
+                  ),
                 ),
               ),
             ],

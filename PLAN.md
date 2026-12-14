@@ -96,6 +96,8 @@ Falls ein Upstream-Update Konflikte verursacht, die nicht automatisch loesbar si
 - [x] Hero-Banner (home_page.dart: Gold-Rot-Verlauf mit Spotifake by Lars)
 - [x] Rot als sekundaerer Akzent (0xFFE53935 im Hero-Banner)
 - [x] Keine Stern-Icons (nirgends im lib/ vorhanden)
+- [x] Dekorative Stern-/Blob-Formen entfernt (Design-Korrektur): StarBorder um Play-Button in now_playing_controls.dart jetzt Kreis; Cookie-/Clover-Formen in custom_bar.dart, playlist_bar.dart, radio_station_card.dart, wrapped_page.dart durch schlichte runde Container ersetzt; StarBorder-ClipPaths in playlist_hero_artwork.dart + playlist_folder_page.dart durch abgerundete Rechtecke ersetzt; ungenutzte Dateien lib/widgets/shapes/* geloescht
+- [x] AUSNAHME: wellige Fortschrittsanzeige (_WavyProgressPainter) im Mini-Player BLEIBT erhalten
 - [ ] Karussells (horizontale Listen existieren bereits als Karussell-artige Reihen)
 - [ ] Hero-Banner + Karussells
 - [ ] Keine Stern-Icons
