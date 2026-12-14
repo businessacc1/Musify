@@ -32,6 +32,15 @@ const _pureBlackElevated = Color(0xFF0A0A0A);
 const _pureBlackContainer = Color(0xFF121212);
 const _pureBlackContainerHigh = Color(0xFF1A1A1A);
 
+// Ultra-Dark Hintergrund des Redesigns (Abschnitt D).
+const _ultraDark = Color(0xFF09090B);
+const _ultraDarkElevated = Color(0xFF121216);
+
+// Schriftarten des Redesigns. Werden als fontFamily gesetzt; ohne
+// registrierte Font-Dateien faellt Flutter auf die Systemschrift zurueck.
+const _bodyFont = 'Plus Jakarta Sans';
+const _displayFont = 'Inter';
+
 ColorScheme _withPureBlackSurfaces(ColorScheme scheme) => scheme.copyWith(
   surface: _pureBlack,
   surfaceDim: _pureBlack,
@@ -68,11 +77,11 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
 
   final bgColor = isLight
       ? colorScheme.surface
-      : (isPureBlack ? _pureBlack : null);
+      : (isPureBlack ? _pureBlack : _ultraDark);
 
   final cardBgColor = isLight
       ? colorScheme.surfaceContainerLow
-      : (isPureBlack ? _pureBlackElevated : null);
+      : (isPureBlack ? _pureBlackElevated : _ultraDarkElevated);
 
   // modified color scheme for pure black theme
   final effectiveColorScheme = isPureBlack
@@ -96,8 +105,8 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
       centerTitle: true,
       titleTextStyle: TextStyle(
         fontSize: 30,
-        fontFamily: 'paytoneOne',
-        fontWeight: FontWeight.w500,
+        fontFamily: _displayFont,
+        fontWeight: FontWeight.w700,
         color: effectiveColorScheme.primary,
         letterSpacing: -0.5,
       ),
@@ -230,5 +239,10 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
     ),
     visualDensity: VisualDensity.adaptivePlatformDensity,
     useMaterial3: true,
+    textTheme: base.textTheme.apply(
+      fontFamily: _bodyFont,
+      displayColor: effectiveColorScheme.onSurface,
+      bodyColor: effectiveColorScheme.onSurface,
+    ),
   );
 }

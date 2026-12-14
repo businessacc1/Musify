@@ -80,7 +80,18 @@ Falls ein Upstream-Update Konflikte verursacht, die nicht automatisch loesbar si
 - [x] Show lokal files entfernt
 - [x] Neue Sektion "Statistiken" (Jahresgesamt-Minuten + Top 3 Songs des Jahres)
 
-## Abschnitt C: Now-Playing-Leiste - ERLEDIGT
+## Abschnitt C: Now-Playing-Leiste - ERLEDIGT (Commit 70a48d54)
+
+## Abschnitt D: Visuelles Redesign - IN ARBEIT
+- [x] Ultra-Dark #09090B als Dark-Hintergrund (app_themes.dart)
+- [x] Gold/Bernstein Default-Akzent (0xFFFFB300) in settings_manager.dart
+- [x] Inter (Display) / Plus Jakarta Sans (Body) als fontFamily im Theme
+- [x] Startseite: "Spotifake by Lars" im AppBar
+- [ ] Rot als sekundaerer Akzent
+- [ ] Glassmorphism
+- [ ] Schwebende Nav-Pille
+- [ ] Hero-Banner + Karussells
+- [ ] Keine Stern-Icons
 - [x] Like-Button entfernt (bottom_actions_row.dart inkl. State/Listener)
 - [x] Sleep-Timer entfernt (Button + Dialog + Hilfsfunktion)
 - [x] Add-to-playlist jetzt Plus-Icon (add_24_regular)
