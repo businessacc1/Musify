@@ -38,6 +38,7 @@ import 'package:musify/services/settings_manager.dart';
 import 'package:musify/services/update_manager.dart';
 import 'package:musify/theme/app_themes.dart';
 import 'package:musify/utilities/flutter_toast.dart';
+import 'package:musify/utilities/listening_stats_utils.dart';
 import 'package:musify/utilities/platform_utils.dart';
 import 'package:musify/widgets/confirmation_dialog.dart';
 import 'package:musify/widgets/custom_bar.dart';
@@ -62,6 +63,7 @@ class SettingsPage extends StatelessWidget {
           inactivatedColor,
         ),
         if (!offlineMode.value) _buildOnlineFeaturesSection(context),
+        _buildStatisticsSection(context),
         const SizedBox(height: 20),
         const MiniPlayerBottomSpace(),
       ],
@@ -108,20 +110,6 @@ class SettingsPage extends StatelessWidget {
             ),
           ),
         ValueListenableBuilder<bool>(
-          valueListenable: showAudioQualityBadge,
-          builder: (_, value, __) {
-            return CustomBar(
-              context.l10n!.audioQualityBadge,
-              FluentIcons.badge_24_regular,
-              description: context.l10n!.audioQualityBadgeDescription,
-              trailing: Switch(
-                value: value,
-                onChanged: (value) => _toggleAudioQualityBadge(context, value),
-              ),
-            );
-          },
-        ),
-        ValueListenableBuilder<bool>(
           valueListenable: syncedLyricsEnabled,
           builder: (_, value, __) {
             return CustomBar(
@@ -136,19 +124,15 @@ class SettingsPage extends StatelessWidget {
           },
         ),
         ValueListenableBuilder<bool>(
-          valueListenable: useProxy,
+          valueListenable: batterySaverEnabled,
           builder: (_, value, __) {
             return CustomBar(
-              context.l10n!.useProxy,
-              FluentIcons.shield_24_regular,
-              description: context.l10n!.useProxyDescription,
+              context.l10n!.batterySaver,
+              FluentIcons.battery_saver_24_regular,
+              description: context.l10n!.batterySaverDescription,
               trailing: Switch(
                 value: value,
-                onChanged: (value) {
-                  useProxy.value = value;
-                  addOrUpdateData<bool>('settings', 'useProxy', value);
-                  showToast(context, context.l10n!.settingChangedMsg);
-                },
+                onChanged: (value) => _toggleBatterySaver(context, value),
               ),
             );
           },
@@ -163,23 +147,6 @@ class SettingsPage extends StatelessWidget {
               trailing: Switch(
                 value: value,
                 onChanged: (value) => _toggleWrapped(context, value),
-              ),
-            );
-          },
-        ),
-        ValueListenableBuilder<bool>(
-          valueListenable: showLocalFiles,
-          builder: (_, value, __) {
-            return CustomBar(
-              context.l10n!.localFilesToggle,
-              FluentIcons.folder_24_regular,
-              description: context.l10n!.localFilesToggleDescription,
-              trailing: Switch(
-                value: value,
-                onChanged: (value) {
-                  showLocalFiles.value = value;
-                  addOrUpdateData<bool>('settings', 'showLocalFiles', value);
-                },
               ),
             );
           },
@@ -220,6 +187,42 @@ class SettingsPage extends StatelessWidget {
               );
             },
           ),
+      ],
+    );
+  }
+
+  Widget _buildStatisticsSection(BuildContext context) {
+    final year = listeningStatsService.year;
+    final totalSeconds = listeningStatsService.yearTotalSeconds;
+    final minutes = listeningStatsDisplayMinutes(
+      totalSeconds,
+      hasQualifiedSongs: listeningStatsService.yearTopSongs().isNotEmpty,
+    );
+    final topSongs = listeningStatsService.yearTopSongs(limit: 3);
+
+    return Column(
+      children: [
+        SectionHeader(
+          title: context.l10n!.statistics,
+          icon: FluentIcons.data_usage_24_filled,
+        ),
+        CustomBar(
+          context.l10n!.statisticsYearTotal(year: year.toString()),
+          FluentIcons.clock_24_regular,
+          description:
+              '$minutes ${context.l10n!.minutesListened}',
+        ),
+        CustomBar(
+          context.l10n!.topSongs,
+          FluentIcons.music_note_1_24_regular,
+          description: topSongs.isEmpty
+              ? context.l10n!.statisticsDescription
+              : topSongs
+                    .map((s) => s['title']?.toString() ?? '')
+                    .where((t) => t.isNotEmpty)
+                    .join(', '),
+          borderRadius: commonCustomBarRadiusLast,
+        ),
       ],
     );
   }
@@ -265,11 +268,54 @@ class SettingsPage extends StatelessWidget {
               context.l10n!.externalRecommendations,
               FluentIcons.channel_share_24_regular,
               description: context.l10n!.externalRecommendationsDescription,
-              borderRadius: commonCustomBarRadiusLast,
               trailing: Switch(
                 value: value,
                 onChanged: (value) =>
                     _toggleExternalRecommendations(context, value),
+              ),
+            );
+          },
+        ),
+        ValueListenableBuilder<bool>(
+          valueListenable: crossfadeEnabled,
+          builder: (_, value, __) {
+            return CustomBar(
+              context.l10n!.crossfade,
+              FluentIcons.arrow_flow_up_right_24_regular,
+              description: context.l10n!.crossfadeDescription,
+              borderRadius: commonCustomBarRadiusLast,
+              trailing: Switch(
+                value: value,
+                onChanged: (value) => _toggleCrossfade(context, value),
+              ),
+            );
+          },
+        ),
+        ValueListenableBuilder<int>(
+          valueListenable: crossfadeDurationSeconds,
+          builder: (_, value, __) {
+            return CustomBar(
+              context.l10n!.crossfadeDuration,
+              FluentIcons.timer_24_regular,
+              description: '${value}s',
+              borderRadius: commonCustomBarRadiusLast,
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    icon: const Icon(FluentIcons.subtract_24_regular),
+                    onPressed: value > 1
+                        ? () => _changeCrossfadeDuration(context, value - 1)
+                        : null,
+                  ),
+                  Text('$value'),
+                  IconButton(
+                    icon: const Icon(FluentIcons.add_24_regular),
+                    onPressed: value < 60
+                        ? () => _changeCrossfadeDuration(context, value + 1)
+                        : null,
+                  ),
+                ],
               ),
             );
           },
@@ -455,12 +501,6 @@ class SettingsPage extends StatelessWidget {
     showToast(context, context.l10n!.settingChangedMsg);
   }
 
-  void _toggleAudioQualityBadge(BuildContext context, bool value) {
-    addOrUpdateData<bool>('settings', 'showAudioQualityBadge', value);
-    showAudioQualityBadge.value = value;
-    showToast(context, context.l10n!.settingChangedMsg);
-  }
-
   void _toggleSyncedLyrics(BuildContext context, bool value) {
     addOrUpdateData<bool>('settings', 'syncedLyricsEnabled', value);
     syncedLyricsEnabled.value = value;
@@ -519,6 +559,23 @@ class SettingsPage extends StatelessWidget {
     addOrUpdateData<bool>('settings', 'externalRecommendations', value);
     externalRecommendations.value = value;
     showToast(context, context.l10n!.settingChangedMsg);
+  }
+
+  void _toggleCrossfade(BuildContext context, bool value) {
+    addOrUpdateData<bool>('settings', 'crossfadeEnabled', value);
+    crossfadeEnabled.value = value;
+    showToast(context, context.l10n!.settingChangedMsg);
+  }
+
+  void _toggleBatterySaver(BuildContext context, bool value) {
+    addOrUpdateData<bool>('settings', 'batterySaverEnabled', value);
+    batterySaverEnabled.value = value;
+    showToast(context, context.l10n!.settingChangedMsg);
+  }
+
+  void _changeCrossfadeDuration(BuildContext context, int value) {
+    addOrUpdateData<int>('settings', 'crossfadeDurationSeconds', value);
+    crossfadeDurationSeconds.value = value;
   }
 
   void _showConfirmationDialog({

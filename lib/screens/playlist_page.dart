@@ -717,11 +717,12 @@ class _PlaylistPageState extends State<PlaylistPage> {
       logger.log('Warning: Song ${song['ytid']} not found in full playlist');
     }
 
-    return SongBar(
+    final canSwipeRemove = isRemovable && !isSearching;
+    final songBar = SongBar(
       song,
       true,
       key: listItemKey('playlist_song', index, song),
-      onRemove: (isRemovable && !isSearching) ? () => _removeSong(song) : null,
+      onRemove: canSwipeRemove ? () => _removeSong(song) : null,
       onPlay: () {
         audioHandler.playPlaylistSong(
           playlist: _playlist,
@@ -731,6 +732,24 @@ class _PlaylistPageState extends State<PlaylistPage> {
       borderRadius: borderRadius,
       playlistId: playlistId,
       onRenamed: () => setState(() {}),
+    );
+
+    // Rechts -> links wischen loescht den Song aus der Playlist.
+    if (!canSwipeRemove) return songBar;
+    return Dismissible(
+      key: ValueKey('swipe_remove_${song['ytid']}_$index'),
+      direction: DismissDirection.endToStart,
+      background: Container(
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.only(right: 24),
+        color: Theme.of(context).colorScheme.error,
+        child: Icon(
+          FluentIcons.delete_24_filled,
+          color: Theme.of(context).colorScheme.onError,
+        ),
+      ),
+      onDismissed: (_) => _removeSong(song),
+      child: songBar,
     );
   }
 }

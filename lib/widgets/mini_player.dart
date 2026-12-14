@@ -20,6 +20,7 @@
  */
 
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:audio_service/audio_service.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
@@ -145,21 +146,31 @@ class _MiniPlayerBodyState extends State<_MiniPlayerBody> {
         scale: _pressed ? 0.98 : 1,
         duration: const Duration(milliseconds: 100),
         curve: Curves.easeInOut,
-        child: Container(
-          height: MiniPlayer.playerHeight,
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          decoration: BoxDecoration(
-            color: colorScheme.surfaceContainerHigh,
-            borderRadius: BorderRadius.circular(MiniPlayer._borderRadius),
-            boxShadow: [
-              BoxShadow(
-                color: colorScheme.shadow.withValues(alpha: 0.08),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(MiniPlayer._borderRadius),
+          // Glassmorphism: halbtransparent + Backdrop-Filter (Blur) hinter dem
+          // Mini-Player, damit der scrollende Inhalt weich durchschimmert.
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+            child: Container(
+              height: MiniPlayer.playerHeight,
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              decoration: BoxDecoration(
+                color: colorScheme.surfaceContainerHigh.withValues(alpha: 0.72),
+                borderRadius: BorderRadius.circular(MiniPlayer._borderRadius),
+                border: Border.all(
+                  color: colorScheme.outlineVariant.withValues(alpha: 0.4),
+                  width: 0.5,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: colorScheme.shadow.withValues(alpha: 0.08),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
               ),
-            ],
-          ),
-          clipBehavior: Clip.antiAlias,
+              clipBehavior: Clip.antiAlias,
           child: Row(
             children: [
               _Artwork(metadata: metadata),
@@ -187,6 +198,8 @@ class _MiniPlayerBodyState extends State<_MiniPlayerBody> {
                 hasNext: widget.hasNext,
               ),
             ],
+          ),
+            ),
           ),
         ),
       ),

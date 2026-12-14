@@ -91,6 +91,21 @@ final equalizerEnabled = ValueNotifier<bool>(
 
 final equalizerBandGains = ValueNotifier<List<double>>(_readEqualizerGains());
 
+// Crossfade settings: duration in seconds (0 = disabled).
+final crossfadeEnabled = ValueNotifier<bool>(
+  Hive.box('settings').get('crossfadeEnabled', defaultValue: false),
+);
+
+final crossfadeDurationSeconds = ValueNotifier<int>(
+  Hive.box('settings').get('crossfadeDurationSeconds', defaultValue: 10),
+);
+
+// Battery saver: reduces background activity and prefers pure-black UI
+// (OLED-friendly). All playback features (preload, crossfade, EQ) stay on.
+final batterySaverEnabled = ValueNotifier<bool>(
+  Hive.box('settings').get('batterySaverEnabled', defaultValue: false),
+);
+
 // Language is fixed to English.
 Locale languageSetting = const Locale('en');
 
@@ -104,7 +119,7 @@ String offlineSortSetting = Hive.box('settings')
     .get('offlineSortType', defaultValue: OfflineSortType.default_.name);
 
 Color primaryColorSetting = Color(
-  Hive.box('settings').get('accentColor', defaultValue: 0xff91cef4),
+  Hive.box('settings').get('accentColor', defaultValue: 0xffffb300),
 );
 
 final shuffleNotifier = ValueNotifier<bool>(
@@ -188,6 +203,18 @@ void reloadSettingsFromStorage() {
     defaultValue: false,
   );
   equalizerBandGains.value = _readEqualizerGains();
+  crossfadeEnabled.value = settings.get(
+    'crossfadeEnabled',
+    defaultValue: false,
+  );
+  crossfadeDurationSeconds.value = settings.get(
+    'crossfadeDurationSeconds',
+    defaultValue: 10,
+  );
+  batterySaverEnabled.value = settings.get(
+    'batterySaverEnabled',
+    defaultValue: false,
+  );
 
   // Theme mode stays on system and language stays on English.
   themeModeSetting = 0;

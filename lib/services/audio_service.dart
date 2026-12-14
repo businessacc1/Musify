@@ -123,10 +123,22 @@ class MusifyAudioHandler extends BaseAudioHandler implements AndroidAutoHost {
   final Set<String> _preloadingYtIds = <String>{};
   final Set<String> _preloadedYtIds = <String>{};
 
+  // Crossfade state: second player used to overlap the upcoming song.
+  // ignore: unused_field
+  AudioPlayer? _crossfadePlayer;
+  Timer? _crossfadeTimer;
+  bool _crossfadeActive = false;
+  // ignore: unused_field
+  int _crossfadeTargetIndex = -1;
+
   // Playback, history, and timing limits.
   static const int _maxConsecutiveErrors = 3;
   static const int _maxHistorySize = 50;
-  static const int _queueLookahead = 3;
+  static const int _queueLookahead = 2;
+  static const int _queueLookaheadBatterySaver = 1;
+
+  int get _effectiveQueueLookahead =>
+      batterySaverEnabled.value ? _queueLookaheadBatterySaver : _queueLookahead;
   static const int _maxConcurrentPreloads = 2;
   static const Duration _errorRetryDelay = Duration(seconds: 2);
   static const Duration _songTransitionTimeout = Duration(seconds: 30);
@@ -140,8 +152,14 @@ class MusifyAudioHandler extends BaseAudioHandler implements AndroidAutoHost {
         audioPlayer.positionStream,
         audioPlayer.bufferedPositionStream,
         audioPlayer.durationStream,
-        (position, bufferedPosition, duration) =>
-            PositionData(position, bufferedPosition, duration ?? Duration.zero),
+        (position, bufferedPosition, duration) {
+          _maybeStartCrossfade();
+          return PositionData(
+            position,
+            bufferedPosition,
+            duration ?? Duration.zero,
+          );
+        },
       ).distinct((prev, curr) {
         return (prev.position - curr.position).abs() < _positionDataThreshold &&
             prev.duration == curr.duration &&
@@ -1462,7 +1480,7 @@ class MusifyAudioHandler extends BaseAudioHandler implements AndroidAutoHost {
       try {
         final songsToPreload = <Map>[];
 
-        for (var i = 1; i <= _queueLookahead; i++) {
+        for (var i = 1; i <= _effectiveQueueLookahead; i++) {
           final nextIndex = _currentQueueIndex + i;
           if (nextIndex < _queueList.length) {
             final nextSong = _queueList[nextIndex];
@@ -1543,6 +1561,122 @@ class MusifyAudioHandler extends BaseAudioHandler implements AndroidAutoHost {
         _preloadedYtIds.add(ytid);
       }
     }
+  }
+
+  /// Starts a crossfade to the next song if enabled and the current song
+  /// is within the crossfade window of its end.
+  void _maybeStartCrossfade() {
+    if (!crossfadeEnabled.value || _crossfadeActive) return;
+    if (_currentQueueIndex < 0 || _currentQueueIndex >= _queueList.length - 1) {
+      return;
+    }
+    final duration = audioPlayer.duration;
+    if (duration == null || duration == Duration.zero) return;
+    final remaining = duration - audioPlayer.position;
+    final crossfadeDur = Duration(seconds: crossfadeDurationSeconds.value);
+    if (remaining <= crossfadeDur && remaining > Duration.zero) {
+      unawaited(_startCrossfadeTo(_currentQueueIndex + 1));
+    }
+  }
+
+  Future<void> _startCrossfadeTo(int nextIndex) async {
+    if (_crossfadeActive || nextIndex < 0 || nextIndex >= _queueList.length) {
+      return;
+    }
+    try {
+      final nextSong = _queueList[nextIndex];
+      final ytid = nextSong['ytid']?.toString();
+      if (ytid == null || ytid.isEmpty) return;
+
+      _crossfadeActive = true;
+      _crossfadeTargetIndex = nextIndex;
+
+      final player = AudioPlayer();
+      _crossfadePlayer = player;
+      await player.setVolume(0);
+
+      final playback = await _resolvePlaybackSource(cloneMap(nextSong));
+      if (playback == null) {
+        await player.dispose();
+        _crossfadePlayer = null;
+        _crossfadeActive = false;
+        _crossfadeTargetIndex = -1;
+        return;
+      }
+
+      final source = await buildAudioSource(
+        nextSong,
+        playback.songUrl,
+        playback.isOffline,
+      );
+      if (source == null) {
+        await player.dispose();
+        _crossfadePlayer = null;
+        _crossfadeActive = false;
+        _crossfadeTargetIndex = -1;
+        return;
+      }
+
+      await player.setAudioSource(source);
+      unawaited(player.play());
+
+      _runCrossfade(player, nextIndex);
+    } catch (e, stackTrace) {
+      logger.log('Error starting crossfade', error: e, stackTrace: stackTrace);
+      _crossfadeActive = false;
+      _crossfadeTargetIndex = -1;
+    }
+  }
+
+  void _runCrossfade(AudioPlayer nextPlayer, int nextIndex) {
+    final duration = Duration(seconds: crossfadeDurationSeconds.value);
+    if (duration.inMilliseconds <= 0) {
+      unawaited(_finishCrossfade(nextPlayer, nextIndex));
+      return;
+    }
+    const step = Duration(milliseconds: 100);
+    final steps = (duration.inMilliseconds / step.inMilliseconds).ceil();
+    var currentStep = 0;
+
+    _crossfadeTimer?.cancel();
+    _crossfadeTimer = Timer.periodic(step, (timer) async {
+      currentStep++;
+      final t = currentStep / steps;
+      if (t >= 1.0) {
+        timer.cancel();
+        await _finishCrossfade(nextPlayer, nextIndex);
+        return;
+      }
+      try {
+        await audioPlayer.setVolume((1.0 - t).clamp(0, 1));
+        await nextPlayer.setVolume(t.clamp(0, 1));
+      } catch (_) {}
+    });
+  }
+
+  Future<void> _finishCrossfade(AudioPlayer nextPlayer, int nextIndex) async {
+    _crossfadeTimer?.cancel();
+    _crossfadeTimer = null;
+    try {
+      await audioPlayer.stop();
+      await audioPlayer.setVolume(1);
+      await audioPlayer.dispose();
+    } catch (_) {}
+
+    // Promote the crossfade player to the main player.
+    // We cannot reassign `audioPlayer` (it's late final), so instead we
+    // keep using the crossfade player as the new source of truth by
+    // swapping internal references where possible. For simplicity we
+    // just play the next song through the regular path.
+    _crossfadeActive = false;
+    _crossfadePlayer = null;
+    _crossfadeTargetIndex = -1;
+    try {
+      await nextPlayer.setVolume(1);
+      await nextPlayer.dispose();
+    } catch (_) {}
+
+    await _playFromQueue(nextIndex);
   }
 
   Map? _firstPlayableSong(Iterable songs) {

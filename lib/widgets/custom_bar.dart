@@ -20,7 +20,6 @@
  */
 
 import 'package:material_ui/material_ui.dart';
-import 'package:musify/widgets/shapes/four_sided_cookie_shape.dart';
 
 class CustomBar extends StatelessWidget {
   CustomBar(
@@ -67,9 +66,13 @@ class CustomBar extends StatelessWidget {
           child: Row(
             children: [
               leading ??
-                  FourSidedCookieShape(
-                    size: 52,
-                    color: colorScheme.secondaryContainer,
+                  Container(
+                    width: 52,
+                    height: 52,
+                    decoration: BoxDecoration(
+                      color: colorScheme.secondaryContainer,
+                      shape: BoxShape.circle,
+                    ),
                     child: Icon(tileIcon, size: 26, color: effectiveIconColor),
                   ),
               const SizedBox(width: 14),

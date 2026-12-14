@@ -19,6 +19,8 @@
  *     please visit: https://github.com/gokadzev/Musify
  */
 
+import 'dart:ui' show ImageFilter;
+
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -140,23 +142,41 @@ class _BottomNavigationPageState extends State<BottomNavigationPage> {
                   ),
                 ),
                 bottomNavigationBar: !isLargeScreen
-                    ? NavigationBar(
-                        selectedIndex: _getCurrentIndex(items, isOfflineMode),
-                        labelBehavior: languageSetting == const Locale('en', '')
-                            ? NavigationDestinationLabelBehavior
-                                  .onlyShowSelected
-                            : NavigationDestinationLabelBehavior.alwaysHide,
-                        onDestinationSelected: (index) =>
-                            _onTabTapped(index, items),
-                        destinations: items
-                            .map(
-                              (item) => NavigationDestination(
-                                icon: Icon(item.icon),
-                                selectedIcon: Icon(item.selectedIcon),
-                                label: item.label,
+                    // Schwebende Nav-Pille: horizontal eingeengt, abgerundet,
+                    // schwebt mit Abstand ueber dem Ultra-Dark-Hintergrund.
+                    ? Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(28),
+                          child: BackdropFilter(
+                            // Glassmorphism: Inhalt hinter der Pille wird
+                            // weichgezeichnet, damit die Pille schwebt.
+                            filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                            child: NavigationBar(
+                              selectedIndex: _getCurrentIndex(
+                                items,
+                                isOfflineMode,
                               ),
-                            )
-                            .toList(),
+                              labelBehavior:
+                                  languageSetting == const Locale('en', '')
+                                  ? NavigationDestinationLabelBehavior
+                                        .onlyShowSelected
+                                  : NavigationDestinationLabelBehavior
+                                        .alwaysHide,
+                              onDestinationSelected: (index) =>
+                                  _onTabTapped(index, items),
+                              destinations: items
+                                  .map(
+                                    (item) => NavigationDestination(
+                                      icon: Icon(item.icon),
+                                      selectedIcon: Icon(item.selectedIcon),
+                                      label: item.label,
+                                    ),
+                                  )
+                                  .toList(),
+                            ),
+                          ),
+                        ),
                       )
                     : null,
               );

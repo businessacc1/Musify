@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Musify Player</string>
+    <string name="widget_description">Aktueller Song mit Wiedergabesteuerung</string>
+    <string name="widget_artwork_description">Albumcover</string>
+    <string name="widget_previous_description">Vorheriger Song</string>
+    <string name="widget_playpause_description">Wiedergabe pausieren oder fortsetzen</string>
+    <string name="widget_next_description">Naechster Song</string>
+</resources>
