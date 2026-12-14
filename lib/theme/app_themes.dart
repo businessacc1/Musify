@@ -155,12 +155,12 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
     ),
     navigationBarTheme: base.navigationBarTheme.copyWith(
-      // Schwebende Nav-Pille: halbtransparent + blur-artiger Hintergrund mit
-      // grossem Radius, schwebt ueber dem Ultra-Dark-Hintergrund.
+      // Schwebende Nav-Pille: transparenter Hintergrund fuer den
+      // Glassmorphism-Effekt (BackdropFilter in bottom_navigation_page.dart).
       backgroundColor: (isLight
               ? effectiveColorScheme.surface
               : _ultraDarkElevated)
-          .withValues(alpha: 0.85),
+          .withValues(alpha: 0.55),
       elevation: 0,
       height: 64,
       indicatorColor: effectiveColorScheme.primary.withValues(alpha: 0.18),

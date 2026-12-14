@@ -134,7 +134,7 @@ class MusifyAudioHandler extends BaseAudioHandler implements AndroidAutoHost {
   // Playback, history, and timing limits.
   static const int _maxConsecutiveErrors = 3;
   static const int _maxHistorySize = 50;
-  static const int _queueLookahead = 3;
+  static const int _queueLookahead = 2;
   static const int _queueLookaheadBatterySaver = 1;
 
   int get _effectiveQueueLookahead =>
