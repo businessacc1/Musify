@@ -54,6 +54,10 @@ Falls ein Upstream-Update Konflikte verursacht, die nicht automatisch loesbar si
 ### A7. Homescreen-Widgets
 - [ ] Android Widget in android/
 
+### A5. Playlists bearbeiten / Songs umbenennen - BEREITS VORHANDEN
+- [x] RenameSongDialog (song_bar.dart) + renameSongInPlaylist/renameSongInLikedSongs
+- [x] EditPlaylistDialog (playlist_page.dart)
+
 ### A8. Shuffle/Repeat-Verbesserungen - BEREITS VORHANDEN
 - [x] Shuffle-Button + Repeat-Button (none/one/all) in now_playing_controls.dart
 - [x] shuffleNotifier / repeatNotifier in settings_manager.dart persistiert
@@ -88,8 +92,10 @@ Falls ein Upstream-Update Konflikte verursacht, die nicht automatisch loesbar si
 - [x] Inter (Display) / Plus Jakarta Sans (Body) als fontFamily im Theme
 - [x] Startseite: "Spotifake by Lars" im AppBar
 - [x] Schwebende Nav-Pille (bottom_navigation_page.dart: Padding + ClipRRect 28px, halbtransparente NavBar)
+- [x] Glassmorphism Mini-Player (mini_player.dart: BackdropFilter blur + halbtransparente Oberflaeche)
 - [ ] Rot als sekundaerer Akzent
-- [ ] Glassmorphism (BackdropFilter)
+- [ ] Hero-Banner + Karussells
+- [ ] Keine Stern-Icons
 - [ ] Hero-Banner + Karussells
 - [ ] Keine Stern-Icons
 - [x] Like-Button entfernt (bottom_actions_row.dart inkl. State/Listener)
