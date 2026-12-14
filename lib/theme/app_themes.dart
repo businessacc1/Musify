@@ -155,10 +155,16 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
     ),
     navigationBarTheme: base.navigationBarTheme.copyWith(
-      backgroundColor: bgColor,
+      // Schwebende Nav-Pille: halbtransparent + blur-artiger Hintergrund mit
+      // grossem Radius, schwebt ueber dem Ultra-Dark-Hintergrund.
+      backgroundColor: (isLight
+              ? effectiveColorScheme.surface
+              : _ultraDarkElevated)
+          .withValues(alpha: 0.85),
       elevation: 0,
-      height: 70,
-      indicatorColor: effectiveColorScheme.primaryContainer,
+      height: 64,
+      indicatorColor: effectiveColorScheme.primary.withValues(alpha: 0.18),
+      surfaceTintColor: Colors.transparent,
       iconTheme: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.selected)) {
           return IconThemeData(

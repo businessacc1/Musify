@@ -87,9 +87,9 @@ Falls ein Upstream-Update Konflikte verursacht, die nicht automatisch loesbar si
 - [x] Gold/Bernstein Default-Akzent (0xFFFFB300) in settings_manager.dart
 - [x] Inter (Display) / Plus Jakarta Sans (Body) als fontFamily im Theme
 - [x] Startseite: "Spotifake by Lars" im AppBar
+- [x] Schwebende Nav-Pille (bottom_navigation_page.dart: Padding + ClipRRect 28px, halbtransparente NavBar)
 - [ ] Rot als sekundaerer Akzent
-- [ ] Glassmorphism
-- [ ] Schwebende Nav-Pille
+- [ ] Glassmorphism (BackdropFilter)
 - [ ] Hero-Banner + Karussells
 - [ ] Keine Stern-Icons
 - [x] Like-Button entfernt (bottom_actions_row.dart inkl. State/Listener)
