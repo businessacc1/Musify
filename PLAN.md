@@ -35,13 +35,14 @@ Falls ein Upstream-Update Konflikte verursacht, die nicht automatisch loesbar si
 - [x] `_preloadUpcomingSongs()` mit `_queueLookahead = 3` existiert bereits
 - [ ] Auf 2 Songs reduzieren falls gewuenscht
 
-### A3. Einfacher EQ
-- [ ] Vorhanden: equalizer_page.dart + AndroidEqualizer
-- [ ] Pruefen ob UI verbessert werden muss
+### A3. Einfacher EQ - BEREITS VORHANDEN
+- [x] equalizer_page.dart mit 7 Presets (Balanced, Bass Boost, Treble Boost, Vocal, Rock, Pop, Electronic)
+- [x] Enable/Disable + einzelne Band-Slider mit dB-Anzeige
+- [x] AndroidEqualizer in audio_service.dart verdrahtet
 
-### A4. Streichgesten
-- [ ] oben->unten minimiert Song (zur Mini-Player)
-- [ ] rechts->links loescht aus Playlist
+### A4. Streichgesten - ERLEDIGT
+- [x] oben->unten minimiert Song (now_playing_page.dart: GestureDetector onVerticalDragEnd -> Navigator.pop)
+- [x] rechts->links loescht aus Playlist (playlist_page.dart: Dismissible endToStart mit Delete-Icon)
 
 ### A5. Playlists bearbeiten / Songs umbenennen
 - [ ] Vorhanden: rename_song_dialog.dart, edit_playlist_dialog.dart
@@ -85,6 +86,8 @@ Falls ein Upstream-Update Konflikte verursacht, die nicht automatisch loesbar si
 ---
 
 ## Letzte Aenderungen
+- 2026-12-14: Streichgesten implementiert (now_playing_page.dart Swipe-down, playlist_page.dart Dismissible)
+- 2026-12-14: EQ geprueft - bereits vollstaendig vorhanden (Presets + Slider)
 - 2026-12-14: Crossfade implementiert (settings_manager.dart, audio_service.dart, settings_page.dart, app_en.arb)
 - Branch erstellt: `businessacc1-features-runde-2-funktionen`
 - PLAN.md initialisiert
