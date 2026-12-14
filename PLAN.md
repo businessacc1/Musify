@@ -74,7 +74,18 @@ Falls ein Upstream-Update Konflikte verursacht, die nicht automatisch loesbar si
 
 ---
 
-## Abschnitt B: Einstellungen - IN ARBEIT
+## Abschnitt B: Einstellungen - ERLEDIGT (Commit 2dfa6773)
+- [x] Show audio quality badge entfernt (nur UI; Notifier in settings_manager bleibt fuer now_playing_artwork)
+- [x] Use proxy entfernt
+- [x] Show lokal files entfernt
+- [x] Neue Sektion "Statistiken" (Jahresgesamt-Minuten + Top 3 Songs des Jahres)
+
+## Abschnitt C: Now-Playing-Leiste - ERLEDIGT
+- [x] Like-Button entfernt (bottom_actions_row.dart inkl. State/Listener)
+- [x] Sleep-Timer entfernt (Button + Dialog + Hilfsfunktion)
+- [x] Add-to-playlist jetzt Plus-Icon (add_24_regular)
+- [x] Download-Icon vereinfacht (arrow_download / arrow_down)
+- [x] Queue-Button jetzt immer sichtbar (auch LargeScreen)
 - [x] Show audio quality badge entfernt (settings_page.dart; Notifier bleibt in settings_manager + now_playing_artwork bestehen, nur UI entfernt)
 - [x] Use proxy entfernt (settings_page.dart)
 - [x] Show lokal files entfernt (settings_page.dart)
