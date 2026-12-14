@@ -91,6 +91,15 @@ final equalizerEnabled = ValueNotifier<bool>(
 
 final equalizerBandGains = ValueNotifier<List<double>>(_readEqualizerGains());
 
+// Crossfade settings: duration in seconds (0 = disabled).
+final crossfadeEnabled = ValueNotifier<bool>(
+  Hive.box('settings').get('crossfadeEnabled', defaultValue: false),
+);
+
+final crossfadeDurationSeconds = ValueNotifier<int>(
+  Hive.box('settings').get('crossfadeDurationSeconds', defaultValue: 10),
+);
+
 // Language is fixed to English.
 Locale languageSetting = const Locale('en');
 
@@ -188,6 +197,14 @@ void reloadSettingsFromStorage() {
     defaultValue: false,
   );
   equalizerBandGains.value = _readEqualizerGains();
+  crossfadeEnabled.value = settings.get(
+    'crossfadeEnabled',
+    defaultValue: false,
+  );
+  crossfadeDurationSeconds.value = settings.get(
+    'crossfadeDurationSeconds',
+    defaultValue: 10,
+  );
 
   // Theme mode stays on system and language stays on English.
   themeModeSetting = 0;

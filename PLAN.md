@@ -1,0 +1,90 @@
+# Musify Runde 2: Funktionen & Redesign - Fortschrittsplan
+
+## Update-Sicherheit des Forks
+
+Dieser Branch (`businessacc1-features-runde-2-funktionen`) enthaelt alle Aenderungen der "Runde 2". Um kuenftige Upstream-Updates (gokadzev/Musify) sauber einzuspielen:
+
+```bash
+# 1. Upstream remote hinzufuegen (einmalig)
+git remote add upstream https://github.com/gokadzev/Musify.git
+
+# 2. Upstream-Updates auf master holen
+git fetch upstream
+git checkout master
+git merge upstream/master
+
+# 3. Feature-Branch aktualisieren
+git checkout businessacc1-features-runde-2-funktionen
+git rebase master
+# (oder: git merge master)
+```
+
+Falls ein Upstream-Update Konflikte verursacht, die nicht automatisch loesbar sind, wird das ausdruecklich gemeldet.
+
+---
+
+## Abschnitt A: Funktionen
+
+### A1. Crossfade mit adaptiver Ueberlappung (10s / 35s) - ERLEDIGT
+- [x] Einstellung `crossfadeEnabled` + `crossfadeDurationSeconds` in settings_manager.dart
+- [x] Crossfade-Logik in audio_service.dart (zweiter AudioPlayer fuer naechsten Song, Volume-Fading)
+- [x] UI in settings_page.dart (Switch + Dauer +/- Buttons)
+- [x] l10n Strings in app_en.arb
+
+### A2. Preloading naechste 2 Songs - BEREITS VORHANDEN
+- [x] `_preloadUpcomingSongs()` mit `_queueLookahead = 3` existiert bereits
+- [ ] Auf 2 Songs reduzieren falls gewuenscht
+
+### A3. Einfacher EQ
+- [ ] Vorhanden: equalizer_page.dart + AndroidEqualizer
+- [ ] Pruefen ob UI verbessert werden muss
+
+### A4. Streichgesten
+- [ ] oben->unten minimiert Song (zur Mini-Player)
+- [ ] rechts->links loescht aus Playlist
+
+### A5. Playlists bearbeiten / Songs umbenennen
+- [ ] Vorhanden: rename_song_dialog.dart, edit_playlist_dialog.dart
+
+### A6. Queue per Drag&Drop
+- [ ] ReorderableListView in queue_list_view.dart
+
+### A7. Homescreen-Widgets
+- [ ] Android Widget in android/
+
+### A8. Shuffle/Repeat-Verbesserungen
+- [ ] Vorhanden: shuffleNotifier, repeatNotifier
+
+### A9. Beatmatching/DJ-Transition (optional, API-Key noetig)
+- [ ] Spaeter
+
+---
+
+## Abschnitt B: Einstellungen
+- [ ] Show audio quality badge entfernen
+- [ ] Use proxy entfernen
+- [ ] Show lokal files entfernen
+- [ ] Neue Sektion "Statistiken" via listening_stats_service
+
+## Abschnitt C: Now-Playing-Leiste
+- [ ] Like weg
+- [ ] Queue ueberarbeiten
+- [ ] Add-to-playlist = Plus-Icon
+- [ ] Sleep-Timer weg
+- [ ] Download-Icon einfacher
+
+## Abschnitt D-F: Visuelles Redesign
+- [ ] Ultra-Dark #09090B
+- [ ] Gold/Bernstein+Rot Akzente
+- [ ] Glassmorphism
+- [ ] Schwebende Nav-Pille
+- [ ] Hero-Banner, Karussells
+- [ ] "Spotifake" + "by Lars"
+- [ ] Inter/Plus Jakarta Sans
+
+---
+
+## Letzte Aenderungen
+- 2026-12-14: Crossfade implementiert (settings_manager.dart, audio_service.dart, settings_page.dart, app_en.arb)
+- Branch erstellt: `businessacc1-features-runde-2-funktionen`
+- PLAN.md initialisiert

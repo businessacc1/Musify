@@ -265,11 +265,54 @@ class SettingsPage extends StatelessWidget {
               context.l10n!.externalRecommendations,
               FluentIcons.channel_share_24_regular,
               description: context.l10n!.externalRecommendationsDescription,
-              borderRadius: commonCustomBarRadiusLast,
               trailing: Switch(
                 value: value,
                 onChanged: (value) =>
                     _toggleExternalRecommendations(context, value),
+              ),
+            );
+          },
+        ),
+        ValueListenableBuilder<bool>(
+          valueListenable: crossfadeEnabled,
+          builder: (_, value, __) {
+            return CustomBar(
+              context.l10n!.crossfade,
+              FluentIcons.arrow_flow_up_right_24_regular,
+              description: context.l10n!.crossfadeDescription,
+              borderRadius: commonCustomBarRadiusLast,
+              trailing: Switch(
+                value: value,
+                onChanged: (value) => _toggleCrossfade(context, value),
+              ),
+            );
+          },
+        ),
+        ValueListenableBuilder<int>(
+          valueListenable: crossfadeDurationSeconds,
+          builder: (_, value, __) {
+            return CustomBar(
+              context.l10n!.crossfadeDuration,
+              FluentIcons.timer_24_regular,
+              description: '${value}s',
+              borderRadius: commonCustomBarRadiusLast,
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    icon: const Icon(FluentIcons.subtract_24_regular),
+                    onPressed: value > 1
+                        ? () => _changeCrossfadeDuration(context, value - 1)
+                        : null,
+                  ),
+                  Text('$value'),
+                  IconButton(
+                    icon: const Icon(FluentIcons.add_24_regular),
+                    onPressed: value < 60
+                        ? () => _changeCrossfadeDuration(context, value + 1)
+                        : null,
+                  ),
+                ],
               ),
             );
           },
@@ -519,6 +562,17 @@ class SettingsPage extends StatelessWidget {
     addOrUpdateData<bool>('settings', 'externalRecommendations', value);
     externalRecommendations.value = value;
     showToast(context, context.l10n!.settingChangedMsg);
+  }
+
+  void _toggleCrossfade(BuildContext context, bool value) {
+    addOrUpdateData<bool>('settings', 'crossfadeEnabled', value);
+    crossfadeEnabled.value = value;
+    showToast(context, context.l10n!.settingChangedMsg);
+  }
+
+  void _changeCrossfadeDuration(BuildContext context, int value) {
+    addOrUpdateData<int>('settings', 'crossfadeDurationSeconds', value);
+    crossfadeDurationSeconds.value = value;
   }
 
   void _showConfirmationDialog({
