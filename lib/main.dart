@@ -47,6 +47,7 @@ import 'package:musify/services/playlists_manager.dart';
 import 'package:musify/services/router_service.dart';
 import 'package:musify/services/settings_manager.dart';
 import 'package:musify/services/update_manager.dart';
+import 'package:musify/services/widget_service.dart';
 import 'package:musify/services/windows_media_controls.dart';
 import 'package:musify/theme/app_themes.dart';
 import 'package:musify/utilities/flutter_toast.dart';
@@ -354,6 +355,9 @@ Future<void> initialisation() async {
       JustAudioMediaKit.ensureInitialized();
       audioHandler = MusifyAudioHandler();
     }
+
+    // Homescreen-Widget (A7) aktualisieren und Klicks verarbeiten.
+    unawaited(WidgetService.instance.init(audioHandler));
 
     audioHandler.onLocalFileUnavailable = () {
       final context = NavigationManager.parentNavigatorKey.currentContext;
