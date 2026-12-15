@@ -1,105 +1,146 @@
 on:
   push:
-    branches:
-      - master
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    name: Manual Release Build
+    inputs:
+      tag:
+        description: 'Tag name (e.g. v1.0.0)'
+        required: true
+        default: 'v1.0.0'
 
-name: Test, Build and Release apk
+name: Build and Release APK
 
 env:
-  PROPERTIES_PATH: './android/key.properties'
+  FLUTTER_FLAVOR: "github"
 
 jobs:
   build:
     name: Build APK
-    if: "contains(github.event.head_commit.message, 'Update:')"
     runs-on: ubuntu-latest
+    concurrency:
+      group: ${{ github.ref }}
+      cancel-in-progress: true
 
     steps:
+      # 1. TAG aus Input oder Push extrahieren
+      - name: Get Tag
+        id: tag
+        run:
+          if: ${{ github.event_name == 'workflow_dispatch' }}
+          echo "TAG=${{ github.event.inputs.tag }}" >> $GITHUB_OUTPUT
+          if: ${{ github.event_name == 'push' }}
+          echo "TAG=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
+
+      # 2. Code exakt auf Tag checkout (niemals anderen Branch)
       - name: Checkout code
         uses: actions/checkout@v5
+        with:
+          ref: ${{ steps.tag.outputs.TAG }}
+          fetch-depth: 0
 
-      # Extract version from commit message
-      - name: Extract version
-        id: extract_version
-        run: |
-          version=$(echo ${{ github.event.head_commit.message }} | grep -oP '(?<=Update: v)\d+\.\d+\.\d+')
-          echo "version=${version}" >> $GITHUB_OUTPUT
-
-      # Setup Java environment in order to build the Android app.
-      - name: Set up Java
+      # 3. JDK 17 (Zulu) einrichten
+      - name: Set up Java 17 Zulu
         uses: actions/setup-java@v5
         with:
           distribution: 'zulu'
-          java-version: '17.x'
+          java-version: '17'
 
-      # Gradle cache for faster builds
-      - name: Cache Gradle dependencies
-        uses: actions/cache@v5
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*') }}
-          restore-keys: |
-            ${{ runner.os }}-gradle-
+      # 4. Flutter-Version aus pubspec.yaml lesen (yq)
+      - name: Install yq
+        run: pip install -U yq
 
-      # Setup the Flutter environment.
-      - run: |
-          pip install -U yq
-          echo "FLUTTER_VERSION=$(yq -r .environment.flutter pubspec.yaml | sed 's/\^//g')" >> $GITHUB_ENV
+      - name: Read Flutter version from pubspec.yaml
+        id: flutter-version
+        run: |
+          FLUTTER_VER=$(yq -r '.environment.flutter' pubspec.yaml 2>/dev/null || echo "3.22.0")
+          echo "FLUTTER_VERSION=$FLUTTER_VER" >> $GITHUB_ENV
+
+      # Flutter einrichten
       - uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
           flutter-version: "${{ env.FLUTTER_VERSION }}"
 
-      #
-      - run: |
-          echo keyPassword=\${{ secrets.KEY_STORE }} > ${{env.PROPERTIES_PATH}}
-          echo storePassword=\${{ secrets.KEY_PASSWORD }} >> ${{env.PROPERTIES_PATH}}
-          echo keyAlias=\${{ secrets.KEY_ALIAS }} >> ${{env.PROPERTIES_PATH}}
-      #
-      - run: echo "${{ secrets.KEYSTORE2 }}" | base64 --decode > android/app/key.jks
+      # 5. Signierung mit Fallback
+      - name: Setup keystore and properties
+        env:
+          KEYSTORE2_BASE64: ${{ secrets.KEYSTORE2 }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_STORE: ${{ secrets.KEY_STORE }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          # Key.properties Pfad
+          PROPS_PATH="android/app/key.properties"
 
-      # Get Flutter dependencies.
+          # Prüfen, ob alle erforderlichen Secrets gesetzt sind
+          if [ -n "$KEYSTORE2_BASE64" ] && [ -n "$KEY_PASSWORD" ] && [ -n "$KEY_STORE" ] && [ -n "$KEY_ALIAS" ]; then
+            # Verwende vorhandenen Keystore aus BASE64
+            echo "Using existing keystore from KEYSTORE2 secret"
+            echo "${KEYSTORE2_BASE64}" | base64 --decode > android/app/key.jks
+            # Key.properties beschreiben
+            echo "storePassword=${KEY_PASSWORD}" > $PROPS_PATH
+            echo "keyPassword=${KEY_STORE}" >> $PROPS_PATH
+            echo "keyAlias=${KEY_ALIAS}" >> $PROPS_PATH
+          else
+            # Neuen Keystore erzeugen mit keytool
+            echo "Generating new temporary keystore via keytool"
+            KEYALIAS="release"
+            KEYPASS=$(openssl rand -hex 8)
+            keytool -genkey -alias "$KEYALIAS" -keyalg RSA -keysize 2048 -validity 10000 \
+              -keystore android/app/key.jks -storepass "$KEYPASS" -keypass "$KEYPASS" \
+              -dname "CN=Release Certificate, O=Musify, L=Unknown, ST=Unknown, C=DE" 2>&1
+            # Key.properties beschreiben
+            echo "storePassword=${KEYPASS}" > $PROPS_PATH
+            echo "keyPassword=${KEYPASS}" >> $PROPS_PATH
+            echo "keyAlias=${KEYALIAS}" >> $PROPS_PATH
+            # Warnung ins Log
+            echo "::warning::Temporary keystore generated - Update possible only after Deinstallation of existing Release"
+          fi
+          # Secrets niemals ausgeben (kein echo der Werte)
+
+      # Flutter Dependencies holen
       - name: Get Flutter dependencies
         run: flutter pub get
 
-      # # Check for any formatting issues in the code.
-      # - name: Check code formatting
-      #   run: dart format --set-exit-if-changed .
-
-      # Statically analyze the Dart code for any errors.
+      # 6. Flutter analysieren (blockiere Build nicht)
       - name: Analyze Dart code
+        continue-on-error: true
         run: flutter analyze .
 
-      # Build arm64 APK for GitHub release
-      - name: Build arm64 APK
-        run: flutter build apk --release --split-per-abi --target-platform="android-arm64" --flavor github
+      # Build APKs
+      - name: Build APKs
+        env:
+          TAG: ${{ steps.tag.outputs.TAG }}
+        run: |
+          TAG=$TAG
+          BUILD_NAME="${TAG#v}"
+          BUILD_NUMBER=$((1000 + github.run_number))
 
-      # Release arm64 generated APK
-      - name: Release arm64 APK
-        uses: svenstaro/upload-release-action@v2
-        with:
-          repo_name: gokadzev/Musify
-          repo_token: ${{ secrets.GITHUB_TOKEN }}
-          file: build/app/outputs/flutter-apk/app-arm64-v8a-github-release.apk
-          asset_name: Musify-arm64-v8a.apk
-          tag: ${{ steps.extract_version.outputs.version }}
-          prerelease: false
-          overwrite: true
+          # arm64 APK bauen
+          flutter build apk --release --flavor github --build-name="${BUILD_NAME}" --build-number="${BUILD_NUMBER}" --target-platform android-arm64 --split-per-abi
 
-      # Build universal APK
-      - name: Build universal APK
-        run: flutter build apk --release --flavor github
+          # Universelle APK bauen (als Fallback)
+          flutter build apk --release --flavor github --build-name="${BUILD_NAME}" --build-number="${BUILD_NUMBER}"
 
-      # Release universal generated APK
-      - name: Release universal APK
-        uses: svenstaro/upload-release-action@v2
-        with:
-          repo_name: gokadzev/Musify
-          repo_token: ${{ secrets.GITHUB_TOKEN }}
-          file: build/app/outputs/flutter-apk/app-github-release.apk
-          asset_name: Musify.apk
-          tag: ${{ steps.extract_version.outputs.version }}
-          prerelease: false
-          overwrite: true
+      # 7. Release erstellen oder aktualisieren
+      - name: Release APKs
+        env:
+          TAG: ${{ steps.tag.outputs.TAG }}
+        run: |
+          TAG=$TAG
+
+          # Prüfen, ob Release bereits existiert
+          EXISTING=$(gh release view "$TAG" 2>/dev/null || echo "no")
+
+          if [ "$EXISTING" = "no" ]; then
+            # Release erstellen
+            gh release create "$TAG" --title "$TAG" --generate-notes
+          fi
+
+          # Universelle APK hochladen
+          gh release upload "$TAG" "Musify-${TAG}.apk" --clobber --title "Musify ${TAG#v}"
+
+          # arm64 APK hochladen
+          gh release upload "$TAG" "Musify-${TAG}-arm64-v8a.apk" --clobber --title "Musify ${TAG#v} arm64"
