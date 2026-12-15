@@ -90,7 +90,7 @@ jobs:
             KEYPASS=$(openssl rand -hex 8)
             keytool -genkey -alias "$KEYALIAS" -keyalg RSA -keysize 2048 -validity 10000 \
               -keystore android/app/key.jks -storepass "$KEYPASS" -keypass "$KEYPASS" \
-              -dname "CN=Release Certificate, O=Musify, L=Unknown, ST=Unknown, C=DE" 2>&1
+                    -dname "CN=Release Certificate, O=Musify, L=Unknown, ST=Unknown, C=DE"
             # Key.properties beschreiben
             echo "storePassword=${KEYPASS}" > $PROPS_PATH
             echo "keyPassword=${KEYPASS}" >> $PROPS_PATH
