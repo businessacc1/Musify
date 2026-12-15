@@ -19,11 +19,15 @@
  *     please visit: https://github.com/gokadzev/Musify
  */
 
+import 'dart:ui' as ui;
+import 'dart:ui' show ImageFilter;
+
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:musify/theme/app_themes.dart';
 import 'package:musify/constants/app_constants.dart';
 import 'package:musify/extensions/l10n.dart';
 import 'package:musify/main.dart';
@@ -140,23 +144,50 @@ class _BottomNavigationPageState extends State<BottomNavigationPage> {
                   ),
                 ),
                 bottomNavigationBar: !isLargeScreen
-                    ? NavigationBar(
-                        selectedIndex: _getCurrentIndex(items, isOfflineMode),
-                        labelBehavior: languageSetting == const Locale('en', '')
-                            ? NavigationDestinationLabelBehavior
-                                  .onlyShowSelected
-                            : NavigationDestinationLabelBehavior.alwaysHide,
-                        onDestinationSelected: (index) =>
-                            _onTabTapped(index, items),
-                        destinations: items
-                            .map(
-                              (item) => NavigationDestination(
-                                icon: Icon(item.icon),
-                                selectedIcon: Icon(item.selectedIcon),
-                                label: item.label,
+                    // Schwebende Nav-Pille: horizontal eingeengt, abgerundet,
+                    // schwebt mit Abstand ueber dem Ultra-Dark-Hintergrund.
+                    ? Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(28),
+                          child: BackdropFilter(
+                            // Glassmorphism: Inhalt hinter der Pille wird
+                            // weichgezeichnet, damit die Pille schwebt.
+                                            filter: ImageFilter.blur(
+                                              sigmaX: 20,
+                                              sigmaY: 20,
+                                            ),
+                                            child: Container(
+                                              decoration: _navigationBarDecoration(
+                                                isLight: isLight,
+                                                effectiveColorScheme: effectiveColorScheme,
                               ),
-                            )
-                            .toList(),
+                                              child: NavigationBar(
+                                                selectedIndex: _getCurrentIndex(
+                                                  items,
+                                                  isOfflineMode,
+                                                ),
+                                                labelBehavior:
+                                                    languageSetting == const Locale('en', '')
+                                                    ? NavigationDestinationLabelBehavior
+                                                          .onlyShowSelected
+                                                    : NavigationDestinationLabelBehavior
+                                                          .alwaysHide,
+                                                onDestinationSelected: (index) =>
+                                                    _onTabTapped(index, items),
+                                                destinations: items
+                                                    .map(
+                                                      (item) => NavigationDestination(
+                                                        icon: Icon(item.icon),
+                                                        selectedIcon: Icon(item.selectedIcon),
+                                                        label: item.label,
+                                                      ),
+                                                    )
+                                                    .toList(),
+                                              ),
+                            ),
+                          ),
+                        ),
                       )
                     : null,
               );
@@ -257,6 +288,23 @@ class _BottomNavigationPageState extends State<BottomNavigationPage> {
     // Final fallback: return the first tab to keep UI in a valid state.
     return 0;
   }
+
+      /// Liquid glass decoration for the navigation bar
+      BoxDecoration _navigationBarDecoration({
+        required bool isLight,
+        required ColorScheme effectiveColorScheme,
+      }) {
+        final bgColor = isLight
+            ? effectiveColorScheme.surface
+            : _ultraDarkElevated;
+
+        return BoxDecoration(
+          color: bgColor.withValues(alpha: 0.55),
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(20),
+          ),
+        );
+      }
 }
 
 class _NavigationItem {

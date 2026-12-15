@@ -78,7 +78,31 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     final playlistHeight = MediaQuery.sizeOf(context).height * 0.25 / 1.1;
     return Scaffold(
-      appBar: AppBar(title: const Text('Musify.')),
+      appBar: AppBar(
+        title: RichText(
+          text: TextSpan(
+            text: 'Spotifake',
+            style: TextStyle(
+              fontFamily: 'Inter',
+              fontWeight: FontWeight.w800,
+              fontSize: 30,
+              letterSpacing: -0.5,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+            children: [
+              TextSpan(
+                text: ' by Lars',
+                style: TextStyle(
+                  fontFamily: 'Inter',
+                  fontWeight: FontWeight.w400,
+                  fontSize: 16,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
       body: SingleChildScrollView(
         padding: commonSingleChildScrollViewPadding,
         child: Column(
@@ -107,6 +131,7 @@ class _HomePageState extends State<HomePage> {
                 );
               },
             ),
+            _buildHeroBanner(context),
             _buildSuggestedPlaylists(playlistHeight),
             _buildSuggestedPlaylists(playlistHeight, showOnlyLiked: true),
             _buildCurrentMonthRecapSection(),
@@ -114,6 +139,92 @@ class _HomePageState extends State<HomePage> {
             const MiniPlayerBottomSpace(),
           ],
         ),
+      ),
+    );
+  }
+
+  // Hero-Banner mit Liquid-Glass-Effekt und Featured Album.
+  Widget _buildHeroBanner(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+      final isDark = colorScheme.brightness == Brightness.dark;
+
+    return Container(
+        margin: const EdgeInsets.only(bottom: 24),
+        padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(32),
+          // Liquid Glass: mehrschichtiger Hintergrund mit Blur und Sättigung
+          color: _ultraDarkElevated.withValues(alpha: 0.6),
+        boxShadow: [
+          BoxShadow(
+              color: colorScheme.primary.withValues(alpha: 0.15),
+              blurRadius: 20,
+              offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(32),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+            child: Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(28),
+                // Glaskante specular highlight
+                border: Border.fromBorderSide(
+                  BorderSide(
+                    color: _glassWhiteHover.withValues(alpha: 0.2),
+                    width: 1,
+                  ),
+                ),
+                boxShadow: [
+                  // Innerer Lichtglanz oben
+                  BoxShadow(
+                    color: _glassShadowTop,
+                    offset: const Offset(0, 1),
+                    blurRadius: 2,
+                    spreadRadius: 0,
+                  ),
+                ],
+            ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Featured Album Artwork mit rounded-3xl
+                  _FeaturedAlbumArtwork(),
+                  const SizedBox(height: 20),
+                  // Textbereich mit liquid glass Optik
+                  Text(
+                    'Spotifake',
+                    style: TextStyle(
+                      fontFamily: _displayFont,
+                      fontSize: 32,
+                      fontWeight: FontWeight.w800,
+                      color: colorScheme.onSurface,
+                      letterSpacing: -0.5,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'by Lars',
+                    style: TextStyle(
+                      fontFamily: bodyFont,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+                    ),
+                  ),
+                  const Spacer(),
+                  // Liquid Glass Play-Button
+                  _LiquidGlassPlayButton(
+                    onPressed: () => context.push('/home/nowPlaying'),
+                    isDark: isDark,
+                  ),
+                ],
+            ),
+          ),
+          ),
       ),
     );
   }
@@ -317,4 +428,82 @@ class _HomePageState extends State<HomePage> {
       listKeyPrefix: 'home_recommended',
     );
   }
+
+  /// Featured Album Artwork im Hero-Banner mit rounded-3xl Radius.
+    Widget _FeaturedAlbumArtwork() {
+      return Container(
+        height: 120,
+        width: double.infinity,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(32),
+          // Liquid Glass Hintergrund für das Artwork
+          color: _glassWhite.withValues(alpha: 0.1),
+          border: Border.fromBorderSide(
+            BorderSide(
+              color: _glassBorder.withValues(alpha: 0.3),
+              width: 1,
+            ),
+          ),
+        ),
+        child: Center(
+          child: SongArtworkWidget(
+            // Placeholder artwork - in production this would come from now playing
+            metadata: const MediaItem(
+              id: 'placeholder',
+              title: 'Album',
+              artist: 'Artist',
+              album: 'Featured Album',
+              artUri: null,
+              duration: Duration.zero,
+            ),
+            size: 100,
+            errorWidgetIconSize: 40,
+            borderRadius: 20,
+          ),
+        ),
+      );
+    }
+
+  /// Liquid Glass Play-Button mit specularem Highlight.
+    Widget _LiquidGlassPlayButton({
+      required VoidCallback onPressed,
+      required bool isDark,
+    }) {
+      return Container(
+        width: 64,
+        height: 64,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(32),
+          // Liquid Glass Basis
+          color: _glassWhite.withValues(alpha: isDark ? 0.2 : 0.1),
+          // Specular Highlight: inset shadow oben + dünner Rahmen
+          boxShadow: [
+            BoxShadow(
+              color: _glassShadowTop,
+              offset: const Offset(0, 1),
+              blurRadius: 2,
+              spreadRadius: 0,
+            ),
+          ],
+          border: Border.fromBorderSide(
+            BorderSide(
+              color: _glassWhiteHover.withValues(alpha: 0.3),
+              width: 1,
+            ),
+          ),
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(32),
+            onTap: onPressed,
+            child: Icon(
+              FluentIcons.play_16_filled,
+              color: isDark ? _deepViolet : _nightBlue,
+              size: 28,
+            ),
+          ),
+        ),
+      );
+    }
 }

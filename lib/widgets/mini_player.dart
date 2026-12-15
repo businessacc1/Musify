@@ -20,6 +20,7 @@
  */
 
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:audio_service/audio_service.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
@@ -142,24 +143,51 @@ class _MiniPlayerBodyState extends State<_MiniPlayerBody> {
       onTap: _openNowPlaying,
       onVerticalDragEnd: _onVerticalDragEnd,
       child: AnimatedScale(
-        scale: _pressed ? 0.98 : 1,
-        duration: const Duration(milliseconds: 100),
+          scale: _pressed ? 1.02 : 1,
+          duration: const Duration(milliseconds: 300),
         curve: Curves.easeInOut,
-        child: Container(
-          height: MiniPlayer.playerHeight,
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          decoration: BoxDecoration(
-            color: colorScheme.surfaceContainerHigh,
-            borderRadius: BorderRadius.circular(MiniPlayer._borderRadius),
-            boxShadow: [
-              BoxShadow(
-                color: colorScheme.shadow.withValues(alpha: 0.08),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(MiniPlayer._borderRadius),
+            // Liquid Glass: Backdrop-Filter mit starkem Blur und Sättigung
+          child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+            child: Container(
+              height: MiniPlayer.playerHeight,
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              decoration: BoxDecoration(
+                  // Liquid Glass Basis: halbtransparent mit subtilem Farbton
+                  color: colorScheme.surfaceContainerHigh
+                      .withValues(alpha: 0.72)
+                      .computeLerp(_glassWhite, 0.3),
+                borderRadius: BorderRadius.circular(MiniPlayer._borderRadius),
+                  // Specular Highlight: dünner Rahmen oben
+                  border: Border(
+                    top: BorderSide(
+                      color: _glassWhiteHover,
+                      width: 1,
+                    ),
+                    bottom: BorderSide(
+                      color: colorScheme.outlineVariant.withValues(alpha: 0.3),
+                      width: 0.5,
+                    ),
+                ),
+                  // Innere Lichtglanz-Schatten
+                boxShadow: [
+                  BoxShadow(
+                      color: _glassShadowTop,
+                      offset: const Offset(0, 1),
+                      blurRadius: 1,
+                      spreadRadius: 0,
+                    ),
+                    // Tiefer Schatten für "Schweb"-Effekt
+                    BoxShadow(
+                      color: _glassShadowBottom,
+                      blurRadius: 24,
+                      offset: const Offset(0, 8),
+                  ),
+                ],
               ),
-            ],
-          ),
-          clipBehavior: Clip.antiAlias,
+              clipBehavior: Clip.antiAlias,
           child: Row(
             children: [
               _Artwork(metadata: metadata),
@@ -187,6 +215,8 @@ class _MiniPlayerBodyState extends State<_MiniPlayerBody> {
                 hasNext: widget.hasNext,
               ),
             ],
+          ),
+            ),
           ),
         ),
       ),

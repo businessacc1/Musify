@@ -19,34 +19,152 @@
  *     please visit: https://github.com/gokadzev/Musify
  */
 
+import 'dart:ui' as ui;
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:musify/services/settings_manager.dart';
 
-ThemeMode themeMode = getThemeMode(themeModeSetting);
+// 🎨 Liquid Glass Redesign Theme
+// Theme always follows the system setting.
+ThemeMode themeMode = ThemeMode.system;
 Brightness brightness = getBrightnessFromThemeMode(themeMode);
 
-const _pureBlack = Color(0xFF000000);
-const _pureBlackElevated = Color(0xFF0A0A0A);
-const _pureBlackContainer = Color(0xFF121212);
-const _pureBlackContainerHigh = Color(0xFF1A1A1A);
+// Liquid Glass Redesign Color Palette
+// Deep Dark Background: #050508
+// Ambient Light Blobs: Deep Violet #4C1D95, Night Blue #1E3A8A, Warm Amber/Orange #D97706
+// Liquid Glass: white with 0.04-0.09 opacity for backdrop effects
 
-ColorScheme _withPureBlackSurfaces(ColorScheme scheme) => scheme.copyWith(
-  surface: _pureBlack,
-  surfaceDim: _pureBlack,
-  surfaceContainerLowest: _pureBlack,
-  surfaceContainerLow: _pureBlackElevated,
-  surfaceContainer: _pureBlackContainer,
-  surfaceContainerHigh: _pureBlackContainerHigh,
-  surfaceContainerHighest: _pureBlackContainerHigh,
-);
+const _deepDark = Color(0xFF050508);
+const _deepViolet = Color(0xFF4C1D95);
+const _nightBlue = Color(0xFF1E3A8A);
+const _warmAmber = Color(0xFFD97706);
+const _glassWhite = Color(0x0AFFFFFF);
+const _glassWhiteHover = Color(0x17FFFFFF);
+const _glassBorder = Color(0x1AFFFFFF);
+const _glassShadowTop = Color(0x35FFFFFF);
+const _glassShadowBottom = Color(0x66000000);
 
-Brightness getBrightnessFromThemeMode(ThemeMode mode) => switch (mode) {
-  ThemeMode.light => Brightness.light,
-  ThemeMode.dark => Brightness.dark,
-  ThemeMode.system =>
-    SchedulerBinding.instance.platformDispatcher.platformBrightness,
-};
+// Ultra-Dark Hintergrund des Redesigns (Abschnitt D).
+const _ultraDark = _deepDark;
+const _ultraDarkElevated = Color(0xFF121216);
+
+// Schriftarten des Redesigns. Werden als fontFamily gesetzt; ohne
+// registrierte Font-Dateien faellt Flutter auf die Systemschrift zurueck.
+const _bodyFont = 'Plus Jakarta Sans';
+const _displayFont = 'Inter';
+
+/// Creates a ColorScheme with liquid glass surface colors for dark mode.
+ColorScheme _liquidGlassColorScheme(ColorScheme scheme, Brightness brightness) {
+  final isDark = brightness == Brightness.dark;
+
+  // Use deep dark as base, with ambient light colors for variety
+  final surfaceColor = isDark ? _deepDark : Color(0xFFFFFFFF);
+  final surfaceDimColor = isDark ? Color(0xFF1A1A2E) : Color(0xFFE8E8E8);
+  final surfaceContainerLowestColor =
+      isDark ? Color(0xFF0A0A12) : Color(0xFFFFFFFF);
+  final surfaceContainerLowColor =
+      isDark ? _ultraDarkElevated : Color(0xFFF5F5F5);
+  final surfaceContainerColor =
+      isDark ? Color(0xFF16161E) : Color(0xFFFFFFFF);
+  final surfaceContainerHighColor =
+      isDark ? Color(0xFF2A2A3A) : Color(0xFFF0F0F0);
+  final surfaceContainerHighestColor =
+      isDark ? Color(0xFF3A3A4A) : Color(0xFFE0E0E0);
+
+  return ColorScheme(
+    brightness: brightness,
+    primary: isDark ? _deepViolet : _nightBlue,
+    onPrimary: Colors.white,
+    primaryContainer: isDark ? _deepViolet.withValues(alpha: 0.3) : _nightBlue.withValues(alpha: 0.1),
+    onPrimaryContainer: isDark ? Colors.white : Colors.black,
+    secondary: isDark ? _warmAmber : Color(0xFF006064),
+    onSecondary: isDark ? Colors.white : Colors.black,
+    secondaryContainer: isDark ? _warmAmber.withValues(alpha: 0.3) : Color(0xFFE0F7FA),
+    onSecondaryContainer: isDark ? Colors.white : Colors.black,
+    tertiary: _deepViolet,
+    onTertiary: Colors.white,
+    tertiaryContainer: _deepViolet.withValues(alpha: 0.1),
+    onTertiaryContainer: Colors.white,
+    error: Colors.red,
+    onError: Colors.white,
+    errorContainer: Colors.red.withValues(alpha: 0.1),
+    onErrorContainer: Colors.white,
+    surface: surfaceColor,
+    onSurface: isDark ? Colors.white : Colors.black,
+    surfaceDim: surfaceDimColor,
+    surfaceContainerLowest: surfaceContainerLowestColor,
+    surfaceContainerLow: surfaceContainerLowColor,
+    surfaceContainer: surfaceContainerColor,
+    surfaceContainerHigh: surfaceContainerHighColor,
+    surfaceContainerHighest: surfaceContainerHighestColor,
+    outline: isDark ? Colors.white70 : Colors.black87,
+    onOutline: isDark ? Colors.black87 : Colors.white70,
+    inverseSurface: isDark ? _deepViolet : _nightBlue,
+    onInverseSurface: Colors.white,
+    inversePrimary: isDark ? _deepViolet : _nightBlue,
+    shadow: _glassShadowBottom,
+  );
+}
+
+/// Applies liquid glass decoration for containers with backdrop filter
+BoxDecoration _liquidGlassDecoration({
+  required Color color,
+  required double borderRadius,
+  bool withBorder = true,
+  bool withShadow = true,
+  bool withInnerShadow = true,
+  double opacity = 0.04,
+}) {
+  final baseColor = color.withValues(alpha: opacity);
+
+  return BoxDecoration(
+    color: baseColor,
+    borderRadius: BorderRadius.circular(borderRadius),
+    border: withBorder
+        ? Border.fromBorderSide(
+            BorderSide(
+              color: _glassBorder,
+              width: 1,
+            ),
+          )
+        : null,
+    boxShadow: withShadow
+        ? [
+            // Bottom shadow for lift effect
+            BoxShadow(
+              color: _glassShadowBottom,
+              blurRadius: 24,
+              offset: const Offset(0, 8),
+            ),
+            // Top inner light glow
+            if (withInnerShadow)
+              BoxShadow(
+                color: _glassShadowTop,
+                offset: const Offset(0, 1),
+                blurRadius: 1,
+                spreadRadius: 0,
+              ),
+          ]
+        : null,
+  );
+}
+
+/// Applies liquid glass decoration for navigation bars
+BoxDecoration _navigationBarDecoration({
+  required bool isLight,
+  required ColorScheme effectiveColorScheme,
+}) {
+  final bgColor = isLight
+      ? effectiveColorScheme.surface
+      : _ultraDarkElevated;
+
+  return BoxDecoration(
+    color: bgColor.withValues(alpha: 0.55),
+    borderRadius: const BorderRadius.vertical(
+      top: Radius.circular(20),
+    ),
+  );
+}
 
 ThemeMode getThemeMode(int themeModeIndex) {
   const themeModes = ThemeMode.values;
@@ -62,21 +180,15 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
       : ThemeData.dark();
 
   final isLight = colorScheme.brightness == Brightness.light;
-  final isPureBlack =
-      colorScheme.brightness == Brightness.dark && usePureBlackColor.value;
+  final effectiveColorScheme = _liquidGlassColorScheme(colorScheme, brightness);
 
   final bgColor = isLight
-      ? colorScheme.surface
-      : (isPureBlack ? _pureBlack : null);
+      ? effectiveColorScheme.surface
+      : _deepDark;
 
   final cardBgColor = isLight
-      ? colorScheme.surfaceContainerLow
-      : (isPureBlack ? _pureBlackElevated : null);
-
-  // modified color scheme for pure black theme
-  final effectiveColorScheme = isPureBlack
-      ? _withPureBlackSurfaces(colorScheme)
-      : colorScheme;
+      ? effectiveColorScheme.surfaceContainerLow
+      : _ultraDarkElevated;
 
   return ThemeData(
     scaffoldBackgroundColor: bgColor,
@@ -95,8 +207,8 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
       centerTitle: true,
       titleTextStyle: TextStyle(
         fontSize: 30,
-        fontFamily: 'paytoneOne',
-        fontWeight: FontWeight.w500,
+        fontFamily: _displayFont,
+        fontWeight: FontWeight.w700,
         color: effectiveColorScheme.primary,
         letterSpacing: -0.5,
       ),
@@ -121,17 +233,15 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
     ),
     bottomSheetTheme: base.bottomSheetTheme.copyWith(
       backgroundColor: isLight
-          ? colorScheme.surfaceContainerLow
-          : (isPureBlack ? _pureBlackElevated : null),
+          ? effectiveColorScheme.surfaceContainerLow
+          : _ultraDarkElevated,
     ),
     inputDecorationTheme: base.inputDecorationTheme.copyWith(
       filled: true,
       isDense: true,
       fillColor: isLight
-          ? colorScheme.surfaceContainerHighest
-          : (isPureBlack
-                ? _pureBlackContainerHigh
-                : colorScheme.surfaceContainerHigh),
+          ? effectiveColorScheme.surfaceContainerHighest
+          : _ultraDarkElevated,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide.none,
@@ -140,15 +250,21 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
     ),
     dialogTheme: base.dialogTheme.copyWith(
       backgroundColor: isLight
-          ? colorScheme.surfaceContainerLow
-          : (isPureBlack ? _pureBlackContainer : null),
+          ? effectiveColorScheme.surfaceContainerLow
+          : _ultraDarkElevated,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
     ),
     navigationBarTheme: base.navigationBarTheme.copyWith(
-      backgroundColor: bgColor,
+      // Schwebende Nav-Pille: transparenter Hintergrund fuer den
+      // Glassmorphism-Effekt (BackdropFilter in bottom_navigation_page.dart).
+      backgroundColor: (isLight
+              ? effectiveColorScheme.surface
+              : _ultraDarkElevated)
+          .withValues(alpha: 0.55),
       elevation: 0,
-      height: 70,
-      indicatorColor: effectiveColorScheme.primaryContainer,
+      height: 64,
+      indicatorColor: effectiveColorScheme.primary.withValues(alpha: 0.18),
+      surfaceTintColor: Colors.transparent,
       iconTheme: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.selected)) {
           return IconThemeData(
@@ -229,5 +345,10 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
     ),
     visualDensity: VisualDensity.adaptivePlatformDensity,
     useMaterial3: true,
+    textTheme: base.textTheme.apply(
+      fontFamily: _bodyFont,
+      displayColor: effectiveColorScheme.onSurface,
+      bodyColor: effectiveColorScheme.onSurface,
+    ),
   );
 }
