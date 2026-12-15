@@ -15,6 +15,9 @@ name: Build and Release APK
 env:
   FLUTTER_FLAVOR: "github"
 
+permissions:
+  contents: write
+
 jobs:
   build:
     name: Build APK
@@ -34,35 +37,26 @@ jobs:
             echo "TAG=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
           fi
 
-      # 2. Code exakt auf Tag checkout (niemals anderen Branch)
+      # 2. Code auschecken (bei Tag-Push exakt auf den Tag, bei manuellem Start auf den aktuellen Branch)
       - name: Checkout code
-        uses: actions/checkout@v5
+        uses: actions/checkout@v4
         with:
-          ref: ${{ steps.tag.outputs.TAG }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.ref || steps.tag.outputs.TAG }}
           fetch-depth: 0
 
       # 3. JDK 17 (Zulu) einrichten
       - name: Set up Java 17 Zulu
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v4
         with:
           distribution: 'zulu'
           java-version: '17'
 
-      # 4. Flutter-Version aus pubspec.yaml lesen (yq)
-      - name: Install yq
-        run: pip install -U yq
-
-      - name: Read Flutter version from pubspec.yaml
-        id: flutter-version
-        run: |
-          FLUTTER_VER=$(yq -r '.environment.flutter' pubspec.yaml 2>/dev/null || echo "3.22.0")
-          echo "FLUTTER_VERSION=$FLUTTER_VER" >> $GITHUB_ENV
-
-      # Flutter einrichten
-      - uses: subosito/flutter-action@v2
+      # 4. Aktuelle stabile Flutter-Version einrichten
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
-          flutter-version: "${{ env.FLUTTER_VERSION }}"
+          cache: true
 
       # 5. Signierung mit Fallback
       - name: Setup keystore and properties
@@ -72,52 +66,46 @@ jobs:
           KEY_STORE: ${{ secrets.KEY_STORE }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
-          # Key.properties Pfad
           PROPS_PATH="android/app/key.properties"
+          mkdir -p android/app
 
-          # Prüfen, ob alle erforderlichen Secrets gesetzt sind
           if [ -n "$KEYSTORE2_BASE64" ] && [ -n "$KEY_PASSWORD" ] && [ -n "$KEY_STORE" ] && [ -n "$KEY_ALIAS" ]; then
-            # Verwende vorhandenen Keystore aus BASE64
             echo "Using existing keystore from KEYSTORE2 secret"
             echo "${KEYSTORE2_BASE64}" | base64 --decode > android/app/key.jks
-            # Key.properties beschreiben
             echo "storePassword=${KEY_PASSWORD}" > $PROPS_PATH
             echo "keyPassword=${KEY_STORE}" >> $PROPS_PATH
             echo "keyAlias=${KEY_ALIAS}" >> $PROPS_PATH
+            echo "storeFile=key.jks" >> $PROPS_PATH
           else
-            # Neuen Keystore erzeugen mit keytool
             echo "Generating new temporary keystore via keytool"
             KEYALIAS="release"
             KEYPASS=$(openssl rand -hex 8)
             keytool -genkey -alias "$KEYALIAS" -keyalg RSA -keysize 2048 -validity 10000 \
               -keystore android/app/key.jks -storepass "$KEYPASS" -keypass "$KEYPASS" \
-                    -dname "CN=Release Certificate, O=Musify, L=Unknown, ST=Unknown, C=DE"
-            # Key.properties beschreiben
+              -dname "CN=Release Certificate, O=Musify, L=Unknown, ST=Unknown, C=DE"
             echo "storePassword=${KEYPASS}" > $PROPS_PATH
             echo "keyPassword=${KEYPASS}" >> $PROPS_PATH
             echo "keyAlias=${KEYALIAS}" >> $PROPS_PATH
-            # Warnung ins Log
+            echo "storeFile=key.jks" >> $PROPS_PATH
             echo "::warning::Temporary keystore generated - Update possible only after Deinstallation of existing Release"
           fi
-          # Secrets niemals ausgeben (kein echo der Werte)
 
-      # Flutter Dependencies holen
+      # 6. Flutter Dependencies holen
       - name: Get Flutter dependencies
         run: flutter pub get
 
-      # 6. Flutter analysieren (blockiere Build nicht)
+      # 7. Flutter analysieren (blockiert Build nicht)
       - name: Analyze Dart code
         continue-on-error: true
         run: flutter analyze .
 
-      # Build APKs
+      # 8. APKs bauen und umbenennen
       - name: Build APKs
         env:
           TAG: ${{ steps.tag.outputs.TAG }}
         run: |
-          TAG=$TAG
           BUILD_NAME="${TAG#v}"
-          BUILD_NUMBER=$((1000 + github.run_number))
+          BUILD_NUMBER=$((1000 + ${{ github.run_number }}))
 
           # arm64 APK bauen
           flutter build apk --release --flavor github --build-name="${BUILD_NAME}" --build-number="${BUILD_NUMBER}" --target-platform android-arm64 --split-per-abi
@@ -125,23 +113,19 @@ jobs:
           # Universelle APK bauen (als Fallback)
           flutter build apk --release --flavor github --build-name="${BUILD_NAME}" --build-number="${BUILD_NUMBER}"
 
-      # 7. Release erstellen oder aktualisieren
+          # Gebaute APKs für den Upload umbenennen
+          cp build/app/outputs/flutter-apk/app-github-arm64-v8a-release.apk "Musify-${TAG}-arm64-v8a.apk"
+          cp build/app/outputs/flutter-apk/app-github-release.apk "Musify-${TAG}.apk"
+
+      # 9. Release erstellen oder aktualisieren
       - name: Release APKs
         env:
           TAG: ${{ steps.tag.outputs.TAG }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG=$TAG
-
-          # Prüfen, ob Release bereits existiert
-          EXISTING=$(gh release view "$TAG" 2>/dev/null || echo "no")
-
-          if [ "$EXISTING" = "no" ]; then
-            # Release erstellen
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
             gh release create "$TAG" --title "$TAG" --generate-notes
           fi
 
-          # Universelle APK hochladen
           gh release upload "$TAG" "Musify-${TAG}.apk" --clobber --title "Musify ${TAG#v}"
-
-          # arm64 APK hochladen
           gh release upload "$TAG" "Musify-${TAG}-arm64-v8a.apk" --clobber --title "Musify ${TAG#v} arm64"
