@@ -184,15 +184,8 @@ class _PlaylistFolderPageState extends State<PlaylistFolderPage> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          ClipPath(
-            clipper: const ShapeBorderClipper(
-              shape: StarBorder(
-                points: 8,
-                pointRounding: 0.8,
-                valleyRounding: 0.2,
-                innerRadiusRatio: 0.6,
-              ),
-            ),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(28),
             child: Container(
               width: 130,
               height: 130,

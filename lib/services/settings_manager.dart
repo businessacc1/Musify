@@ -25,7 +25,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:musify/screens/playlist_page.dart';
 import 'package:musify/screens/user_songs_page.dart';
 import 'package:musify/services/local_files_service.dart';
-import 'package:musify/utilities/language_utils.dart';
 
 // Preferences
 
@@ -37,9 +36,8 @@ final playNextSongAutomatically = ValueNotifier<bool>(
   Hive.box('settings').get('playNextSongAutomatically', defaultValue: true),
 );
 
-final useSystemColor = ValueNotifier<bool>(
-  Hive.box('settings').get('useSystemColor', defaultValue: true),
-);
+// Dynamic (Material You) accent color is always enabled.
+final useSystemColor = ValueNotifier<bool>(true);
 
 final usePureBlackColor = ValueNotifier<bool>(
   Hive.box('settings').get('usePureBlackColor', defaultValue: false),
@@ -65,9 +63,8 @@ final useProxy = ValueNotifier<bool>(
   Hive.box('settings').get('useProxy', defaultValue: false),
 );
 
-final audioQualitySetting = ValueNotifier<String>(
-  Hive.box('settings').get('audioQuality', defaultValue: 'high'),
-);
+// Audio quality is fixed to high.
+final audioQualitySetting = ValueNotifier<String>('high');
 
 final showAudioQualityBadge = ValueNotifier<bool>(
   Hive.box('settings').get('showAudioQualityBadge', defaultValue: false),
@@ -94,12 +91,26 @@ final equalizerEnabled = ValueNotifier<bool>(
 
 final equalizerBandGains = ValueNotifier<List<double>>(_readEqualizerGains());
 
-Locale languageSetting = getLocaleFromLanguageCode(
-  Hive.box('settings').get('languageCode', defaultValue: 'en') as String,
+// Crossfade settings: duration in seconds (0 = disabled).
+final crossfadeEnabled = ValueNotifier<bool>(
+  Hive.box('settings').get('crossfadeEnabled', defaultValue: false),
 );
 
-int themeModeSetting =
-    Hive.box('settings').get('themeIndex', defaultValue: 0) as int;
+final crossfadeDurationSeconds = ValueNotifier<int>(
+  Hive.box('settings').get('crossfadeDurationSeconds', defaultValue: 10),
+);
+
+// Battery saver: reduces background activity and prefers pure-black UI
+// (OLED-friendly). All playback features (preload, crossfade, EQ) stay on.
+final batterySaverEnabled = ValueNotifier<bool>(
+  Hive.box('settings').get('batterySaverEnabled', defaultValue: false),
+);
+
+// Language is fixed to English.
+Locale languageSetting = const Locale('en');
+
+// Theme always follows the system setting (ThemeMode.system).
+int themeModeSetting = 0;
 
 String playlistSortSetting = Hive.box('settings')
     .get('playlistSortType', defaultValue: PlaylistSortType.default_.name);
@@ -108,7 +119,7 @@ String offlineSortSetting = Hive.box('settings')
     .get('offlineSortType', defaultValue: OfflineSortType.default_.name);
 
 Color primaryColorSetting = Color(
-  Hive.box('settings').get('accentColor', defaultValue: 0xff91cef4),
+  Hive.box('settings').get('accentColor', defaultValue: 0xffffb300),
 );
 
 final shuffleNotifier = ValueNotifier<bool>(
@@ -161,7 +172,7 @@ void reloadSettingsFromStorage() {
     'playNextSongAutomatically',
     defaultValue: false,
   );
-  useSystemColor.value = settings.get('useSystemColor', defaultValue: true);
+  useSystemColor.value = true;
   usePureBlackColor.value = settings.get(
     'usePureBlackColor',
     defaultValue: false,
@@ -178,10 +189,7 @@ void reloadSettingsFromStorage() {
   );
   useProxy.value = settings.get('useProxy', defaultValue: false);
   showLocalFiles.value = _readShowLocalFiles(settings);
-  audioQualitySetting.value = settings.get(
-    'audioQuality',
-    defaultValue: 'high',
-  );
+  audioQualitySetting.value = 'high';
   showAudioQualityBadge.value = settings.get(
     'showAudioQualityBadge',
     defaultValue: false,
@@ -195,14 +203,21 @@ void reloadSettingsFromStorage() {
     defaultValue: false,
   );
   equalizerBandGains.value = _readEqualizerGains();
+  crossfadeEnabled.value = settings.get(
+    'crossfadeEnabled',
+    defaultValue: false,
+  );
+  crossfadeDurationSeconds.value = settings.get(
+    'crossfadeDurationSeconds',
+    defaultValue: 10,
+  );
+  batterySaverEnabled.value = settings.get(
+    'batterySaverEnabled',
+    defaultValue: false,
+  );
 
-  final restoredThemeIndex = settings.get('themeIndex', defaultValue: 0);
-  if (restoredThemeIndex is int) themeModeSetting = restoredThemeIndex;
-
-  final restoredLanguageCode = settings.get('languageCode', defaultValue: 'en');
-  if (restoredLanguageCode is String) {
-    languageSetting = getLocaleFromLanguageCode(restoredLanguageCode);
-  }
+  // Theme mode stays on system and language stays on English.
+  themeModeSetting = 0;
 
   final restoredPlaylistSort = settings.get(
     'playlistSortType',
