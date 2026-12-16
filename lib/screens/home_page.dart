@@ -43,6 +43,7 @@ import 'package:musify/widgets/mini_player_bottom_space.dart';
 import 'package:musify/widgets/playlist_cube.dart';
 import 'package:musify/widgets/recommended_songs_section.dart';
 import 'package:musify/widgets/section_header.dart';
+import 'package:musify/widgets/song_artwork.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
