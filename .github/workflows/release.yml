@@ -80,7 +80,7 @@ jobs:
           flutter build apk --release --flavor github --build-name="${BUILD_NAME}" --build-number="${BUILD_NUMBER}"
 
           # Gebaute APKs für den Upload umbenennen
-          cp build/app/outputs/flutter-apk/app-github-arm64-v8a-release.apk "Musify-${TAG}-arm64-v8a.apk"
+          cp build/app/outputs/flutter-apk/app-arm64-v8a-github-release.apk "Musify-${TAG}-arm64-v8a.apk"
           cp build/app/outputs/flutter-apk/app-github-release.apk "Musify-${TAG}.apk"
 
       # 9. Release erstellen oder aktualisieren
