@@ -1,4 +1,4 @@
-on:
+﻿on:
   push:
     tags:
       - 'v*'
@@ -58,39 +58,8 @@ jobs:
           channel: 'stable'
           cache: true
 
-      # 5. Signierung mit Fallback
-      - name: Setup keystore and properties
-        env:
-          KEYSTORE2_BASE64: ${{ secrets.KEYSTORE2 }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-          KEY_STORE: ${{ secrets.KEY_STORE }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-        run: |
-          PROPS_PATH="android/app/key.properties"
           mkdir -p android/app
 
-          if [ -n "$KEYSTORE2_BASE64" ] && [ -n "$KEY_PASSWORD" ] && [ -n "$KEY_STORE" ] && [ -n "$KEY_ALIAS" ]; then
-            echo "Using existing keystore from KEYSTORE2 secret"
-            echo "${KEYSTORE2_BASE64}" | base64 --decode > android/app/key.jks
-            echo "storePassword=${KEY_PASSWORD}" > $PROPS_PATH
-            echo "keyPassword=${KEY_STORE}" >> $PROPS_PATH
-            echo "keyAlias=${KEY_ALIAS}" >> $PROPS_PATH
-            echo "storeFile=key.jks" >> $PROPS_PATH
-          else
-            echo "Generating new temporary keystore via keytool"
-            KEYALIAS="release"
-            KEYPASS=$(openssl rand -hex 8)
-            keytool -genkey -alias "$KEYALIAS" -keyalg RSA -keysize 2048 -validity 10000 \
-              -keystore android/app/key.jks -storepass "$KEYPASS" -keypass "$KEYPASS" \
-              -dname "CN=Release Certificate, O=Musify, L=Unknown, ST=Unknown, C=DE"
-            echo "storePassword=${KEYPASS}" > $PROPS_PATH
-            echo "keyPassword=${KEYPASS}" >> $PROPS_PATH
-            echo "keyAlias=${KEYALIAS}" >> $PROPS_PATH
-            echo "storeFile=key.jks" >> $PROPS_PATH
-            echo "::warning::Temporary keystore generated - Update possible only after Deinstallation of existing Release"
-          fi
-
-      # 6. Flutter Dependencies holen
       - name: Get Flutter dependencies
         run: flutter pub get
 
@@ -113,7 +82,7 @@ jobs:
           # Universelle APK bauen (als Fallback)
           flutter build apk --release --flavor github --build-name="${BUILD_NAME}" --build-number="${BUILD_NUMBER}"
 
-          # Gebaute APKs für den Upload umbenennen
+          # Gebaute APKs fÃ¼r den Upload umbenennen
           cp build/app/outputs/flutter-apk/app-github-arm64-v8a-release.apk "Musify-${TAG}-arm64-v8a.apk"
           cp build/app/outputs/flutter-apk/app-github-release.apk "Musify-${TAG}.apk"
 

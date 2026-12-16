@@ -14,13 +14,7 @@ if (localPropertiesFile.exists()) {
     }
 }
 
-val keystoreProperties = Properties()
-val keystorePropertiesFile = rootProject.file("key.properties")
-if (keystorePropertiesFile.exists()) {
-    FileInputStream(keystorePropertiesFile).use { inputStream ->
-        keystoreProperties.load(inputStream)
-    }
-}
+// Keystore-Properties werden nicht mehr geladen – Release builds nutzen debug signing
 
 android {
     namespace = "com.gokadzev.musify"
@@ -61,6 +55,8 @@ android {
         create("github") {
             dimension = "flavor"
             applicationIdSuffix = ""
+                // Verwende debug signing für Release-Builds (kein eigener Keystore nötig)
+                signingConfig = signingConfigs.getByName("debug")
         }
         create("fdroid") {
             dimension = "flavor"
@@ -69,14 +65,8 @@ android {
     }
 
     signingConfigs {
-        create("release") {
-            // From decoded key
-            storeFile = file("key.jks")
-
-            // From key.properties
-            keyAlias = keystoreProperties["keyAlias"] as String?
-            keyPassword = keystoreProperties["keyPassword"] as String?
-            storePassword = keystoreProperties["storePassword"] as String?
+            create("debug") {
+                // debug signing config wird von Gradle standardmäßig bereitgestellt
         }
     }
 
@@ -93,7 +83,7 @@ android {
 
     buildTypes {
         getByName("release") {
-            signingConfig = signingConfigs.getByName("release")
+                // signingConfig wird nun über das produkt-Flavor "github" definiert
             isShrinkResources = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
