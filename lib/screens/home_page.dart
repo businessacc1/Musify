@@ -24,7 +24,9 @@ import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:musify/constants/app_constants.dart';
+import 'package:musify/theme/app_colors.dart';
 import 'package:musify/theme/app_themes.dart';
+import 'package:audio_service/audio_service.dart';
 import 'package:musify/extensions/l10n.dart';
 import 'package:musify/main.dart';
 import 'package:musify/screens/wrapped_page.dart';
@@ -156,7 +158,7 @@ class _HomePageState extends State<HomePage> {
       decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(32),
           // Liquid Glass: mehrschichtiger Hintergrund mit Blur und Sättigung
-          color: _ultraDarkElevated.withValues(alpha: 0.6),
+          color: ultraDarkElevated.withValues(alpha: 0.6),
         boxShadow: [
           BoxShadow(
               color: colorScheme.primary.withValues(alpha: 0.15),
@@ -183,12 +185,13 @@ class _HomePageState extends State<HomePage> {
                 boxShadow: [
                   // Innerer Lichtglanz oben
                   BoxShadow(
-                    color: _glassShadowTop,
+                    color: glassShadowTop,
                     offset: const Offset(0, 1),
                     blurRadius: 2,
                     spreadRadius: 0,
                   ),
                 ],
+
             ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -200,7 +203,7 @@ class _HomePageState extends State<HomePage> {
                   Text(
                     'Spotifake',
                     style: TextStyle(
-                      fontFamily: _displayFont,
+                      fontFamily: displayFont,
                       fontSize: 32,
                       fontWeight: FontWeight.w800,
                       color: colorScheme.onSurface,
@@ -442,7 +445,7 @@ class _HomePageState extends State<HomePage> {
           color: glassWhite.withValues(alpha: 0.1),
           border: Border.fromBorderSide(
             BorderSide(
-              color: _glassBorder.withValues(alpha: 0.3),
+              color: glassBorder.withValues(alpha: 0.3),
               width: 1,
             ),
           ),
@@ -481,7 +484,7 @@ class _HomePageState extends State<HomePage> {
           // Specular Highlight: inset shadow oben + dünner Rahmen
           boxShadow: [
             BoxShadow(
-              color: _glassShadowTop,
+              color: glassShadowTop,
               offset: const Offset(0, 1),
               blurRadius: 2,
               spreadRadius: 0,
