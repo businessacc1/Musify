@@ -207,7 +207,7 @@ class SettingsPage extends StatelessWidget {
           icon: FluentIcons.data_usage_24_filled,
         ),
         CustomBar(
-          context.l10n!.statisticsYearTotal(year: year.toString()),
+          context.l10n!.statisticsYearTotal(year.toString()),
           FluentIcons.clock_24_regular,
           description:
               '$minutes ${context.l10n!.minutesListened}',
