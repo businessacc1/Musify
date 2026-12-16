@@ -19,6 +19,7 @@
  *     please visit: https://github.com/gokadzev/Musify
  */
 
+import 'dart:ui' show ImageFilter;
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:musify/services/settings_manager.dart';
@@ -26,6 +27,32 @@ import 'package:musify/services/settings_manager.dart';
 // Theme always follows the system setting.
 ThemeMode themeMode = ThemeMode.system;
 Brightness brightness = getBrightnessFromThemeMode(themeMode);
+
+// Liquid-Glass/Glassmorphism Design Colors
+const Color liquidGlassBackground = Color(0xFF050508); // Deep ultra-dark background
+const Color deepViolet = Color(0x4C1D95); // Deep Violet
+const Color nightBlue = Color(0x1E3A8A); // Night Blue
+const Color warmAmber = Color(0xD97706); // Warm Amber
+
+// Organismic pulsating ambient blobs colors (derived from album cover adaptation)
+const Color ambientViolet = Color(0x6C3CB9); // Lighter deep violet
+const Color ambientBlue = Color(0x2F669A); // Lighter night blue
+const Color ambientAmber = Color(0xFFB56D0E); // Lighter warm amber
+
+// Glassmorphism surface colors with varying transparency
+const Color glassSurfaceLight = Color(0x0A0A0A); // Light glass surface (white with alpha 0.04)
+const Color glassSurfaceDark = Color(0x121216); // Dark glass surface (white with alpha 0.04)
+const Color glassSurfaceElevatedLight = Color(0x1A1A24); // Elevated light glass
+const Color glassSurfaceElevatedDark = Color(0x20202E); // Elevated dark glass
+
+// Specular highlight and shadow colors
+const Color specularHighlight = Color(0x3FFFFFFF); // White 15% for border
+const Color innerLightGlow = Color(0x35FFFFFF); // Inner light glow: rgba(255,255,255,0.35)
+const Color deepShadow = Color(0x99000000); // Deep shadow: rgba(0,0,0,0.6)
+
+// Border colors
+const Color glassBorderLight = Color(0x15FFFFFF); // White 15% for thin frame border
+const Color glassBorderDark = Color(0x35000000); // Darker border for dark mode
 
 const _pureBlack = Color(0xFF000000);
 const _pureBlackElevated = Color(0xFF0A0A0A);
@@ -35,6 +62,11 @@ const _pureBlackContainerHigh = Color(0xFF1A1A1A);
 // Ultra-Dark Hintergrund des Redesigns (Abschnitt D).
 const _ultraDark = Color(0xFF09090B);
 const _ultraDarkElevated = Color(0xFF121216);
+
+// Glassmorphism accent colors for ambient blobs
+const Color _accentViolet = Color(0x4C1D95);
+const Color _accentBlue = Color(0x1E3A8A);
+const Color _accentAmber = Color(0xD97706);
 
 // Schriftarten des Redesigns. Werden als fontFamily gesetzt; ohne
 // registrierte Font-Dateien faellt Flutter auf die Systemschrift zurueck.
@@ -54,8 +86,7 @@ ColorScheme _withPureBlackSurfaces(ColorScheme scheme) => scheme.copyWith(
 Brightness getBrightnessFromThemeMode(ThemeMode mode) => switch (mode) {
   ThemeMode.light => Brightness.light,
   ThemeMode.dark => Brightness.dark,
-  ThemeMode.system =>
-    SchedulerBinding.instance.platformDispatcher.platformBrightness,
+  ThemeMode.system => SchedulerBinding.instance.platformDispatcher.platformBrightness,
 };
 
 ThemeMode getThemeMode(int themeModeIndex) {
@@ -65,6 +96,33 @@ ThemeMode getThemeMode(int themeModeIndex) {
   }
   return ThemeMode.system;
 }
+
+// Helper to create glassmorphism decoration
+BoxDecoration _glassDecoration(BuildContext context, {double blurSigma = 20, double opacity = 0.04}) {
+  final colorScheme = Theme.of(context).colorScheme;
+  final isDark = colorScheme.brightness == Brightness.dark;
+  final surfaceColor = isDark ? glassSurfaceDark : glassSurfaceLight;
+  final elevatedColor = isDark ? glassSurfaceElevatedDark : glassSurfaceElevatedLight;
+  
+  return BoxDecoration(
+    color: surfaceColor.withValues(alpha: opacity),
+    borderRadius: BorderRadius.circular(20),
+    border: Border.all(color: glassBorderLight.withValues(alpha: 0.15)),
+    boxShadow: [
+      BoxShadow(
+        color: innerLightGlow,
+        blurRadius: 32,
+        offset: const Offset(0, 8),
+      ),
+    ],
+  );
+}
+
+// Helper for specular highlight border
+BorderRadius _glassBorderRadius(double radius) => BorderRadius.radius(
+  radius: radius,
+  // Add specular highlight simulation through border color
+);
 
 ThemeData getAppTheme(ColorScheme colorScheme) {
   final base = colorScheme.brightness == Brightness.light
@@ -77,11 +135,11 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
 
   final bgColor = isLight
       ? colorScheme.surface
-      : (isPureBlack ? _pureBlack : _ultraDark);
+        : (isPureBlack ? _pureBlack : liquidGlassBackground);
 
   final cardBgColor = isLight
       ? colorScheme.surfaceContainerLow
-      : (isPureBlack ? _pureBlackElevated : _ultraDarkElevated);
+        : (isPureBlack ? _pureBlackElevated : glassSurfaceElevatedDark);
 
   // modified color scheme for pure black theme
   final effectiveColorScheme = isPureBlack
@@ -159,7 +217,7 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
       // Glassmorphism-Effekt (BackdropFilter in bottom_navigation_page.dart).
       backgroundColor: (isLight
               ? effectiveColorScheme.surface
-              : _ultraDarkElevated)
+                    : glassSurfaceElevatedDark)
           .withValues(alpha: 0.55),
       elevation: 0,
       height: 64,

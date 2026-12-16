@@ -43,3 +43,29 @@ const availableColors = <Color>[
   Color(0xff91cef4), // Material Skycolor
   Color(0xFFAABBCC), // Light Steel Blue
 ];
+
+// Liquid-Glass/Glassmorphism Design Colors
+const Color liquidGlassBackground = Color(0xFF050508); // Deep ultra-dark background
+const Color deepViolet = Color(0x4C1D95); // Deep Violet
+const Color nightBlue = Color(0x1E3A8A); // Night Blue
+const Color warmAmber = Color(0xD97706); // Warm Amber
+
+// Organismic pulsating ambient blobs colors (derived from album cover adaptation)
+const Color ambientViolet = Color(0x6C3CB9); // Lighter deep violet
+const Color ambientBlue = Color(0x2F669A); // Lighter night blue
+const Color ambientAmber = Color(0xFFB56D0E); // Lighter warm amber
+
+// Glassmorphism surface colors with varying transparency
+const Color glassSurfaceLight = Color(0x0A0A0A); // Light glass surface (white with alpha 0.04)
+const Color glassSurfaceDark = Color(0x121216); // Dark glass surface (white with alpha 0.04)
+const Color glassSurfaceElevatedLight = Color(0x1A1A24); // Elevated light glass
+const Color glassSurfaceElevatedDark = Color(0x20202E); // Elevated dark glass
+
+// Specular highlight and shadow colors
+const Color specularHighlight = Color(0x3FFFFFFF); // White 15% for border
+const Color innerLightGlow = Color(0x35FFFFFF); // Inner light glow: rgba(255,255,255,0.35)
+const Color deepShadow = Color(0x99000000); // Deep shadow: rgba(0,0,0,0.6)
+
+// Border colors
+const Color glassBorderLight = Color(0x15FFFFFF); // White 15% for thin frame border
+const Color glassBorderDark = Color(0x35000000); // Darker border for dark mode
