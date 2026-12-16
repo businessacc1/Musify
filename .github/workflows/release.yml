@@ -1,4 +1,4 @@
-﻿on:
+on:
   push:
     tags:
       - 'v*'
@@ -98,3 +98,4 @@ jobs:
 
           gh release upload "$TAG" "Musify-${TAG}.apk" --clobber --title "Musify ${TAG#v}"
           gh release upload "$TAG" "Musify-${TAG}-arm64-v8a.apk" --clobber --title "Musify ${TAG#v} arm64"
+
