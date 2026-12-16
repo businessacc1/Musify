@@ -64,12 +64,6 @@ android {
         }
     }
 
-    signingConfigs {
-            create("debug") {
-                // debug signing config wird von Gradle standardmäßig bereitgestellt
-        }
-    }
-
     buildFeatures {
         buildConfig = true
     }
