@@ -84,8 +84,11 @@ class _BottomNavigationPageState extends State<BottomNavigationPage> {
             builder: (context, constraints) {
               final isLargeScreen = MediaQuery.of(context).size.width >= 600;
                         final isLight = brightness == Brightness.light;
-                        final effectiveColorScheme =
-                            _liquidGlassColorScheme(colorScheme, brightness);
+                                                final colorScheme = Theme.of(context).colorScheme;
+                                                final effectiveColorScheme = _getLiquidGlassColorScheme(
+                                                  colorScheme,
+                                                  isLight,
+                                                );
               final items = _getNavigationItems(isOfflineMode);
 
               return Scaffold(
@@ -292,6 +295,20 @@ class _BottomNavigationPageState extends State<BottomNavigationPage> {
     return 0;
   }
 
+      /// Adjust color scheme for Liquid Glass effect
+      ColorScheme _getLiquidGlassColorScheme(ColorScheme colorScheme, bool isLight) {
+        if (isLight) {
+          return colorScheme.copyWith(
+            surface: colorScheme.surface.withValues(alpha: 0.3),
+            surfaceTint: colorScheme.primary.withValues(alpha: 0.15),
+          );
+        }
+        return colorScheme.copyWith(
+          surface: colorScheme.surface.withValues(alpha: 0.55),
+          surfaceTint: colorScheme.primary.withValues(alpha: 0.2),
+        );
+      }
+
       /// Liquid glass decoration for the navigation bar
       BoxDecoration _navigationBarDecoration({
         required bool isLight,
@@ -299,7 +316,7 @@ class _BottomNavigationPageState extends State<BottomNavigationPage> {
       }) {
         final bgColor = isLight
             ? effectiveColorScheme.surface
-            : _ultraDarkElevated;
+                    : ultraDarkElevated;
 
         return BoxDecoration(
           color: bgColor.withValues(alpha: 0.55),

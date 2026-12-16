@@ -176,7 +176,7 @@ class _HomePageState extends State<HomePage> {
                 // Glaskante specular highlight
                 border: Border.fromBorderSide(
                   BorderSide(
-                    color: _glassWhiteHover.withValues(alpha: 0.2),
+                    color: glassWhiteHover.withValues(alpha: 0.2),
                     width: 1,
                   ),
                 ),
@@ -439,7 +439,7 @@ class _HomePageState extends State<HomePage> {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(32),
           // Liquid Glass Hintergrund für das Artwork
-          color: _glassWhite.withValues(alpha: 0.1),
+          color: glassWhite.withValues(alpha: 0.1),
           border: Border.fromBorderSide(
             BorderSide(
               color: _glassBorder.withValues(alpha: 0.3),
@@ -477,7 +477,7 @@ class _HomePageState extends State<HomePage> {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(32),
           // Liquid Glass Basis
-          color: _glassWhite.withValues(alpha: isDark ? 0.2 : 0.1),
+          color: glassWhite.withValues(alpha: isDark ? 0.2 : 0.1),
           // Specular Highlight: inset shadow oben + dünner Rahmen
           boxShadow: [
             BoxShadow(
@@ -489,7 +489,7 @@ class _HomePageState extends State<HomePage> {
           ],
           border: Border.fromBorderSide(
             BorderSide(
-              color: _glassWhiteHover.withValues(alpha: 0.3),
+              color: glassWhiteHover.withValues(alpha: 0.3),
               width: 1,
             ),
           ),
@@ -501,7 +501,7 @@ class _HomePageState extends State<HomePage> {
             onTap: onPressed,
             child: Icon(
               FluentIcons.play_16_filled,
-              color: isDark ? _deepViolet : _nightBlue,
+              color: isDark ? deepViolet : nightBlue,
               size: 28,
             ),
           ),

@@ -156,12 +156,12 @@ class _MiniPlayerBodyState extends State<_MiniPlayerBody> {
               padding: const EdgeInsets.symmetric(horizontal: 10),
               decoration: BoxDecoration(
                   // Liquid Glass Basis: halbtransparent mit subtilem Farbton
-                  color: Color.lerp(colorScheme.surfaceContainerHigh.withValues(alpha: 0.72), _glassWhite, 0.3)!,
+                  color: Color.lerp(colorScheme.surfaceContainerHigh.withValues(alpha: 0.72), glassWhite, 0.3)!,
                 borderRadius: BorderRadius.circular(MiniPlayer._borderRadius),
                   // Specular Highlight: dünner Rahmen oben
                   border: Border(
                     top: BorderSide(
-                      color: _glassWhiteHover,
+                      color: glassWhiteHover,
                       width: 1,
                     ),
                     bottom: BorderSide(
@@ -172,14 +172,14 @@ class _MiniPlayerBodyState extends State<_MiniPlayerBody> {
                   // Innere Lichtglanz-Schatten
                 boxShadow: [
                   BoxShadow(
-                      color: _glassShadowTop,
+                      color: glassShadowTop,
                       offset: const Offset(0, 1),
                       blurRadius: 1,
                       spreadRadius: 0,
                     ),
                     // Tiefer Schatten für "Schweb"-Effekt
                     BoxShadow(
-                      color: _glassShadowBottom,
+                      color: glassShadowBottom,
                       blurRadius: 24,
                       offset: const Offset(0, 8),
                   ),

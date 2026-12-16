@@ -19,25 +19,25 @@
  *     please visit: https://github.com/gokadzev/Musify
  */
 
-import 'package:material_ui/material_ui.dart;
+import 'package:material_ui/material_ui.dart';
 
 // 🎨 Liquid Glass Redesign Color Palette
 // Deep Dark Background: #050508
 // Ambient Light Blobs: Deep Violet #4C1D95, Night Blue #1E3A8A, Warm Amber/Orange #D97706
 // Liquid Glass: white with 0.04-0.09 opacity for backdrop effects
 
-const _deepDark = Color(0xFF050508); // Ultimate deep dark #050508
-const _deepViolet = Color(0xFF4C1D95); // Ambient light - deep violet #4C1D95
-const _nightBlue = Color(0xFF1E3A8A); // Ambient light - night blue #1E3A8A
-const _warmAmber = Color(0xFFD97706); // Ambient light - warm amber/orange #D97706
-const _glassWhite = Color(0x0AFFFFFF); // Liquid glass white (0.04 alpha over dark)
-const _glassWhiteHover = Color(0x17FFFFFF); // Liquid glass white hover (0.09 alpha)
-const _glassBorder = Color(0x1AFFFFFF); // Glass border (15% white)
-const _glassShadowTop = Color(0x35FFFFFF); // Inner top light glow
-const _glassShadowBottom = Color(0x66000000); // Bottom container shadow
+const deepDark = Color(0xFF050508); // Ultimate deep dark #050508
+const deepViolet = Color(0xFF4C1D95); // Ambient light - deep violet #4C1D95
+const nightBlue = Color(0xFF1E3A8A); // Ambient light - night blue #1E3A8A
+const warmAmber = Color(0xFFD97706); // Ambient light - warm amber/orange #D97706
+const glassWhite = Color(0x0AFFFFFF); // Liquid glass white (0.04 alpha over dark)
+const glassWhiteHover = Color(0x17FFFFFF); // Liquid glass white hover (0.09 alpha)
+const glassBorder = Color(0x1AFFFFFF); // Glass border (15% white)
+const glassShadowTop = Color(0x35FFFFFF); // Inner top light glow
+const glassShadowBottom = Color(0x66000000); // Bottom container shadow
 
 // Color constants used throughout the redesign
-const ultraDark = _deepDark;
+const ultraDark = deepDark;
 const ultraDarkElevated = Color(0xFF121216);
 
 // Font constants
@@ -46,10 +46,10 @@ const displayFont = 'Inter';
 
 const availableColors = <Color>[
   // Liquid Glass Redesign palette colors (primary)
-  _deepDark,
-  _deepViolet,
-  _nightBlue,
-  _warmAmber,
+  deepDark,
+  deepViolet,
+  nightBlue,
+  warmAmber,
   // Keep some original colors for compatibility but marked as deprecated
   Color(0xFF009688), // Material Teal (deprecated)
   Color(0xFF2196F3), // Material Blue (deprecated)
