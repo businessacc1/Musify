@@ -19,10 +19,12 @@
  *     please visit: https://github.com/gokadzev/Musify
  */
 
+import 'dart:ui' show ImageFilter;
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:musify/constants/app_constants.dart';
+import 'package:musify/theme/app_themes.dart';
 import 'package:musify/extensions/l10n.dart';
 import 'package:musify/main.dart';
 import 'package:musify/screens/wrapped_page.dart';
@@ -448,7 +450,7 @@ class _HomePageState extends State<HomePage> {
         child: Center(
           child: SongArtworkWidget(
             // Placeholder artwork - in production this would come from now playing
-            metadata: const MediaItem(
+                    metadata: MediaItem(
               id: 'placeholder',
               title: 'Album',
               artist: 'Artist',

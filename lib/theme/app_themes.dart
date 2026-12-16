@@ -48,6 +48,15 @@ const _glassShadowBottom = Color(0x66000000);
 const _ultraDark = _deepDark;
 const _ultraDarkElevated = Color(0xFF121216);
 
+// Hilfsfunktion: Extrahiere Brightness aus ThemeMode
+Brightness getBrightnessFromThemeMode(ThemeMode themeMode) {
+  return themeMode == ThemeMode.light ? Brightness.light : Brightness.dark;
+}
+
+/// Pure black für dunkle Modi - verwendet wenn das Theme komplett dunkel ist
+const bool isPureBlack = true;
+const Color _pureBlackContainer = Color(0xFF000000);
+
 // Schriftarten des Redesigns. Werden als fontFamily gesetzt; ohne
 // registrierte Font-Dateien faellt Flutter auf die Systemschrift zurueck.
 const _bodyFont = 'Plus Jakarta Sans';
@@ -98,7 +107,6 @@ ColorScheme _liquidGlassColorScheme(ColorScheme scheme, Brightness brightness) {
     surfaceContainerHigh: surfaceContainerHighColor,
     surfaceContainerHighest: surfaceContainerHighestColor,
     outline: isDark ? Colors.white70 : Colors.black87,
-    onOutline: isDark ? Colors.black87 : Colors.white70,
     inverseSurface: isDark ? _deepViolet : _nightBlue,
     onInverseSurface: Colors.white,
     inversePrimary: isDark ? _deepViolet : _nightBlue,

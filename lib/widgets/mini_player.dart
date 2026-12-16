@@ -21,7 +21,7 @@
 
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
-
+import 'package:musify/theme/app_themes.dart';
 import 'package:audio_service/audio_service.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -156,9 +156,7 @@ class _MiniPlayerBodyState extends State<_MiniPlayerBody> {
               padding: const EdgeInsets.symmetric(horizontal: 10),
               decoration: BoxDecoration(
                   // Liquid Glass Basis: halbtransparent mit subtilem Farbton
-                  color: colorScheme.surfaceContainerHigh
-                      .withValues(alpha: 0.72)
-                      .computeLerp(_glassWhite, 0.3),
+                  color: Color.lerp(colorScheme.surfaceContainerHigh.withValues(alpha: 0.72), _glassWhite, 0.3)!,
                 borderRadius: BorderRadius.circular(MiniPlayer._borderRadius),
                   // Specular Highlight: dünner Rahmen oben
                   border: Border(

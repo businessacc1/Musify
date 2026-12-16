@@ -83,6 +83,9 @@ class _BottomNavigationPageState extends State<BottomNavigationPage> {
           return LayoutBuilder(
             builder: (context, constraints) {
               final isLargeScreen = MediaQuery.of(context).size.width >= 600;
+                        final isLight = brightness == Brightness.light;
+                        final effectiveColorScheme =
+                            _liquidGlassColorScheme(colorScheme, brightness);
               final items = _getNavigationItems(isOfflineMode);
 
               return Scaffold(

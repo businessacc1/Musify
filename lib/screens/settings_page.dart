@@ -24,6 +24,7 @@ import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:musify/constants/app_constants.dart';
+import 'package:musify/theme/app_themes.dart';
 import 'package:musify/extensions/l10n.dart';
 import 'package:musify/main.dart';
 import 'package:musify/screens/search_page.dart';
@@ -207,7 +208,7 @@ class SettingsPage extends StatelessWidget {
           icon: FluentIcons.data_usage_24_filled,
         ),
         CustomBar(
-          context.l10n!.statisticsYearTotal(year: year.toString()),
+                  context.l10n!.statisticsYearTotal(year.toString()),
           FluentIcons.clock_24_regular,
           description:
               '$minutes ${context.l10n!.minutesListened}',
