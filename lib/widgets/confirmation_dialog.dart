@@ -22,6 +22,7 @@
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:musify/extensions/l10n.dart';
+import 'package:musify/theme/liquid_glass.dart';
 
 class ConfirmationDialog extends StatelessWidget {
   const ConfirmationDialog({
@@ -42,53 +43,77 @@ class ConfirmationDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    return AlertDialog(
-      icon: Icon(
-        isDangerous
-            ? FluentIcons.warning_24_regular
-            : FluentIcons.question_circle_24_regular,
-        color: isDangerous ? colorScheme.error : colorScheme.primary,
-        size: 32,
-      ),
-      title: Text(
-        context.l10n!.confirmation,
-        style: TextStyle(
-          color: colorScheme.onSurface,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-      content: confirmationMessage != null
-          ? Text(
-              confirmationMessage!,
-              style: TextStyle(color: colorScheme.onSurfaceVariant),
-              textAlign: TextAlign.center,
-            )
-          : null,
-      actionsAlignment: MainAxisAlignment.center,
-      actions: <Widget>[
-        OutlinedButton(
-          onPressed: onCancel,
-          style: OutlinedButton.styleFrom(
-            side: BorderSide(color: colorScheme.outline),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      child: LiquidGlassContainer(
+        radius: 24,
+        opacity: 0.09,
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              isDangerous
+                  ? FluentIcons.warning_24_regular
+                  : FluentIcons.question_circle_24_regular,
+              color: isDangerous ? colorScheme.error : accentGreen,
+              size: 32,
             ),
-          ),
-          child: Text(context.l10n!.cancel),
-        ),
-        FilledButton(
-          onPressed: onSubmit,
-          style: FilledButton.styleFrom(
-            backgroundColor: isDangerous
-                ? colorScheme.error
-                : colorScheme.primary,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+            const SizedBox(height: 16),
+            Text(
+              context.l10n!.confirmation,
+              style: TextStyle(
+                color: colorScheme.onSurface,
+                fontWeight: FontWeight.w600,
+                fontSize: 20,
+              ),
             ),
-          ),
-          child: Text(submitMessage),
+            if (confirmationMessage != null) ...[
+              const SizedBox(height: 12),
+              Text(
+                confirmationMessage!,
+                style: TextStyle(color: colorScheme.onSurfaceVariant),
+                textAlign: TextAlign.center,
+              ),
+            ],
+            const SizedBox(height: 24),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                LiquidGlassContainer(
+                  radius: 12,
+                  opacity: 0.06,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 12,
+                  ),
+                  child: TextButton(
+                    onPressed: onCancel,
+                    child: Text(context.l10n!.cancel),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                LiquidGlassAccentCard(
+                  radius: 12,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 12,
+                  ),
+                  child: TextButton(
+                    onPressed: onSubmit,
+                    style: TextButton.styleFrom(
+                      foregroundColor: isDangerous
+                          ? colorScheme.error
+                          : ultraDark,
+                    ),
+                    child: Text(submitMessage),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }

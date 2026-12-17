@@ -20,6 +20,7 @@
  */
 
 import 'package:material_ui/material_ui.dart';
+import 'package:musify/theme/liquid_glass.dart';
 
 class CustomBar extends StatelessWidget {
   CustomBar(
@@ -52,60 +53,57 @@ class CustomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final effectiveIconColor = iconColor ?? colorScheme.onSecondaryContainer;
+    final effectiveIconColor = iconColor ?? colorScheme.onSurface;
+    final radius = borderRadius == BorderRadius.zero ? 12.0 : 12.0;
+    final isLast = borderRadius != BorderRadius.zero;
 
-    return Material(
-      color: backgroundColor ?? colorScheme.surfaceContainerLow,
-      borderRadius: borderRadius,
-      clipBehavior: Clip.antiAlias,
+    return LiquidGlassContainer(
+      radius: isLast ? 16 : 12,
+      opacity: 0.06,
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
       child: InkWell(
         onTap: onTap,
         onLongPress: onLongPress,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
-          child: Row(
-            children: [
-              leading ??
-                  Container(
-                    width: 52,
-                    height: 52,
-                    decoration: BoxDecoration(
-                      color: colorScheme.secondaryContainer,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(tileIcon, size: 26, color: effectiveIconColor),
-                  ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      tileName,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 15,
-                        color: textColor ?? colorScheme.onSurface,
-                      ),
-                    ),
-                    if (description != null) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        description!,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color:
-                              textColor?.withValues(alpha: 0.75) ??
-                              colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ],
+        borderRadius: BorderRadius.circular(isLast ? 16 : 12),
+        child: Row(
+          children: [
+            leading ??
+                LiquidGlassContainer(
+                  radius: 26,
+                  opacity: 0.08,
+                  padding: const EdgeInsets.all(10),
+                  child: Icon(tileIcon, size: 26, color: effectiveIconColor),
                 ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    tileName,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 15,
+                      color: textColor ?? colorScheme.onSurface,
+                    ),
+                  ),
+                  if (description != null) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      description!,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color:
+                            textColor?.withValues(alpha: 0.75) ??
+                            colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ],
               ),
-              if (trailing != null) ...[const SizedBox(width: 8), trailing!],
-            ],
-          ),
+            ),
+            if (trailing != null) ...[const SizedBox(width: 8), trailing!],
+          ],
         ),
       ),
     );

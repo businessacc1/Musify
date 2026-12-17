@@ -24,20 +24,19 @@ import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:musify/constants/app_constants.dart';
-import 'package:musify/theme/app_themes.dart';
 import 'package:musify/extensions/l10n.dart';
 import 'package:musify/main.dart';
 import 'package:musify/screens/search_page.dart';
 import 'package:musify/services/common_services.dart';
 import 'package:musify/services/data_manager.dart';
-import 'package:musify/services/listening_stats_service.dart';
+import 'package:musify/services/listening_stats_service.dart'
 import 'package:musify/services/local_sync_service.dart';
 import 'package:musify/services/playlist_download_service.dart';
 import 'package:musify/services/playlists_manager.dart';
 import 'package:musify/services/router_service.dart';
 import 'package:musify/services/settings_manager.dart';
 import 'package:musify/services/update_manager.dart';
-import 'package:musify/theme/app_themes.dart';
+import 'package:musify/theme/liquid_glass.dart';
 import 'package:musify/utilities/flutter_toast.dart';
 import 'package:musify/utilities/listening_stats_utils.dart';
 import 'package:musify/utilities/platform_utils.dart';
@@ -51,18 +50,9 @@ class SettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primaryColor = Theme.of(context).colorScheme.primary;
-    final activatedColor = Theme.of(context).colorScheme.secondaryContainer;
-    final inactivatedColor = Theme.of(context).colorScheme.surfaceContainerHigh;
-
     final content = Column(
       children: <Widget>[
-        _buildPreferencesSection(
-          context,
-          primaryColor,
-          activatedColor,
-          inactivatedColor,
-        ),
+        _buildPreferencesSection(context),
         if (!offlineMode.value) _buildOnlineFeaturesSection(context),
         _buildStatisticsSection(context),
         const SizedBox(height: 20),
@@ -71,7 +61,13 @@ class SettingsPage extends StatelessWidget {
     );
 
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n!.settings)),
+      backgroundColor: ultraDark,
+      appBar: AppBar(
+        title: Text(context.l10n!.settings),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+      ),
       body: SingleChildScrollView(
         padding: commonSingleChildScrollViewPadding,
         child: isDesktopPlatform
@@ -86,12 +82,7 @@ class SettingsPage extends StatelessWidget {
     );
   }
 
-  Widget _buildPreferencesSection(
-    BuildContext context,
-    Color primaryColor,
-    Color activatedColor,
-    Color inactivatedColor,
-  ) {
+  Widget _buildPreferencesSection(BuildContext context) {
     final isOffline = offlineMode.value;
 
     return Column(
