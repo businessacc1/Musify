@@ -25,6 +25,7 @@ import 'package:musify/extensions/l10n.dart';
 import 'package:musify/main.dart';
 import 'package:musify/models/radio_model.dart';
 import 'package:musify/services/common_services.dart';
+import 'package:musify/theme/liquid_glass.dart';
 import 'package:musify/utilities/flutter_toast.dart';
 import 'package:musify/widgets/mini_player_bottom_space.dart';
 import 'package:musify/widgets/radio_station_card.dart';
@@ -35,7 +36,13 @@ class RadioStationsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n!.radioStations)),
+      backgroundColor: ultraDark,
+      appBar: AppBar(
+        title: Text(context.l10n!.radioStations),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+      ),
       body: ValueListenableBuilder(
         valueListenable: userLikedRadioStations,
         builder: (context, likedStations, _) {
@@ -45,11 +52,22 @@ class RadioStationsPage extends StatelessWidget {
           );
 
           if (stations.isEmpty) {
-            return Center(child: Text(context.l10n!.noRadioStations));
+            return Center(
+              child: LiquidGlassContainer(
+                radius: 24,
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  context.l10n!.noRadioStations,
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            );
           }
 
           return SingleChildScrollView(
-            padding: commonSingleChildScrollViewPadding,
+            padding: commonSingleChildScrollViewPadding.copyWith(bottom: 100),
             child: Column(
               children: [
                 ...List.generate(stations.length, (index) {

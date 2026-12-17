@@ -23,6 +23,7 @@ import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:musify/models/radio_model.dart';
 import 'package:musify/services/common_services.dart';
+import 'package:musify/theme/liquid_glass.dart';
 import 'package:musify/utilities/artwork_provider.dart';
 
 class RadioStationCard extends StatefulWidget {
@@ -87,70 +88,70 @@ class _RadioStationCardState extends State<RadioStationCard> {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    return Card(
-      elevation: 0,
-      color: colorScheme.surfaceContainer,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      margin: EdgeInsets.zero,
+    return LiquidGlassContainer(
+      radius: 16,
+      opacity: 0.06,
+      padding: const EdgeInsets.all(10),
       child: GestureDetector(
         onTap: widget.onPressed,
-        child: Padding(
-          padding: const EdgeInsets.all(10),
-          child: Row(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: Image(
-                  image: ArtworkProvider.get(widget.station.image),
+        child: Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: Image(
+                image: ArtworkProvider.get(widget.station.image),
+                width: 56,
+                height: 56,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) => Container(
                   width: 56,
                   height: 56,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) => Container(
-                    width: 56,
-                    height: 56,
-                    color: colorScheme.primaryContainer,
-                    child: Icon(
-                      FluentIcons.sound_source_24_regular,
-                      color: colorScheme.onPrimaryContainer,
-                      size: 26,
-                    ),
+                  decoration: liquidGlassCardDecoration(radius: 10),
+                  child: Icon(
+                    FluentIcons.sound_source_24_regular,
+                    color: colorScheme.onSurfaceVariant,
+                    size: 26,
                   ),
                 ),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      widget.station.name,
-                      style: textTheme.titleSmall?.copyWith(
-                        color: colorScheme.onSurface,
-                        fontWeight: FontWeight.w700,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    widget.station.name,
+                    style: textTheme.titleSmall?.copyWith(
+                      color: colorScheme.onSurface,
+                      fontWeight: FontWeight.w700,
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      widget.station.genre ?? 'Radio Station',
-                      style: textTheme.labelSmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                        fontWeight: FontWeight.w500,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    widget.station.genre ?? 'Radio Station',
+                    style: textTheme.labelSmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w500,
                     ),
-                  ],
-                ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
               ),
-              const SizedBox(width: 5),
-              ValueListenableBuilder<bool>(
-                valueListenable: _isFavorited,
-                builder: (context, isFavorited, _) {
-                  return IconButton.filledTonal(
+            ),
+            const SizedBox(width: 5),
+            ValueListenableBuilder<bool>(
+              valueListenable: _isFavorited,
+              builder: (context, isFavorited, _) {
+                return LiquidGlassContainer(
+                  radius: 18,
+                  opacity: isFavorited ? 0.12 : 0.06,
+                  padding: const EdgeInsets.all(8),
+                  child: IconButton(
                     onPressed: _handleFavoriteTap,
                     icon: Icon(
                       isFavorited
@@ -159,37 +160,46 @@ class _RadioStationCardState extends State<RadioStationCard> {
                       size: 18,
                     ),
                     style: IconButton.styleFrom(
-                      backgroundColor: isFavorited
-                          ? colorScheme.primaryContainer
-                          : colorScheme.surfaceContainerHighest,
                       foregroundColor: isFavorited
-                          ? colorScheme.onPrimaryContainer
+                          ? accentGreen
                           : colorScheme.onSurfaceVariant,
                       minimumSize: const Size(36, 36),
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
-                  );
-                },
-              ),
-              const SizedBox(width: 5),
-              GestureDetector(
+                  ),
+                );
+              },
+            ),
+            const SizedBox(width: 5),
+            LiquidGlassContainer(
+              radius: 24,
+              opacity: 0.09,
+              padding: const EdgeInsets.all(8),
+              child: GestureDetector(
                 onTap: widget.onPressed,
                 child: Container(
-                  width: 48,
-                  height: 48,
+                  width: 32,
+                  height: 32,
                   decoration: BoxDecoration(
-                    color: colorScheme.secondaryContainer,
+                    color: accentGreen,
                     shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: accentGreen.withValues(alpha: 0.4),
+                        blurRadius: 12,
+                        spreadRadius: 2,
+                      ),
+                    ],
                   ),
                   child: Icon(
                     FluentIcons.play_24_filled,
-                    size: 18,
-                    color: colorScheme.primary,
+                    size: 14,
+                    color: ultraDark,
                   ),
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
