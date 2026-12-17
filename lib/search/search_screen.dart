@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:musify/theme/app_themes.dart';
 
 /// Search Screen für Spotifree v4.0.0
@@ -9,7 +9,7 @@ class SearchScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final effectiveColorScheme = AppTheme.liquidGlassColorScheme(
+    final effectiveColorScheme = liquidGlassColorScheme(
       theme.colorScheme,
       theme.brightness,
     );
@@ -62,10 +62,10 @@ class SearchScreen extends StatelessWidget {
       BuildContext context, ColorScheme effectiveColorScheme) {
     return Container(
       decoration: BoxDecoration(
-        color: _searchFieldBackground,
+        color: searchFieldBackground,
         borderRadius: BorderRadius.circular(30),
         border: Border.fromBorderSide(
-          BorderSide(color: _glassBorder, width: 1),
+          BorderSide(color: glassBorder, width: 1),
         ),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -73,14 +73,14 @@ class SearchScreen extends StatelessWidget {
       child: Row(
         children: [
           Icon(Icons.search,
-              color: _searchIconColor, size: 24),
+              color: searchIconColor, size: 24),
           const SizedBox(width: 12),
           Expanded(
             child: TextField(
               decoration: InputDecoration(
                 hintText: 'Search',
                 hintStyle: TextStyle(
-                  color: _placeholderTextColor,
+                  color: placeholderTextColor,
                   fontFamily: 'Plus Jakarta Sans',
                   fontSize: 16,
                 ),
@@ -110,17 +110,17 @@ class SearchScreen extends StatelessWidget {
               label: Text(
                 filters[index],
                 style: TextStyle(
-                  color: isSelected ? _accentGreen : effectiveColorScheme.onSurfaceVariant,
+                  color: isSelected ? accentGreen : effectiveColorScheme.onSurfaceVariant,
                   fontFamily: 'Plus Jakarta Sans',
                   fontSize: 12,
                   fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                 ),
               ),
               selected: isSelected,
-              selectedColor: _accentGreen.withValues(alpha: 0.15),
+              selectedColor: accentGreen.withValues(alpha: 0.15),
               color: effectiveColorScheme.surfaceContainerLow,
               side: BorderSide(
-                color: isSelected ? _accentGreen : _glassBorder,
+                color: isSelected ? accentGreen : glassBorder,
                 width: 1,
               ),
               shape: RoundedRectangleBorder(
@@ -177,7 +177,7 @@ class SearchScreen extends StatelessWidget {
           color: effectiveColorScheme.surfaceContainerLow,
           borderRadius: BorderRadius.circular(20),
           border: Border.fromBorderSide(
-            BorderSide(color: _glassBorder, width: 1),
+            BorderSide(color: glassBorder, width: 1),
           ),
         ),
         child: ListTile(

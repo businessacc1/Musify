@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:musify/theme/app_themes.dart';
 
 /// Now Playing Screen für Spotifree v4.0.0
@@ -9,7 +9,7 @@ class NowPlayingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final effectiveColorScheme = AppTheme.liquidGlassColorScheme(
+    final effectiveColorScheme = liquidGlassColorScheme(
       theme.colorScheme,
       theme.brightness,
     );
@@ -112,16 +112,16 @@ class NowPlayingScreen extends StatelessWidget {
         color: effectiveColorScheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(28),
         border: Border.fromBorderSide(
-          BorderSide(color: _glassBorder, width: 1),
+          BorderSide(color: glassBorder, width: 1),
         ),
         boxShadow: [
           BoxShadow(
-            color: _glassShadowBottom,
+            color: glassShadowBottom,
             blurRadius: 20,
             offset: const Offset(0, 6),
           ),
           BoxShadow(
-            color: _glassShadowTop,
+            color: glassShadowTop,
             offset: const Offset(0, 1),
             blurRadius: 1,
             spreadRadius: 0,
@@ -177,18 +177,18 @@ class NowPlayingScreen extends StatelessWidget {
           // Play/Pause Button - das Highlight in Akzentgrün
           Container(
             decoration: BoxDecoration(
-              color: song.isPlaying ? Colors.transparent : _accentGreen,
+              color: song.isPlaying ? Colors.transparent : accentGreen,
               shape: BoxShape.circle,
               border: Border.fromBorderSide(
                 BorderSide(
-                  color: song.isPlaying ? _accentGreen : Colors.white,
+                  color: song.isPlaying ? accentGreen : Colors.white,
                   width: 2,
                 ),
               ),
             ),
             child: CircleAvatar(
               radius: 28,
-              backgroundColor: song.isPlaying ? _accentGreen.withValues(alpha: 0.1) : _accentGreen,
+              backgroundColor: song.isPlaying ? accentGreen.withValues(alpha: 0.1) : accentGreen,
               child: IconButton(
                 icon: Icon(
                   song.isPlaying ? Icons.pause : Icons.play_arrow,
@@ -214,8 +214,8 @@ class NowPlayingScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
         child: LinearProgressIndicator(
           value: _getProgressValue(song),
-          backgroundColor: _glassBorder,
-          color: _accentGreen,
+          backgroundColor: glassBorder,
+          color: accentGreen,
           minHeight: 6,
           borderRadius: BorderRadius.circular(3),
         ),
@@ -239,7 +239,7 @@ class NowPlayingScreen extends StatelessWidget {
         _buildControlIconButton(
           context: null, // Wird im echten Implementierung Kontext bereitgestellt
           icon: Icons.shuffle,
-          color: song.isShuffling ? _accentGreen : effectiveColorScheme.onSurfaceVariant,
+          color: song.isShuffling ? accentGreen : effectiveColorScheme.onSurfaceVariant,
           tooltip: 'Shuffle',
         ),
         const SizedBox(width: 24),
@@ -248,7 +248,7 @@ class NowPlayingScreen extends StatelessWidget {
         _buildControlIconButton(
           context: null,
           icon: Icons.repeat,
-          color: song.isRepeating ? _accentGreen : effectiveColorScheme.onSurfaceVariant,
+          color: song.isRepeating ? accentGreen : effectiveColorScheme.onSurfaceVariant,
           tooltip: 'Repeat',
         ),
         const SizedBox(width: 24),
@@ -257,7 +257,7 @@ class NowPlayingScreen extends StatelessWidget {
         _buildControlIconButton(
           context: null,
           icon: song.isLiked ? Icons.favorite : Icons.favorite_border,
-          color: song.isLiked ? _accentGreen : effectiveColorScheme.onSurfaceVariant,
+          color: song.isLiked ? accentGreen : effectiveColorScheme.onSurfaceVariant,
           tooltip: song.isLiked ? 'Liked' : 'Like',
         ),
       ],

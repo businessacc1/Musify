@@ -20,7 +20,7 @@
  */
 
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:musify/common/widgets/glass_widgets.dart';
 import 'package:musify/constants/app_constants.dart';
@@ -376,7 +376,7 @@ void showAddToPlaylistDialog(
       Widget buildContent() {
         if (!hasAny) {
           return GlassEmptyState(
-            icon: FluentIcons.playlist_add_24_regular,
+            icon: Icons.music_note,
             title: context.l10n!.noCustomPlaylists,
             subtitle: context.l10n!.createYourFirstPlaylist,
             action: LiquidGlassAccentCard(

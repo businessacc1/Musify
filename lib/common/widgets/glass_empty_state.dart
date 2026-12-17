@@ -19,7 +19,7 @@
  *     please visit: https://github.com/gokadzev/Musify
  */
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:musify/extensions/l10n.dart';
 import 'package:musify/theme/liquid_glass.dart';
@@ -267,7 +267,7 @@ class GlassEmptyStateVariants {
     VoidCallback? onCreate,
   }) {
     return GlassEmptyState(
-      icon: FluentIcons.playlist_add_24_regular,
+      icon: Icons.music_note,
       title: context.l10n!.noPlaylists,
       subtitle: context.l10n!.createYourFirstPlaylist,
       action: onCreate != null
@@ -326,7 +326,7 @@ class GlassEmptyStateVariants {
     VoidCallback? onDownload,
   }) {
     return GlassEmptyState(
-      icon: FluentIcons.download_24_regular,
+      icon: Icons.music_note,
       title: context.l10n!.noDownloads,
       subtitle: context.l10n!.downloadMusicForOfflineListening,
       action: onDownload != null
@@ -339,7 +339,7 @@ class GlassEmptyStateVariants {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(FluentIcons.download_24_regular, size: 18),
+                    const Icon(Icons.music_note, size: 18),
                     const SizedBox(width: 8),
                     Text(
                       context.l10n!.downloadMusic,
@@ -394,7 +394,7 @@ class GlassEmptyStateVariants {
     VoidCallback? onRefresh,
   }) {
     return GlassEmptyState(
-      icon: FluentIcons.radio_24_regular,
+      icon: Icons.music_note,
       title: context.l10n!.noRadioStations,
       subtitle: context.l10n!.noRadioStationsDescription,
       action: onRefresh != null

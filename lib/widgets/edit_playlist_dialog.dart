@@ -20,7 +20,7 @@
  */
 
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:musify/common/widgets/glass_widgets.dart';
 import 'package:musify/extensions/l10n.dart';
@@ -88,7 +88,7 @@ class _EditPlaylistDialogState extends State<EditPlaylistDialog> {
     }
 
     return GlassAlertDialog(
-      icon: const Icon(FluentIcons.playlist_edit_24_regular),
+      icon: const Icon(Icons.music_note),
       title: context.l10n!.editPlaylist,
       content: SingleChildScrollView(
         child: Column(

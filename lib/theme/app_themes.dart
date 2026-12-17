@@ -30,9 +30,9 @@ ThemeMode themeMode = ThemeMode.system;
 Brightness brightness = getBrightnessFromThemeMode(themeMode);
 
 // Search-spezifische Theme-Einstellungen
-const _searchFieldBackground = Color(0x1A000000);
-const _searchIconColor = Colors.white70;
-const _placeholderTextColor = Colors.white54;
+const searchFieldBackground = Color(0x1A000000);
+const searchIconColor = Colors.white70;
+const placeholderTextColor = Colors.white54;
 
 // Spotifree Liquid Glass Redesign Color Palette v4.0.0
 // Ultra-Dark Background: #09090B (matte black)
@@ -40,12 +40,17 @@ const _placeholderTextColor = Colors.white54;
 // Liquid Glass: white with 0.04-0.09 opacity for backdrop effects
 
 const _ultraDark = Color(0xFF09090B);
-const _accentGreen = Color(0xCCFF00); // Vivid Chartreuse Green
+const accentGreen = Color(0xFF1ED760);
+const deepDark = Color(0xFF0A0A0A);
+const ultraDarkElevated = Color(0xFF1A1A1A);
+const warmAmber = Color(0xFFFFB347);
+const deepViolet = Color(0xFF6C3CE9);
+const nightBlue = Color(0xFF1B2A4A); // Vivid Chartreuse Green
 const _glassWhite = Color(0x0AFFFFFF);
 const _glassWhiteHover = Color(0x17FFFFFF);
-const _glassBorder = Color(0x1AFFFFFF);
-const _glassShadowTop = Color(0x35FFFFFF);
-const _glassShadowBottom = Color(0x66000000);
+const glassBorder = Color(0x1AFFFFFF);
+const glassShadowTop = Color(0x35FFFFFF);
+const glassShadowBottom = Color(0x66000000);
 
 // Hilfsfunktion: Extrahiere Brightness aus ThemeMode
 Brightness getBrightnessFromThemeMode(ThemeMode themeMode) {
@@ -62,16 +67,16 @@ const _bodyFont = 'Plus Jakarta Sans';
 const _displayFont = 'Inter';
 
 /// Creates a ColorScheme with liquid glass surface colors for dark mode.
-ColorScheme _liquidGlassColorScheme(ColorScheme scheme, Brightness brightness) {
+ColorScheme liquidGlassColorScheme(ColorScheme scheme, Brightness brightness) {
   final isDark = brightness == Brightness.dark;
 
   // Use deep dark as base, with ambient light colors for variety
-  final surfaceColor = isDark ? _deepDark : Color(0xFFFFFFFF);
+  final surfaceColor = isDark ? deepDark : Color(0xFFFFFFFF);
   final surfaceDimColor = isDark ? Color(0xFF1A1A2E) : Color(0xFFE8E8E8);
   final surfaceContainerLowestColor =
       isDark ? Color(0xFF0A0A12) : Color(0xFFFFFFFF);
   final surfaceContainerLowColor =
-      isDark ? _ultraDarkElevated : Color(0xFFF5F5F5);
+      isDark ? ultraDarkElevated : Color(0xFFF5F5F5);
   final surfaceContainerColor =
       isDark ? Color(0xFF16161E) : Color(0xFFFFFFFF);
   final surfaceContainerHighColor =
@@ -81,17 +86,17 @@ ColorScheme _liquidGlassColorScheme(ColorScheme scheme, Brightness brightness) {
 
   return ColorScheme(
     brightness: brightness,
-    primary: isDark ? _accentGreen : Color(0xFF00B300),
+    primary: isDark ? accentGreen : Color(0xFF00B300),
     onPrimary: Colors.white,
-    primaryContainer: isDark ? _accentGreen.withValues(alpha: 0.3) : Color(0xFF00B300).withValues(alpha: 0.1),
+    primaryContainer: isDark ? accentGreen.withValues(alpha: 0.3) : Color(0xFF00B300).withValues(alpha: 0.1),
     onPrimaryContainer: isDark ? Colors.white : Colors.black,
-        secondary: isDark ? _accentGreen : Color(0xFF006064),
+        secondary: isDark ? accentGreen : Color(0xFF006064),
     onSecondary: isDark ? Colors.white : Colors.black,
-    secondaryContainer: isDark ? _warmAmber.withValues(alpha: 0.3) : Color(0xFFE0F7FA),
+    secondaryContainer: isDark ? warmAmber.withValues(alpha: 0.3) : Color(0xFFE0F7FA),
     onSecondaryContainer: isDark ? Colors.white : Colors.black,
-    tertiary: _accentGreen,
+    tertiary: accentGreen,
     onTertiary: Colors.white,
-        tertiaryContainer: _accentGreen.withValues(alpha: 0.1),
+        tertiaryContainer: accentGreen.withValues(alpha: 0.1),
     onTertiaryContainer: Colors.white,
     error: Colors.red,
     onError: Colors.white,
@@ -106,10 +111,10 @@ ColorScheme _liquidGlassColorScheme(ColorScheme scheme, Brightness brightness) {
     surfaceContainerHigh: surfaceContainerHighColor,
     surfaceContainerHighest: surfaceContainerHighestColor,
     outline: isDark ? Colors.white70 : Colors.black87,
-    inverseSurface: isDark ? _deepViolet : _nightBlue,
+    inverseSurface: isDark ? deepViolet : nightBlue,
     onInverseSurface: Colors.white,
-    inversePrimary: isDark ? _accentGreen : Color(0xFF00B300),
-    shadow: _glassShadowBottom,
+    inversePrimary: isDark ? accentGreen : Color(0xFF00B300),
+    shadow: glassShadowBottom,
   );
 }
 
@@ -134,7 +139,7 @@ BoxDecoration _liquidGlassDecoration({
     border: withBorder
         ? Border.fromBorderSide(
             BorderSide(
-              color: _glassBorder,
+              color: glassBorder,
               width: isNavBar ? 1 : 1,
             ),
           )
@@ -143,14 +148,14 @@ BoxDecoration _liquidGlassDecoration({
         ? [
             // Bottom shadow for lift effect
             BoxShadow(
-              color: _glassShadowBottom,
+              color: glassShadowBottom,
               blurRadius: isCard ? 20 : 24,
               offset: const Offset(0, isCard ? 6 : 8),
             ),
             // Top inner light glow
             if (withInnerShadow)
               BoxShadow(
-                color: _glassShadowTop,
+                color: glassShadowTop,
                 offset: const Offset(0, 1),
                 blurRadius: 1,
                 spreadRadius: 0,
@@ -168,20 +173,20 @@ BoxDecoration _homeScreenCardDecoration(Color color) {
     borderRadius: BorderRadius.circular(28),
     border: Border.fromBorderSide(
       BorderSide(
-        color: _glassBorder,
+        color: glassBorder,
         width: 1,
       ),
     ),
     boxShadow: [
       // Sanfter Bottom-Schatten
       BoxShadow(
-        color: _glassShadowBottom,
+        color: glassShadowBottom,
         blurRadius: 20,
         offset: const Offset(0, 6),
       ),
       // Inneres leichtes Glow
       BoxShadow(
-        color: _glassShadowTop,
+        color: glassShadowTop,
         offset: const Offset(0, 1),
         blurRadius: 1,
         spreadRadius: 0,
@@ -206,7 +211,7 @@ BoxDecoration _navigationBarDecoration({
 }) {
   final bgColor = isLight
       ? effectiveColorScheme.surface
-      : _ultraDarkElevated;
+      : ultraDarkElevated;
 
   return BoxDecoration(
     color: bgColor.withValues(alpha: 0.55),
@@ -230,15 +235,15 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
       : ThemeData.dark();
 
   final isLight = colorScheme.brightness == Brightness.light;
-  final effectiveColorScheme = _liquidGlassColorScheme(colorScheme, brightness);
+  final effectiveColorScheme = liquidGlassColorScheme(colorScheme, brightness);
 
   final bgColor = isLight
       ? effectiveColorScheme.surface
-      : _deepDark;
+      : deepDark;
 
   final cardBgColor = isLight
       ? effectiveColorScheme.surfaceContainerLow
-      : _ultraDarkElevated;
+      : ultraDarkElevated;
 
   return ThemeData(
     scaffoldBackgroundColor: bgColor,
@@ -288,14 +293,14 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
     bottomSheetTheme: base.bottomSheetTheme.copyWith(
       backgroundColor: isLight
           ? effectiveColorScheme.surfaceContainerLow
-          : _ultraDarkElevated,
+          : ultraDarkElevated,
     ),
     inputDecorationTheme: base.inputDecorationTheme.copyWith(
       filled: true,
       isDense: true,
       fillColor: isLight
           ? effectiveColorScheme.surfaceContainerHighest
-          : _ultraDarkElevated,
+          : ultraDarkElevated,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide.none,
@@ -304,14 +309,14 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
             borderSide: BorderSide(
-              color: _glassBorder,
+              color: glassBorder,
               width: 1,
             ),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
             borderSide: BorderSide(
-              color: _accentGreen,
+              color: accentGreen,
               width: 1.5,
             ),
           ),
@@ -330,7 +335,7 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
             ),
           ),
           hintStyle: TextStyle(
-            color: _placeholderTextColor,
+            color: placeholderTextColor,
             fontFamily: _bodyFont,
             fontSize: 16,
           ),
@@ -338,7 +343,7 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
     dialogTheme: base.dialogTheme.copyWith(
       backgroundColor: isLight
           ? effectiveColorScheme.surfaceContainerLow
-          : _ultraDarkElevated,
+          : ultraDarkElevated,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
     ),
     navigationBarTheme: base.navigationBarTheme.copyWith(
@@ -346,7 +351,7 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
       // Glassmorphism-Effekt (BackdropFilter in bottom_navigation_page.dart).
       backgroundColor: (isLight
               ? effectiveColorScheme.surface
-              : _ultraDarkElevated)
+              : ultraDarkElevated)
           .withValues(alpha: 0.55),
       elevation: 0,
       height: 64,
@@ -386,7 +391,7 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
           elevation: 0,
           type: BottomNavigationBarType.fixed,
           height: 64,
-          selectedItemColor: _accentGreen,
+          selectedItemColor: accentGreen,
           unselectedItemColor: Colors.white54,
         ),
     navigationRailTheme: base.navigationRailTheme.copyWith(

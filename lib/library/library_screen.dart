@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:musify/theme/app_themes.dart';
 
 /// Library Screen für Spotifree v4.0.0
@@ -9,7 +9,7 @@ class LibraryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final effectiveColorScheme = AppTheme.liquidGlassColorScheme(
+    final effectiveColorScheme = liquidGlassColorScheme(
       theme.colorScheme,
       theme.brightness,
     );
@@ -71,7 +71,7 @@ class LibraryScreen extends StatelessWidget {
                 indicator: BoxDecoration(
                   border: Border(
                     bottom: BorderSide(
-                      color: _accentGreen,
+                      color: accentGreen,
                       width: 2,
                     ),
                   ),
@@ -80,7 +80,7 @@ class LibraryScreen extends StatelessWidget {
                     right: Radius.circular(20),
                   ),
                 ),
-                labelColor: _accentGreen,
+                labelColor: accentGreen,
                 unselectedLabelColor: effectiveColorScheme.onSurfaceVariant,
                 labelStyle: TextStyle(
                   fontFamily: 'Plus Jakarta Sans',
@@ -92,7 +92,7 @@ class LibraryScreen extends StatelessWidget {
             ),
             const Divider(
               height: 1,
-              color: _glassBorder,
+              color: glassBorder,
             ),
             // Tab-Inhalt
             Expanded(
@@ -113,7 +113,7 @@ class LibraryScreen extends StatelessWidget {
       child: Row(
         children: [
           Icon(tab.icon,
-              color: tab == LibraryTab.playlists ? _accentGreen : effectiveColorScheme.onSurfaceVariant,
+              color: tab == LibraryTab.playlists ? accentGreen : effectiveColorScheme.onSurfaceVariant,
               size: 20),
           const SizedBox(width: 6),
           Text(tab.label),
@@ -159,10 +159,10 @@ class LibraryScreen extends StatelessWidget {
   Widget _buildSearchBar(BuildContext context, ColorScheme effectiveColorScheme) {
     return Container(
       decoration: BoxDecoration(
-        color: _searchFieldBackground,
+        color: searchFieldBackground,
         borderRadius: BorderRadius.circular(30),
         border: Border.fromBorderSide(
-          BorderSide(color: _glassBorder, width: 1),
+          BorderSide(color: glassBorder, width: 1),
         ),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -170,14 +170,14 @@ class LibraryScreen extends StatelessWidget {
       child: Row(
         children: [
           Icon(Icons.search,
-              color: _searchIconColor, size: 24),
+              color: searchIconColor, size: 24),
           const SizedBox(width: 12),
           Expanded(
             child: TextField(
               decoration: InputDecoration(
                 hintText: 'Search in Library',
                 hintStyle: TextStyle(
-                  color: _placeholderTextColor,
+                  color: placeholderTextColor,
                   fontFamily: 'Plus Jakarta Sans',
                   fontSize: 14,
                 ),
@@ -209,7 +209,7 @@ class LibraryScreen extends StatelessWidget {
           color: effectiveColorScheme.surfaceContainerLow,
           borderRadius: BorderRadius.circular(16),
           border: Border.fromBorderSide(
-            BorderSide(color: _glassBorder, width: 1),
+            BorderSide(color: glassBorder, width: 1),
           ),
         ),
         child: ListTile(

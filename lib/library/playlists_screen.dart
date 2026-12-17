@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:musify/theme/app_themes.dart';
 
 /// Playlists Screen für Spotifree v4.0.0
@@ -9,7 +9,7 @@ class PlaylistsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final effectiveColorScheme = AppTheme.liquidGlassColorScheme(
+    final effectiveColorScheme = liquidGlassColorScheme(
       theme.colorScheme,
       theme.brightness,
     );
@@ -79,10 +79,10 @@ class PlaylistsScreen extends StatelessWidget {
       BuildContext context, ColorScheme effectiveColorScheme) {
     return Container(
       decoration: BoxDecoration(
-        color: _accentGreen.withValues(alpha: 0.1),
+        color: accentGreen.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(20),
         border: Border.fromBorderSide(
-          BorderSide(color: _accentGreen, width: 1),
+          BorderSide(color: accentGreen, width: 1),
         ),
       ),
       child: TextButton.icon(
@@ -90,11 +90,11 @@ class PlaylistsScreen extends StatelessWidget {
           // Neue Playlist erstellen
         },
         icon: Icon(Icons.add,
-            color: _accentGreen, size: 24),
+            color: accentGreen, size: 24),
         label: Text(
           'New Playlist',
           style: TextStyle(
-            color: _accentGreen,
+            color: accentGreen,
             fontFamily: 'Plus Jakarta Sans',
             fontSize: 14,
             fontWeight: FontWeight.w500,
@@ -124,7 +124,7 @@ class PlaylistsScreen extends StatelessWidget {
         color: effectiveColorScheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(20),
         border: Border.fromBorderSide(
-          BorderSide(color: _glassBorder, width: 1),
+          BorderSide(color: glassBorder, width: 1),
         ),
       ),
       child: ListTile(
