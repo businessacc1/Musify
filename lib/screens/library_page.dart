@@ -617,7 +617,6 @@ class _LibraryPageState extends State<LibraryPage> {
             folderName = value;
           },
         ),
-        actionsAlignment: MainAxisAlignment.center,
         actions: <Widget>[
           OutlinedButton(
             onPressed: () => Navigator.pop(context),

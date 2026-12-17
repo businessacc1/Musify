@@ -41,16 +41,9 @@ const placeholderTextColor = Colors.white54;
 
 const _ultraDark = Color(0xFF09090B);
 const accentGreen = Color(0xFF1ED760);
-const deepDark = Color(0xFF0A0A0A);
-const ultraDarkElevated = Color(0xFF1A1A1A);
-const warmAmber = Color(0xFFFFB347);
-const deepViolet = Color(0xFF6C3CE9);
 const nightBlue = Color(0xFF1B2A4A); // Vivid Chartreuse Green
 const _glassWhite = Color(0x0AFFFFFF);
 const _glassWhiteHover = Color(0x17FFFFFF);
-const glassBorder = Color(0x1AFFFFFF);
-const glassShadowTop = Color(0x35FFFFFF);
-const glassShadowBottom = Color(0x66000000);
 
 // Hilfsfunktion: Extrahiere Brightness aus ThemeMode
 Brightness getBrightnessFromThemeMode(ThemeMode themeMode) {
@@ -200,7 +193,7 @@ BoxDecoration _coverImageDecoration({required double borderRadius}) {
   return BoxDecoration(
     borderRadius: BorderRadius.circular(borderRadius),
     // Glas-Overlay für Titel unterhalb des Covers
-    colorBlendMode: BlendMode.dstIn,
+    
   );
 }
 
@@ -386,7 +379,7 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
     ),
         // Bottom Navigation mit Liquid Glass Style: glaskapsel-Design
         // mit halbtransparentem Hintergrund und Akzentgrün für selected Items
-        bottomNavigationBarTheme: BaseBottomNavigationBarThemeData(
+        bottomNavigationBarTheme: BottomNavigationBarThemeData(
           backgroundColor: Colors.transparent,
           elevation: 0,
           type: BottomNavigationBarType.fixed,

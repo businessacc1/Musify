@@ -10,8 +10,8 @@ class LibraryScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final effectiveColorScheme = liquidGlassColorScheme(
-      theme.colorScheme,
-      theme.brightness,
+      Theme.of(context).colorScheme,
+      Theme.of(context).brightness,
     );
 
     // Library Tabs

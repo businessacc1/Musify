@@ -164,7 +164,6 @@ void showIncomingPairingDialog({BuildContext? inContext}) {
               _PinDigits(request.pin),
             ],
           ),
-          actionsAlignment: MainAxisAlignment.center,
           actions: [
             OutlinedButton(
               onPressed: () {

@@ -146,7 +146,6 @@ Future<void> checkAppUpdates() async {
               ),
             ],
           ),
-          actionsAlignment: MainAxisAlignment.center,
           actions: <Widget>[
             OutlinedButton(
               onPressed: () => Navigator.pop(context),
@@ -197,7 +196,6 @@ void showUpdateCheckDialog(BuildContext context) {
           style: TextStyle(color: colorScheme.onSurfaceVariant),
           textAlign: TextAlign.center,
         ),
-        actionsAlignment: MainAxisAlignment.center,
         actions: [
           OutlinedButton(
             onPressed: () {

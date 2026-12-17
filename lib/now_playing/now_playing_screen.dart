@@ -10,8 +10,8 @@ class NowPlayingScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final effectiveColorScheme = liquidGlassColorScheme(
-      theme.colorScheme,
-      theme.brightness,
+      Theme.of(context).colorScheme,
+      Theme.of(context).brightness,
     );
 
     // Aktueller Song-Daten (Dummy)
@@ -65,15 +65,14 @@ class NowPlayingScreen extends StatelessWidget {
       width: double.infinity,
       height: 300,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.vertical bottom: Radius.circular(30),
+        borderRadius: BorderRadius.only(bottomLeft: Radius.circular(30), bottomRight: Radius.circular(30))
         image: DecorationImage(
           fit: BoxFit.cover,
           image: NetworkImage(song.coverUrl),
         ),
         // Liquid Glass Overlay
         color: Colors.black.withValues(alpha: 0.4),
-        colorBlendMode: BlendMode.dstIn,
-      ),
+        ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [

@@ -291,7 +291,6 @@ void showCreatePlaylistDialog(
                 ],
               ),
             ),
-            actionsAlignment: MainAxisAlignment.center,
             actions: [
               GlassDialogAction.outlined(
                 label: context.l10n!.cancel,
