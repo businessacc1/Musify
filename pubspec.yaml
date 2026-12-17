@@ -76,9 +76,9 @@ flutter:
     - assets/icons/ic_launcher.png
 
   fonts:
-      - family: Inter
+    - family: Inter
       fonts:
-          - asset: assets/fonts/inter/Inter-Regular.ttf
-      - family: Plus Jakarta Sans
-        fonts:
-          - asset: assets/fonts/jakarta-sans/PlusJakartaSans-Regular.ttf
+        - asset: assets/fonts/inter/Inter-Regular.ttf
+    - family: Plus Jakarta Sans
+      fonts:
+        - asset: assets/fonts/jakarta-sans/PlusJakartaSans-Regular.ttf
