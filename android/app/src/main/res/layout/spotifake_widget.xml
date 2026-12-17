@@ -6,7 +6,7 @@
     android:orientation="horizontal"
     android:gravity="center_vertical"
     android:padding="12dp"
-    android:background="@drawable/musify_widget_background">
+    android:background="@drawable/spotifake_widget_background">
 
     <ImageView
         android:id="@+id/widget_artwork"

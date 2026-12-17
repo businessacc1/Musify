@@ -1,4 +1,4 @@
-package com.gokadzev.musify
+package com.lars.spotifake
 
 import android.appwidget.AppWidgetManager
 import android.content.Context
@@ -14,9 +14,9 @@ import es.antonborri.home_widget.HomeWidgetProvider
  *
  * Die Inhalte kommen aus den SharedPreferences, die der Dart-seitige
  * WidgetService ueber das home_widget-Plugin schreibt. Klicks oeffnen die
- * MainActivity mit einem musify://widget/...-URI, das Flutter aufnimmt.
+ * MainActivity mit einem spotifake://widget/...-URI, das Flutter aufnimmt.
  */
-class MusifyWidgetProvider : HomeWidgetProvider() {
+class SpotifakeWidgetProvider : HomeWidgetProvider() {
 
     override fun onUpdate(
         context: Context,
@@ -25,9 +25,9 @@ class MusifyWidgetProvider : HomeWidgetProvider() {
         widgetData: android.content.SharedPreferences
     ) {
         for (id in appWidgetIds) {
-            val views = RemoteViews(context.packageName, R.layout.musify_widget)
+            val views = RemoteViews(context.packageName, R.layout.spotifake_widget)
 
-            val title = widgetData.getString("title", null) ?: "Musify"
+            val title = widgetData.getString("title", null) ?: "Spotifake"
             val artist = widgetData.getString("artist", null) ?: ""
             val playing = widgetData.getBoolean("playing", false)
             val artworkPath = widgetData.getString("artworkPath", null)
@@ -57,31 +57,31 @@ class MusifyWidgetProvider : HomeWidgetProvider() {
             views.setOnClickPendingIntent(
                 R.id.widget_root,
                 HomeWidgetLaunchIntent.getActivity(
-                    context, MainActivity::class.java, Uri.parse("musify://widget/open")
+                    context, MainActivity::class.java, Uri.parse("spotifake://widget/open")
                 )
             )
             views.setOnClickPendingIntent(
                 R.id.widget_artwork,
                 HomeWidgetLaunchIntent.getActivity(
-                    context, MainActivity::class.java, Uri.parse("musify://widget/open")
+                    context, MainActivity::class.java, Uri.parse("spotifake://widget/open")
                 )
             )
             views.setOnClickPendingIntent(
                 R.id.widget_prev,
                 HomeWidgetLaunchIntent.getActivity(
-                    context, MainActivity::class.java, Uri.parse("musify://widget/previous")
+                    context, MainActivity::class.java, Uri.parse("spotifake://widget/previous")
                 )
             )
             views.setOnClickPendingIntent(
                 R.id.widget_playpause,
                 HomeWidgetLaunchIntent.getActivity(
-                    context, MainActivity::class.java, Uri.parse("musify://widget/playpause")
+                    context, MainActivity::class.java, Uri.parse("spotifake://widget/playpause")
                 )
             )
             views.setOnClickPendingIntent(
                 R.id.widget_next,
                 HomeWidgetLaunchIntent.getActivity(
-                    context, MainActivity::class.java, Uri.parse("musify://widget/next")
+                    context, MainActivity::class.java, Uri.parse("spotifake://widget/next")
                 )
             )
 

@@ -6,5 +6,5 @@
     android:targetCellHeight="2"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
-    android:initialLayout="@layout/musify_widget"
+    android:initialLayout="@layout/spotifake_widget"
     android:updatePeriodMillis="0" />
