@@ -270,6 +270,7 @@ class _MusifyState extends State<Musify> with WidgetsBindingObserver {
             systemNavigationBarIconBrightness: iconBrightness,
           ),
           child: MaterialApp.router(
+            title: 'Spotifree',
             themeMode: themeMode,
             darkTheme: getAppTheme(colorScheme),
             theme: getAppTheme(colorScheme),
@@ -330,7 +331,7 @@ Future<void> initialisation() async {
         builder: MusifyAudioHandler.new,
         config: const AudioServiceConfig(
           androidNotificationChannelId: 'com.lars.spotifake',
-                    androidNotificationChannelName: 'Spotifake',
+                    androidNotificationChannelName: 'Spotifree',
           androidNotificationIcon: 'drawable/ic_launcher_foreground',
           androidShowNotificationBadge: true,
           androidStopForegroundOnPause: false,
@@ -351,7 +352,7 @@ Future<void> initialisation() async {
       );
     } else {
       // Use the desktop audio backend without mobile service plugins.
-      JustAudioMediaKit.title = 'Spotifake';
+      JustAudioMediaKit.title = 'Spotifree';
       JustAudioMediaKit.ensureInitialized();
       audioHandler = MusifyAudioHandler();
     }

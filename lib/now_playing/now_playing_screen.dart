@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:musify/theme/app_themes.dart';
 
-/// Now Playing Screen für Spotifake v4.0.0
+/// Now Playing Screen für Spotifree v4.0.0
 /// Liquid Glass Design mit großem Cover, Glas-Panel und Play/Pause-Button in Akzentgrün
 class NowPlayingScreen extends StatelessWidget {
   const NowPlayingScreen({super.key});

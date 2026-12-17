@@ -24,7 +24,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:musify/services/settings_manager.dart';
 
-// 🎨 Spotifake Liquid Glass Redesign Theme v4.0.0
+// 🎨 Spotifree Liquid Glass Redesign Theme v4.0.0
 // Theme always follows the system setting.
 ThemeMode themeMode = ThemeMode.system;
 Brightness brightness = getBrightnessFromThemeMode(themeMode);
@@ -34,7 +34,7 @@ const _searchFieldBackground = Color(0x1A000000);
 const _searchIconColor = Colors.white70;
 const _placeholderTextColor = Colors.white54;
 
-// Spotifake Liquid Glass Redesign Color Palette v4.0.0
+// Spotifree Liquid Glass Redesign Color Palette v4.0.0
 // Ultra-Dark Background: #09090B (matte black)
 // Accent Color: Vivid Chartreuse Green #CCFF00 (derived from logo)
 // Liquid Glass: white with 0.04-0.09 opacity for backdrop effects

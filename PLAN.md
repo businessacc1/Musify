@@ -90,10 +90,10 @@ Falls ein Upstream-Update Konflikte verursacht, die nicht automatisch loesbar si
 - [x] Ultra-Dark #09090B als Dark-Hintergrund (app_themes.dart)
 - [x] Gold/Bernstein Default-Akzent (0xFFFFB300) in settings_manager.dart
 - [x] Inter (Display) / Plus Jakarta Sans (Body) als fontFamily im Theme
-- [x] Startseite: "Spotifake by Lars" im AppBar
+- [x] Startseite: "Spotifree by Lars" im AppBar
 - [x] Schwebende Nav-Pille mit Glassmorphism (Commit c4625723: bottom_navigation_page.dart BackdropFilter blur 16 um ClipRRect 28, app_themes.dart NavBar alpha 0.55)
 - [x] Glassmorphism Mini-Player (mini_player.dart: BackdropFilter blur + halbtransparente Oberflaeche)
-- [x] Hero-Banner (home_page.dart: Gold-Rot-Verlauf mit Spotifake by Lars)
+- [x] Hero-Banner (home_page.dart: Gold-Rot-Verlauf mit Spotifree by Lars)
 - [x] Rot als sekundaerer Akzent (0xFFE53935 im Hero-Banner)
 - [x] Keine Stern-Icons (nirgends im lib/ vorhanden)
 - [x] Dekorative Stern-/Blob-Formen entfernt (Design-Korrektur): StarBorder um Play-Button in now_playing_controls.dart jetzt Kreis; Cookie-/Clover-Formen in custom_bar.dart, playlist_bar.dart, radio_station_card.dart, wrapped_page.dart durch schlichte runde Container ersetzt; StarBorder-ClipPaths in playlist_hero_artwork.dart + playlist_folder_page.dart durch abgerundete Rechtecke ersetzt; ungenutzte Dateien lib/widgets/shapes/* geloescht

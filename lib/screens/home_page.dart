@@ -86,7 +86,7 @@ class _HomePageState extends State<HomePage> {
       appBar: AppBar(
         title: RichText(
           text: TextSpan(
-            text: 'Spotifake',
+            text: 'Spotifree',
             style: TextStyle(
               fontFamily: 'Inter',
               fontWeight: FontWeight.w800,
@@ -202,7 +202,7 @@ class _HomePageState extends State<HomePage> {
                   const SizedBox(height: 20),
                   // Textbereich mit liquid glass Optik
                   Text(
-                    'Spotifake',
+                    'Spotifree',
                     style: TextStyle(
                       fontFamily: displayFont,
                       fontSize: 32,

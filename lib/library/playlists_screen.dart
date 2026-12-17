@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:musify/theme/app_themes.dart';
 
-/// Playlists Screen für Spotifake v4.0.0
+/// Playlists Screen für Spotifree v4.0.0
 /// Liquid Glass Design mit Liste von Playlists und Swipe-Actions
 class PlaylistsScreen extends StatelessWidget {
   const PlaylistsScreen({super.key});

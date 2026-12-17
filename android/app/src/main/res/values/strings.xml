@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_name">Spotifake Player</string>
+    <string name="widget_name">Spotifree Player</string>
     <string name="widget_description">Aktueller Song mit Wiedergabesteuerung</string>
     <string name="widget_artwork_description">Albumcover</string>
     <string name="widget_previous_description">Vorheriger Song</string>

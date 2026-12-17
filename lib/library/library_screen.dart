@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:musify/theme/app_themes.dart';
 
-/// Library Screen für Spotifake v4.0.0
+/// Library Screen für Spotifree v4.0.0
 /// Liquid Glass Design mit Tab-Navigation: Songs, Alben, Künstler, Playlists
 class LibraryScreen extends StatelessWidget {
   const LibraryScreen({super.key});

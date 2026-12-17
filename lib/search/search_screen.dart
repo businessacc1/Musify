@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:musify/theme/app_themes.dart';
 
-/// Search Screen für Spotifake v4.0.0
+/// Search Screen für Spotifree v4.0.0
 /// Liquid Glass Design mit Suchleiste und Filter-Chips
 class SearchScreen extends StatelessWidget {
   const SearchScreen({super.key});
