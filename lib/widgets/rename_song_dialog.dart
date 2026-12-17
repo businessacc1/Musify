@@ -74,7 +74,7 @@ class _RenameSongDialogState extends State<RenameSongDialog> {
         context,
         message: context.l10n!.fieldsNotEmpty,
         duration: const Duration(seconds: 2),
-        margin: EdgeInsets.fromLTRB(16, 12, 16, bottomMargin),
+        // margin removed
       );
       return;
     }
@@ -88,7 +88,7 @@ class _RenameSongDialogState extends State<RenameSongDialog> {
     final colorScheme = Theme.of(context).colorScheme;
 
     return GlassAlertDialog(
-      icon: const Icon(FluentIcons.edit_24_regular),
+      icon: const Icon(Icons.edit),
       title: context.l10n!.renameSong,
       content: SingleChildScrollView(
         child: Column(

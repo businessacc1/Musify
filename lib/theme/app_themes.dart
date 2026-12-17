@@ -270,7 +270,6 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
             // duplicate actionsIconTheme removed
               // color removed
               // size removed
-),
       toolbarHeight: 64,
       iconTheme: IconThemeData(
         color: effectiveColorScheme.onSurfaceVariant,

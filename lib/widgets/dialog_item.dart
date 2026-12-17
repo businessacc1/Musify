@@ -63,7 +63,7 @@ class DialogItem extends StatelessWidget {
       child: LiquidGlassContainer(
         radius: 14,
         opacity: 0.06,
-        clipBehavior: Clip.antiAlias,
+        // clipBehavior removed
         child: InkWell(
           onTap: onTap,
           child: Padding(

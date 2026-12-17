@@ -117,7 +117,7 @@ class SearchScreen extends StatelessWidget {
                 ),
               ),
               selected: isSelected,
-              selectedColor: accentGreen.withValues(alpha: 0.15),
+              selectedColor: WidgetStateProperty.all(accentGreen.withValues(alpha: 0.15)),
               color: effectiveColorScheme.surfaceContainerLow,
               side: BorderSide(
                 color: isSelected ? accentGreen : glassBorder,

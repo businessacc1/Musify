@@ -340,8 +340,8 @@ void showCreatePlaylistDialog(
                     );
                   }
                 },
-                icon: const Icon(FluentIcons.add_20_filled),
-                label: Text(context.l10n!.add),
+                // icon removed
+                // duplicate label removed
               ),
             ],
           );
