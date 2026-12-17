@@ -215,6 +215,7 @@ class GlassActionSheetAction extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.icon,
+      this.isDestructive = false,
   }) : _variant = _ActionSheetActionVariant.secondary;
 
   final String label;
