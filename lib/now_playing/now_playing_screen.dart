@@ -65,7 +65,7 @@ class NowPlayingScreen extends StatelessWidget {
       width: double.infinity,
       height: 300,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.only(bottomLeft: Radius.circular(30), bottomRight: Radius.circular(30))
+        borderRadius: BorderRadius.only(bottomLeft: Radius.circular(30), bottomRight: Radius.circular(30)),
         image: DecorationImage(
           fit: BoxFit.cover,
           image: NetworkImage(song.coverUrl),
@@ -255,9 +255,9 @@ class NowPlayingScreen extends StatelessWidget {
         // Like Heart Button
         _buildControlIconButton(
           context: null,
-          icon: song.isLiked ? Icons.favorite : Icons.favorite_border,
-          color: song.isLiked ? accentGreen : effectiveColorScheme.onSurfaceVariant,
-          tooltip: song.isLiked ? 'Liked' : 'Like',
+          icon: false ? Icons.favorite : Icons.favorite_border,
+          color: false ? accentGreen : effectiveColorScheme.onSurfaceVariant,
+          tooltip: false ? 'Liked' : 'Like',
         ),
       ],
     );

@@ -141,7 +141,7 @@ BoxDecoration _liquidGlassDecoration({
             BorderSide(
               color: glassBorder,
               width: isNavBar ? 1 : 1,
-            ),
+),
           )
         : null,
     boxShadow: withShadow
@@ -150,8 +150,8 @@ BoxDecoration _liquidGlassDecoration({
             BoxShadow(
               color: glassShadowBottom,
               blurRadius: isCard ? 20 : 24,
-              offset: const Offset(0, isCard ? 6 : 8),
-            ),
+              offset: Offset(0, isCard ? 6 : 8),
+),
             // Top inner light glow
             if (withInnerShadow)
               BoxShadow(
@@ -267,10 +267,10 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
         color: effectiveColorScheme.primary,
         letterSpacing: -0.5,
       ),
-            actionsIconTheme: IconThemeData(
-              color: effectiveColorScheme.onSurfaceVariant,
-              size: 24,
-            ),
+            // duplicate actionsIconTheme removed
+              // color removed
+              // size removed
+),
       toolbarHeight: 64,
       iconTheme: IconThemeData(
         color: effectiveColorScheme.onSurfaceVariant,
@@ -311,28 +311,28 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
             borderSide: BorderSide(
               color: glassBorder,
               width: 1,
-            ),
+),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
             borderSide: BorderSide(
               color: accentGreen,
               width: 1.5,
-            ),
+),
           ),
           errorBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
             borderSide: BorderSide(
               color: Colors.red,
               width: 1,
-            ),
+),
           ),
           focusedErrorBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
             borderSide: BorderSide(
               color: Colors.red,
               width: 1.5,
-            ),
+),
           ),
           hintStyle: TextStyle(
             color: placeholderTextColor,
@@ -390,7 +390,7 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
           backgroundColor: Colors.transparent,
           elevation: 0,
           type: BottomNavigationBarType.fixed,
-          height: 64,
+// height removed
           selectedItemColor: accentGreen,
           unselectedItemColor: Colors.white54,
         ),

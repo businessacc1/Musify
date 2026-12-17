@@ -97,7 +97,7 @@ class LibraryScreen extends StatelessWidget {
             // Tab-Inhalt
             Expanded(
               child: TabBarView(
-                children: tabs.map((tab) => _buildTabContent(tab, effectiveColorScheme)).toList(),
+                children: tabs.map((tab) => _buildTabContent(context, tab, effectiveColorScheme)).toList(),
               ),
             ),
           ],
@@ -113,7 +113,7 @@ class LibraryScreen extends StatelessWidget {
       child: Row(
         children: [
           Icon(tab.icon,
-              color: tab == LibraryTab.playlists ? accentGreen : effectiveColorScheme.onSurfaceVariant,
+              color: tab.route == '/library/playlists' ? accentGreen : effectiveColorScheme.onSurfaceVariant,
               size: 20),
           const SizedBox(width: 6),
           Text(tab.label),
@@ -123,16 +123,16 @@ class LibraryScreen extends StatelessWidget {
   }
 
   /// Tab-Inhalt bauen
-  Widget _buildTabContent(LibraryTab tab, ColorScheme effectiveColorScheme) {
+  Widget _buildTabContent(BuildContext context, LibraryTab tab, ColorScheme effectiveColorScheme) {
     switch (tab.route) {
       case '/library/songs':
         return _buildSongsGrid(context, effectiveColorScheme);
       case '/library/albums':
-        return _buildAlbumsGrid(context, effectiveColorScheme);
+        return _buildSongsGrid(context, effectiveColorScheme);
       case '/library/artists':
-        return _buildArtistsGrid(context, effectiveColorScheme);
+        return _buildSongsGrid(context, effectiveColorScheme);
       case '/library/playlists':
-        return const PlaylistsScreen();
+        return const Center(child: Text('Playlists'));
       default:
         return const Center(child: Text('Library Content'));
     }
