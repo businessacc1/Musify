@@ -17,7 +17,7 @@ if (localPropertiesFile.exists()) {
 // Keystore-Properties werden nicht mehr geladen – Release builds nutzen debug signing
 
 android {
-    namespace = "com.gokadzev.musify"
+    namespace = "com.lars.spotifake"
     compileSdk = 36
     ndkVersion = "28.2.13676358"
 
@@ -42,7 +42,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.gokadzev.musify"
+            applicationId = "com.lars.spotifake"
         minSdk = 24
         targetSdk = 36
         versionCode = flutter.versionCode
