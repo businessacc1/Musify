@@ -184,6 +184,7 @@
   "noOfflineLibraryContent": "No offline content. Enable online mode or download playlists/songs to use the library.",
   "noPlaylistsAdded": "No playlists added yet",
   "noRadioStations": "No radio stations available",
+  "noRadioStationsDescription": "Add radio stations from the search tab or import a playlist.",
   "noSongsInPlaylist": "No songs in playlist",
   "noSongsInQueue": "No songs in queue",
   "notYTlist": "Invalid YouTube playlist ID",

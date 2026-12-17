@@ -175,7 +175,7 @@
   "noListeningStats": "暂无收听统计",
   "noOfflineLibraryContent": "没有离线内容。启用在线模式或下载播放列表/歌曲以使用媒体库。",
   "noPlaylistsAdded": "尚未添加播放列表",
-  "noRadioStations": "无可用广播电台",
+  "noRadioStations": "Keine Radiosender verf�gbar",`n  "noRadioStationsDescription": "F�gen Sie Radiosender �ber den Suchtab hinzu oder importieren Sie eine Playlist.",
   "noSongsInPlaylist": "播放列表中没有歌曲",
   "noSongsInQueue": "队列中没有歌曲",
   "notYTlist": "无效的 YouTube 播放列表 ID",

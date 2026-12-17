@@ -175,7 +175,7 @@
   "noListeningStats": "リスニング統計はまだありません",
   "noOfflineLibraryContent": "オフラインコンテンツがありません。オンラインモードを有効にするか、プレイリストや曲をダウンロードしてライブラリを使用してください。",
   "noPlaylistsAdded": "まだプレイリストは追加されていません",
-  "noRadioStations": "利用可能なラジオ局はありません",
+  "noRadioStations": "Keine Radiosender verf�gbar",`n  "noRadioStationsDescription": "F�gen Sie Radiosender �ber den Suchtab hinzu oder importieren Sie eine Playlist.",
   "noSongsInPlaylist": "プレイリストに曲がありません",
   "noSongsInQueue": "キューに曲がありません",
   "notYTlist": "無効なYouTubeプレイリストID",

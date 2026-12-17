@@ -175,7 +175,7 @@
   "noListeningStats": "Ancora nessuna statistica di ascolto",
   "noOfflineLibraryContent": "Nessun contenuto offline. Abilita modalitÃ  online oppure scarica playlist/brani per usare la libreria offline.",
   "noPlaylistsAdded": "Nessuna playlist ancora aggiunta",
-  "noRadioStations": "Nessuna stazione radio disponibile",
+  "noRadioStations": "Keine Radiosender verfügbar",`n  "noRadioStationsDescription": "Fügen Sie Radiosender über den Suchtab hinzu oder importieren Sie eine Playlist.",
   "noSongsInPlaylist": "Nessun brano nella playlist",
   "noSongsInQueue": "Nessun brano in coda",
   "notYTlist": "Questo non Ã¨ un ID playlist di YouTube valido",

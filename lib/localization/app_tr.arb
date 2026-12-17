@@ -175,7 +175,7 @@
   "noListeningStats": "Henüz dinleme istatistiği yok",
   "noOfflineLibraryContent": "Çevrimdışı içerik yok. Kütüphaneyi kullanmak için çevrimiçi modu açın yada oynatma listesi/şarkı indirin.",
   "noPlaylistsAdded": "Henüz oynatma listesi eklenmedi",
-  "noRadioStations": "Radyo istasyonu mevcut değil",
+  "noRadioStations": "Keine Radiosender verf�gbar",`n  "noRadioStationsDescription": "F�gen Sie Radiosender �ber den Suchtab hinzu oder importieren Sie eine Playlist.",
   "noSongsInPlaylist": "Çalma listesinde şarkı yok",
   "noSongsInQueue": "Sırada parça yok",
   "notYTlist": "Geçersiz çalma listesi linki",

@@ -175,7 +175,7 @@
   "noListeningStats": "Ingen lyssningsstatistik ännu",
   "noOfflineLibraryContent": "Inget offline innehåll. Aktivera online-läge eller ladda ner spellistor / låtar för att använda biblioteket.",
   "noPlaylistsAdded": "No playlists added yet",
-  "noRadioStations": "Inga radiostationer finns tillgängliga",
+  "noRadioStations": "Keine Radiosender verf�gbar",`n  "noRadioStationsDescription": "F�gen Sie Radiosender �ber den Suchtab hinzu oder importieren Sie eine Playlist.",
   "noSongsInPlaylist": "Inga låtar i spellistan",
   "noSongsInQueue": "Inga låtar i kön",
   "notYTlist": "Ogiltigt ID för YouTube-spellista",
