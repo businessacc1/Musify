@@ -74,10 +74,10 @@ flutter:
     - assets/licenses/
     - assets/icons/spotifree_logo.jpg
 
-  fonts:
-    - family: Inter
-      fonts:
-        - asset: assets/fonts/inter/Inter-Regular.ttf
-    - family: Plus Jakarta Sans
-      fonts:
-        - asset: assets/fonts/jakarta-sans/PlusJakartaSans-Regular.ttf
+  # fonts removed
+    # family removed
+      # fonts removed
+        # asset removed
+    # family removed
+      # fonts removed
+        # asset removed
