@@ -5,7 +5,7 @@ repository: https://github.com/gokadzev/Musify
 issue_tracker: https://github.com/gokadzev/Musify/issues
 
 publish_to: 'none'
-version: 10.8.1+191 # run update.sh after changing the version
+version: 4.0.0+1
 
 environment:
   sdk: '>=3.14.0 <4.0.0'
@@ -76,6 +76,9 @@ flutter:
     - assets/icons/ic_launcher.png
 
   fonts:
-    - family: paytoneOne
+      - family: Inter
       fonts:
-        - asset: assets/fonts/paytone/PaytoneOne-Regular.ttf
+          - asset: assets/fonts/inter/Inter-Regular.ttf
+      - family: Plus Jakarta Sans
+        fonts:
+          - asset: assets/fonts/jakarta-sans/PlusJakartaSans-Regular.ttf

@@ -297,7 +297,7 @@ void main() async {
 Future<void> initialisation() async {
   try {
     applicationDirPath =
-        '${(await getApplicationDocumentsDirectory()).path}/Musify';
+            '${(await getApplicationDocumentsDirectory()).path}/Spotifake';
     localFilesCacheDirPath = (await getTemporaryDirectory()).path;
     await FilePaths.ensureDirectoriesExist();
 
@@ -329,8 +329,8 @@ Future<void> initialisation() async {
       audioHandler = await AudioService.init(
         builder: MusifyAudioHandler.new,
         config: const AudioServiceConfig(
-          androidNotificationChannelId: 'com.gokadzev.musify',
-          androidNotificationChannelName: 'Musify',
+          androidNotificationChannelId: 'com.lars.spotifake',
+                    androidNotificationChannelName: 'Spotifake',
           androidNotificationIcon: 'drawable/ic_launcher_foreground',
           androidShowNotificationBadge: true,
           androidStopForegroundOnPause: false,
@@ -351,7 +351,7 @@ Future<void> initialisation() async {
       );
     } else {
       // Use the desktop audio backend without mobile service plugins.
-      JustAudioMediaKit.title = 'Musify';
+      JustAudioMediaKit.title = 'Spotifake';
       JustAudioMediaKit.ensureInitialized();
       audioHandler = MusifyAudioHandler();
     }

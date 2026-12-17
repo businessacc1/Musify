@@ -24,29 +24,28 @@ import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:musify/services/settings_manager.dart';
 
-// 🎨 Liquid Glass Redesign Theme
+// 🎨 Spotifake Liquid Glass Redesign Theme v4.0.0
 // Theme always follows the system setting.
 ThemeMode themeMode = ThemeMode.system;
 Brightness brightness = getBrightnessFromThemeMode(themeMode);
 
-// Liquid Glass Redesign Color Palette
-// Deep Dark Background: #050508
-// Ambient Light Blobs: Deep Violet #4C1D95, Night Blue #1E3A8A, Warm Amber/Orange #D97706
+// Search-spezifische Theme-Einstellungen
+const _searchFieldBackground = Color(0x1A000000);
+const _searchIconColor = Colors.white70;
+const _placeholderTextColor = Colors.white54;
+
+// Spotifake Liquid Glass Redesign Color Palette v4.0.0
+// Ultra-Dark Background: #09090B (matte black)
+// Accent Color: Vivid Chartreuse Green #CCFF00 (derived from logo)
 // Liquid Glass: white with 0.04-0.09 opacity for backdrop effects
 
-const _deepDark = Color(0xFF050508);
-const _deepViolet = Color(0xFF4C1D95);
-const _nightBlue = Color(0xFF1E3A8A);
-const _warmAmber = Color(0xFFD97706);
+const _ultraDark = Color(0xFF09090B);
+const _accentGreen = Color(0xCCFF00); // Vivid Chartreuse Green
 const _glassWhite = Color(0x0AFFFFFF);
 const _glassWhiteHover = Color(0x17FFFFFF);
 const _glassBorder = Color(0x1AFFFFFF);
 const _glassShadowTop = Color(0x35FFFFFF);
 const _glassShadowBottom = Color(0x66000000);
-
-// Ultra-Dark Hintergrund des Redesigns (Abschnitt D).
-const _ultraDark = _deepDark;
-const _ultraDarkElevated = Color(0xFF121216);
 
 // Hilfsfunktion: Extrahiere Brightness aus ThemeMode
 Brightness getBrightnessFromThemeMode(ThemeMode themeMode) {
@@ -82,17 +81,17 @@ ColorScheme _liquidGlassColorScheme(ColorScheme scheme, Brightness brightness) {
 
   return ColorScheme(
     brightness: brightness,
-    primary: isDark ? _deepViolet : _nightBlue,
+    primary: isDark ? _accentGreen : Color(0xFF00B300),
     onPrimary: Colors.white,
-    primaryContainer: isDark ? _deepViolet.withValues(alpha: 0.3) : _nightBlue.withValues(alpha: 0.1),
+    primaryContainer: isDark ? _accentGreen.withValues(alpha: 0.3) : Color(0xFF00B300).withValues(alpha: 0.1),
     onPrimaryContainer: isDark ? Colors.white : Colors.black,
-    secondary: isDark ? _warmAmber : Color(0xFF006064),
+        secondary: isDark ? _accentGreen : Color(0xFF006064),
     onSecondary: isDark ? Colors.white : Colors.black,
     secondaryContainer: isDark ? _warmAmber.withValues(alpha: 0.3) : Color(0xFFE0F7FA),
     onSecondaryContainer: isDark ? Colors.white : Colors.black,
-    tertiary: _deepViolet,
+    tertiary: _accentGreen,
     onTertiary: Colors.white,
-    tertiaryContainer: _deepViolet.withValues(alpha: 0.1),
+        tertiaryContainer: _accentGreen.withValues(alpha: 0.1),
     onTertiaryContainer: Colors.white,
     error: Colors.red,
     onError: Colors.white,
@@ -109,12 +108,13 @@ ColorScheme _liquidGlassColorScheme(ColorScheme scheme, Brightness brightness) {
     outline: isDark ? Colors.white70 : Colors.black87,
     inverseSurface: isDark ? _deepViolet : _nightBlue,
     onInverseSurface: Colors.white,
-    inversePrimary: isDark ? _deepViolet : _nightBlue,
+    inversePrimary: isDark ? _accentGreen : Color(0xFF00B300),
     shadow: _glassShadowBottom,
   );
 }
 
 /// Applies liquid glass decoration for containers with backdrop filter
+/// Unterstützt verschiedene Radius-Stärken für unterschiedliche UI-Komponenten
 BoxDecoration _liquidGlassDecoration({
   required Color color,
   required double borderRadius,
@@ -122,6 +122,9 @@ BoxDecoration _liquidGlassDecoration({
   bool withShadow = true,
   bool withInnerShadow = true,
   double opacity = 0.04,
+  // Spezielle Optionen für unterschiedliche Komponenten
+  bool isCard = false,
+  bool isNavBar = false,
 }) {
   final baseColor = color.withValues(alpha: opacity);
 
@@ -132,7 +135,7 @@ BoxDecoration _liquidGlassDecoration({
         ? Border.fromBorderSide(
             BorderSide(
               color: _glassBorder,
-              width: 1,
+              width: isNavBar ? 1 : 1,
             ),
           )
         : null,
@@ -141,8 +144,8 @@ BoxDecoration _liquidGlassDecoration({
             // Bottom shadow for lift effect
             BoxShadow(
               color: _glassShadowBottom,
-              blurRadius: 24,
-              offset: const Offset(0, 8),
+              blurRadius: isCard ? 20 : 24,
+              offset: const Offset(0, isCard ? 6 : 8),
             ),
             // Top inner light glow
             if (withInnerShadow)
@@ -154,6 +157,45 @@ BoxDecoration _liquidGlassDecoration({
               ),
           ]
         : null,
+  );
+}
+
+/// Spezielle Liquid Glass Dekoration für Home Screen Cards
+/// Große abgerundete Ecken (Radius 28), sanfter Schatten, leichtes Glow
+BoxDecoration _homeScreenCardDecoration(Color color) {
+  return BoxDecoration(
+    color: color.withValues(alpha: 0.04),
+    borderRadius: BorderRadius.circular(28),
+    border: Border.fromBorderSide(
+      BorderSide(
+        color: _glassBorder,
+        width: 1,
+      ),
+    ),
+    boxShadow: [
+      // Sanfter Bottom-Schatten
+      BoxShadow(
+        color: _glassShadowBottom,
+        blurRadius: 20,
+        offset: const Offset(0, 6),
+      ),
+      // Inneres leichtes Glow
+      BoxShadow(
+        color: _glassShadowTop,
+        offset: const Offset(0, 1),
+        blurRadius: 1,
+        spreadRadius: 0,
+      ),
+    ],
+  );
+}
+
+/// Liquid Glass Dekoration für Cover-Bilder mit Titel-Overlay
+BoxDecoration _coverImageDecoration({required double borderRadius}) {
+  return BoxDecoration(
+    borderRadius: BorderRadius.circular(borderRadius),
+    // Glas-Overlay für Titel unterhalb des Covers
+    colorBlendMode: BlendMode.dstIn,
   );
 }
 
@@ -220,6 +262,10 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
         color: effectiveColorScheme.primary,
         letterSpacing: -0.5,
       ),
+            actionsIconTheme: IconThemeData(
+              color: effectiveColorScheme.onSurfaceVariant,
+              size: 24,
+            ),
       toolbarHeight: 64,
       iconTheme: IconThemeData(
         color: effectiveColorScheme.onSurfaceVariant,
@@ -255,6 +301,39 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
         borderSide: BorderSide.none,
       ),
       contentPadding: const EdgeInsets.fromLTRB(18, 14, 20, 14),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide(
+              color: _glassBorder,
+              width: 1,
+            ),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide(
+              color: _accentGreen,
+              width: 1.5,
+            ),
+          ),
+          errorBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide(
+              color: Colors.red,
+              width: 1,
+            ),
+          ),
+          focusedErrorBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide(
+              color: Colors.red,
+              width: 1.5,
+            ),
+          ),
+          hintStyle: TextStyle(
+            color: _placeholderTextColor,
+            fontFamily: _bodyFont,
+            fontSize: 16,
+          ),
     ),
     dialogTheme: base.dialogTheme.copyWith(
       backgroundColor: isLight
@@ -300,6 +379,16 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
         );
       }),
     ),
+        // Bottom Navigation mit Liquid Glass Style: glaskapsel-Design
+        // mit halbtransparentem Hintergrund und Akzentgrün für selected Items
+        bottomNavigationBarTheme: BaseBottomNavigationBarThemeData(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          type: BottomNavigationBarType.fixed,
+          height: 64,
+          selectedItemColor: _accentGreen,
+          unselectedItemColor: Colors.white54,
+        ),
     navigationRailTheme: base.navigationRailTheme.copyWith(
       backgroundColor: bgColor,
       elevation: 0,
