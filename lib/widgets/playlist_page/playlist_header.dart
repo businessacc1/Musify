@@ -22,6 +22,7 @@
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:musify/extensions/l10n.dart';
+import 'package:musify/theme/liquid_glass.dart';
 
 /// The metadata and actions below a playlist, album or artist hero.
 class PlaylistHeader extends StatelessWidget {
@@ -54,6 +55,7 @@ class PlaylistHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final isLight = theme.brightness == Brightness.light;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(24, showTitle ? 20 : 0, 24, 8),
@@ -81,40 +83,36 @@ class PlaylistHeader extends StatelessWidget {
             runSpacing: 8,
             children: [
               if (isArtist)
-                _Chip(
+                _GlassChip(
                   icon: FluentIcons.person_16_regular,
                   label: context.l10n!.artist,
-                  color: colorScheme.primaryContainer,
-                  onColor: colorScheme.onPrimaryContainer,
-                  theme: theme,
+                  colorScheme: colorScheme,
+                  isLight: isLight,
                 )
               else if (isAlbum != null)
-                _Chip(
+                _GlassChip(
                   icon: isAlbum!
                       ? FluentIcons.cd_16_regular
                       : FluentIcons.apps_list_24_regular,
                   label: isAlbum!
                       ? context.l10n!.album
                       : context.l10n!.playlist,
-                  color: colorScheme.primaryContainer,
-                  onColor: colorScheme.onPrimaryContainer,
-                  theme: theme,
+                  colorScheme: colorScheme,
+                  isLight: isLight,
                 ),
               if (songsLength != null)
-                _Chip(
+                _GlassChip(
                   icon: FluentIcons.text_bullet_list_24_filled,
                   label: '$songsLength ${context.l10n!.songs}',
-                  color: colorScheme.secondaryContainer,
-                  onColor: colorScheme.onSecondaryContainer,
-                  theme: theme,
+                  colorScheme: colorScheme,
+                  isLight: isLight,
                 ),
               if (monthlyListeners != null)
-                _Chip(
+                _GlassChip(
                   icon: FluentIcons.headphones_20_filled,
                   label: '$monthlyListeners ${context.l10n!.monthlyListeners}',
-                  color: colorScheme.secondaryContainer,
-                  onColor: colorScheme.onSecondaryContainer,
-                  theme: theme,
+                  colorScheme: colorScheme,
+                  isLight: isLight,
                 ),
             ],
           ),
@@ -163,38 +161,35 @@ class _DescriptionState extends State<_Description> {
   }
 }
 
-class _Chip extends StatelessWidget {
-  const _Chip({
+class _GlassChip extends StatelessWidget {
+  const _GlassChip({
     required this.icon,
     required this.label,
-    required this.color,
-    required this.onColor,
-    required this.theme,
+    required this.colorScheme,
+    required this.isLight,
   });
 
   final IconData icon;
   final String label;
-  final Color color;
-  final Color onColor;
-  final ThemeData theme;
+  final ColorScheme colorScheme;
+  final bool isLight;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final theme = Theme.of(context);
+    return LiquidGlassContainer(
+      radius: 20,
+      opacity: 0.06,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(20),
-      ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: onColor),
+          Icon(icon, size: 14, color: colorScheme.onSurface),
           const SizedBox(width: 6),
           Text(
             label,
             style: theme.textTheme.labelMedium?.copyWith(
-              color: onColor,
+              color: colorScheme.onSurface,
               fontWeight: FontWeight.w600,
               letterSpacing: 0.2,
             ),

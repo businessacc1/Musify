@@ -32,6 +32,7 @@ import 'package:musify/services/artist_service.dart';
 import 'package:musify/services/playlists_manager.dart';
 import 'package:musify/services/router_service.dart';
 import 'package:musify/services/settings_manager.dart';
+import 'package:musify/theme/liquid_glass.dart';
 import 'package:musify/utilities/app_utils.dart';
 import 'package:musify/utilities/async_loader.dart';
 import 'package:musify/utilities/flutter_toast.dart';
@@ -209,13 +210,25 @@ class _ArtistPageState extends State<ArtistPage> {
 
     return AsyncLoader<Map<String, dynamic>?>(
       future: _artistFuture ??= _loadArtist(),
-      loadingWidget: Scaffold(appBar: AppBar(), body: const Spinner()),
+        loadingWidget: Scaffold(
+          backgroundColor: ultraDark,
+          appBar: AppBar(
+            backgroundColor: ultraDark,
+            elevation: 0,
+          ),
+          body: const Center(child: Spinner()),
+        ),
       emptyWidget: _buildNotFoundPage(),
-      builder: (context, _) => Scaffold(
-        body: Padding(
-          padding: commonSingleChildScrollViewPadding,
-          child: CustomScrollView(
+        builder: (context, _) {
+          final theme = Theme.of(context);
+          final colorScheme = theme.colorScheme;
+          final isLight = theme.brightness == Brightness.light;
+
+          return Scaffold(
+            backgroundColor: isLight ? colorScheme.surface : ultraDark,
+            body: CustomScrollView(
             slivers: [
+                // Hero section with glass overlay
               PlaylistSliverAppBar(
                 title: _artistTitle,
                 artwork: PlaylistHeroArtwork(
@@ -223,9 +236,33 @@ class _ArtistPageState extends State<ArtistPage> {
                   cubeIcon: FluentIcons.person_24_filled,
                 ),
               ),
-              SliverToBoxAdapter(child: _buildHeaderSection()),
-              SliverToBoxAdapter(child: _buildTopSongsSection()),
-              SliverToBoxAdapter(child: _buildAllSongsButton()),
+                // Glass header section
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: LiquidGlassContainer(
+                      radius: 24,
+                      opacity: 0.06,
+                      margin: const EdgeInsets.only(top: 16, bottom: 8),
+                      child: _buildHeaderSection(),
+                    ),
+                  ),
+                ),
+                // Top songs section
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: _buildTopSongsSection(),
+                  ),
+                ),
+                // All songs button
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: _buildAllSongsButton(),
+                  ),
+                ),
+                // Albums shelf
               if (_albums.isNotEmpty)
                 SliverToBoxAdapter(
                   child: Padding(
@@ -239,6 +276,7 @@ class _ArtistPageState extends State<ArtistPage> {
                     ),
                   ),
                 ),
+                // Singles & EPs shelf
               if (_singles.isNotEmpty)
                 SliverToBoxAdapter(
                   child: Padding(
@@ -252,6 +290,7 @@ class _ArtistPageState extends State<ArtistPage> {
                     ),
                   ),
                 ),
+                // Related artists shelf
               if (_relatedArtists.isNotEmpty)
                 SliverToBoxAdapter(
                   child: Padding(
@@ -270,8 +309,8 @@ class _ArtistPageState extends State<ArtistPage> {
               const SliverToBoxAdapter(child: MiniPlayerBottomSpace()),
             ],
           ),
-        ),
-      ),
+          );
+        },
     );
   }
 
@@ -290,14 +329,48 @@ class _ArtistPageState extends State<ArtistPage> {
   }
 
   Widget _buildNotFoundPage() {
+      final theme = Theme.of(context);
+      final colorScheme = theme.colorScheme;
+      final isLight = theme.brightness == Brightness.light;
+
     return Scaffold(
-      appBar: AppBar(),
+        backgroundColor: isLight ? colorScheme.surface : ultraDark,
+        appBar: AppBar(
+          backgroundColor: isLight ? colorScheme.surface : ultraDark,
+          elevation: 0,
+        ),
       body: CustomScrollView(
         slivers: [
           // Not finding an artist is an answer, not a failure of the app.
-          EmptyPlaylistState(
-            icon: FluentIcons.person_24_filled,
-            message: context.l10n!.artistNotFound,
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Center(
+                child: LiquidGlassContainer(
+                  radius: 28,
+                  opacity: 0.06,
+                  margin: const EdgeInsets.symmetric(horizontal: 32),
+                  padding: const EdgeInsets.all(40),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        FluentIcons.person_24_filled,
+                        size: 64,
+                        color: colorScheme.onSurface.withAlpha(120),
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        context.l10n!.artistNotFound,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: colorScheme.onSurfaceVariant,
+                          fontSize: 16,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
           ),
           const SliverMiniPlayerBottomSpace(),
         ],
@@ -306,42 +379,55 @@ class _ArtistPageState extends State<ArtistPage> {
   }
 
   Widget _buildHeaderSection() {
-    return Column(
-      children: [
-        PlaylistHeader(
-          title: _artistTitle,
-          isArtist: true,
-          showTitle: false,
-          monthlyListeners: _artist!['monthlyListeners']?.toString(),
-          description: _artist!['description']?.toString(),
-        ),
-        _buildPlaybackButtons(),
-        const SizedBox(height: 12),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          spacing: 5,
+      final theme = Theme.of(context);
+      final colorScheme = theme.colorScheme;
+
+      return Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
           children: [
-            PlaylistLikeButton(
-              playlistId: _resolvedArtistId,
-              playlistData: () => artistPlaylistData(_artist!, songs: const []),
+            PlaylistHeader(
+              title: _artistTitle,
+              isArtist: true,
+              showTitle: false,
+              monthlyListeners: _artist!['monthlyListeners']?.toString(),
+              description: _artist!['description']?.toString(),
             ),
-            PlaylistAddToPlaylistButton(resolvePlaylist: _loadCatalog),
-            // Downloading artist = downloading all its songs
-            PlaylistDownloadButton(
-              playlistId: _resolvedArtistId,
-              resolvePlaylist: _loadCatalog,
-              songs: _catalog?['list'] as List?,
-              requireSnapshotMatch: true,
-            ),
-            IconButton.filledTonal(
-              icon: const Icon(FluentIcons.arrow_sync_24_filled),
-              iconSize: 24,
-              onPressed: _refresh,
-              tooltip: context.l10n!.update,
+            const SizedBox(height: 16),
+            _buildPlaybackButtons(),
+            const SizedBox(height: 16),
+            // Action buttons with glass background
+            LiquidGlassContainer(
+              radius: 24,
+              opacity: 0.06,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                spacing: 10,
+                children: [
+                  PlaylistLikeButton(
+                    playlistId: _resolvedArtistId,
+                    playlistData: () => artistPlaylistData(_artist!, songs: const []),
+                  ),
+                  PlaylistAddToPlaylistButton(resolvePlaylist: _loadCatalog),
+                  PlaylistDownloadButton(
+                    playlistId: _resolvedArtistId,
+                    resolvePlaylist: _loadCatalog,
+                    songs: _catalog?['list'] as List?,
+                    requireSnapshotMatch: true,
+                  ),
+                  IconButton.filledTonal(
+                    icon: const Icon(FluentIcons.arrow_sync_24_filled),
+                    iconSize: 24,
+                    onPressed: _refresh,
+                    tooltip: context.l10n!.update,
+                  ),
+                ],
+              ),
             ),
           ],
         ),
-      ],
     );
   }
 
@@ -349,10 +435,15 @@ class _ArtistPageState extends State<ArtistPage> {
   Widget _buildPlaybackButtons() {
     return ValueListenableBuilder<bool>(
       valueListenable: _isLoadingCatalog,
-      builder: (_, isLoading, __) => PlaylistActionButtons(
-        isLoading: isLoading,
-        onPlay: _playArtist,
-        onShuffle: () => _playArtist(shuffle: true),
+        builder: (_, isLoading, __) => LiquidGlassContainer(
+          radius: 24,
+          opacity: 0.06,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: PlaylistActionButtons(
+            isLoading: isLoading,
+            onPlay: _playArtist,
+            onShuffle: () => _playArtist(shuffle: true),
+          ),
       ),
     );
   }
@@ -367,22 +458,29 @@ class _ArtistPageState extends State<ArtistPage> {
           title: context.l10n!.topSongs,
           icon: FluentIcons.music_note_2_24_filled,
         ),
-        ListView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          padding: commonListViewBottomPadding,
-          itemCount: _topSongs.length,
-          itemBuilder: (context, index) => RepaintBoundary(
-            key: listItemKey('artist_top_song', index, _topSongs[index]),
-            child: SongBar(
-              _topSongs[index],
-              true,
-              rank: index + 1,
-              playCount: _topSongPlayCounts[index],
-              borderRadius: getItemBorderRadius(index, _topSongs.length),
-              onPlay: () => audioHandler.playPlaylistSong(
-                playlist: {'title': _artistTitle, 'list': _topSongs},
-                songIndex: index,
+          const SizedBox(height: 8),
+          LiquidGlassContainer(
+            radius: 24,
+            opacity: 0.06,
+            padding: EdgeInsets.zero,
+            child: ListView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              padding: commonListViewBottomPadding,
+              itemCount: _topSongs.length,
+              itemBuilder: (context, index) => RepaintBoundary(
+                key: listItemKey('artist_top_song', index, _topSongs[index]),
+                child: SongBar(
+                  _topSongs[index],
+                  true,
+                  rank: index + 1,
+                  playCount: _topSongPlayCounts[index],
+                  borderRadius: getItemBorderRadius(index, _topSongs.length),
+                  backgroundColor: Colors.transparent,
+                  onPlay: () => audioHandler.playPlaylistSong(
+                    playlist: {'title': _artistTitle, 'list': _topSongs},
+                    songIndex: index,
+                  ),
               ),
             ),
           ),
@@ -392,22 +490,37 @@ class _ArtistPageState extends State<ArtistPage> {
   }
 
   Widget _buildAllSongsButton() {
+      final theme = Theme.of(context);
+      final colorScheme = theme.colorScheme;
+
     return Padding(
-      // Align with header action buttons
-      padding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
-      child: SizedBox(
-        width: double.infinity,
-        child: FilledButton.tonalIcon(
-          icon: const Icon(FluentIcons.arrow_right_24_regular),
-          iconAlignment: IconAlignment.end,
-          label: Text(context.l10n!.allSongs),
-          style: FilledButton.styleFrom(
-            padding: const EdgeInsets.symmetric(vertical: 16),
-          ),
-          onPressed: () => context.push(
+        padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
+        child: LiquidGlassAccentCard(
+          radius: 24,
+          isActive: true,
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          onTap: () => context.push(
             NavigationManager.artistSongsPath(context, _resolvedArtistId),
             extra: artistPlaylistData(_artist!),
           ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                context.l10n!.allSongs,
+                style: TextStyle(
+                  color: accentGreen,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Icon(
+                FluentIcons.arrow_right_24_regular,
+                color: accentGreen,
+                size: 24,
+              ),
+            ],
         ),
       ),
     );

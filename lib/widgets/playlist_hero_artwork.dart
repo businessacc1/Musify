@@ -20,6 +20,7 @@ import 'dart:math';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:musify/constants/app_constants.dart';
+import 'package:musify/theme/liquid_glass.dart';
 import 'package:musify/widgets/playlist_cube.dart';
 
 class PlaylistHeroArtwork extends StatelessWidget {
@@ -50,9 +51,12 @@ class PlaylistHeroArtwork extends StatelessWidget {
           showTypeLabel: false,
         );
 
-        return ClipRRect(
-          borderRadius: BorderRadius.circular(28),
-          child: artwork,
+        return Container(
+          decoration: liquidGlassCoverDecoration(radius: 28),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(28),
+            child: artwork,
+          ),
         );
       },
     );
