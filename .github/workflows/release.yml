@@ -3,7 +3,6 @@ on:
     tags:
       - 'v*'
   workflow_dispatch:
-    name: Manual Release Build
     inputs:
       tag:
         description: 'Tag name (e.g. v1.0.0)'
@@ -57,8 +56,6 @@ jobs:
         with:
           channel: 'stable'
           cache: true
-
-          mkdir -p android/app
 
       - name: Get Flutter dependencies
         run: flutter pub get
