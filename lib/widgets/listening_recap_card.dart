@@ -23,7 +23,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:musify/extensions/l10n.dart';
 import 'package:musify/widgets/song_bar.dart';
 
-const _musifyIconAsset = 'assets/icons/musify_icon.png';
+const _musifyIconAsset = 'assets/icons/spotifree_logo.jpg';
 
 class ListeningRecapCard extends StatelessWidget {
   const ListeningRecapCard({

@@ -347,7 +347,7 @@ class _StoryCard extends StatelessWidget {
                   Row(
                     children: [
                       const ImageIcon(
-                        AssetImage('assets/icons/musify_icon.png'),
+                        AssetImage('assets/icons/spotifree_logo.jpg'),
                         size: 18,
                       ),
                       const SizedBox(width: 6),
