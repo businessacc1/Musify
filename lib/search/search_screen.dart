@@ -117,8 +117,8 @@ class SearchScreen extends StatelessWidget {
                 ),
               ),
               selected: isSelected,
-              selectedColor: WidgetStateProperty.all(accentGreen.withValues(alpha: 0.15)),
-              color: effectiveColorScheme.surfaceContainerLow,
+              selectedColor: accentGreen.withValues(alpha: 0.15),
+              color: WidgetStateProperty.all(effectiveColorScheme.surfaceContainerLow),
               side: BorderSide(
                 color: isSelected ? accentGreen : glassBorder,
                 width: 1,
@@ -174,7 +174,7 @@ class SearchScreen extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 16),
       child: Container(
         decoration: BoxDecoration(
-          color: effectiveColorScheme.surfaceContainerLow,
+          color: WidgetStateProperty.all(effectiveColorScheme.surfaceContainerLow),
           borderRadius: BorderRadius.circular(20),
           border: Border.fromBorderSide(
             BorderSide(color: glassBorder, width: 1),
