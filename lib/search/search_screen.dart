@@ -174,7 +174,7 @@ class SearchScreen extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 16),
       child: Container(
         decoration: BoxDecoration(
-          color: WidgetStateProperty.all(effectiveColorScheme.surfaceContainerLow),
+          color: effectiveColorScheme.surfaceContainerLow,
           borderRadius: BorderRadius.circular(20),
           border: Border.fromBorderSide(
             BorderSide(color: glassBorder, width: 1),
