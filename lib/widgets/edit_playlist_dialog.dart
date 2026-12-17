@@ -1,6 +1,30 @@
+/*
+ *     Copyright (C) 2026 Valeri Gokadze
+ *
+ *     Musify is free software: you can redistribute it and/or modify
+ *     it under the terms of the GNU General Public License as published by
+ *     the Free Software Foundation, either version 3 of the License, or
+ *     (at your option) any later version.
+ *
+ *     Musify is distributed in the hope that it will be useful,
+ *     but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *     GNU General Public License for more details.
+ *
+ *     You should have received a copy of the GNU General Public License
+ *     along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ *
+ *     For more information about Musify, including how to contribute,
+ *     please visit: https://github.com/gokadzev/Musify
+ */
+
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
+import 'package:flutter/material.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:musify/common/widgets/glass_widgets.dart';
 import 'package:musify/extensions/l10n.dart';
+import 'package:musify/theme/liquid_glass.dart';
 import 'package:musify/utilities/playlist_image_picker.dart';
 
 class EditPlaylistDialog extends StatefulWidget {
@@ -63,50 +87,49 @@ class _EditPlaylistDialogState extends State<EditPlaylistDialog> {
       );
     }
 
-    return AlertDialog(
-      title: Text(
-        context.l10n!.editPlaylist,
-        style: TextStyle(
-          color: colorScheme.onSurface,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
+    return GlassAlertDialog(
+      icon: const Icon(FluentIcons.playlist_edit_24_regular),
+      title: context.l10n!.editPlaylist,
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            TextField(
-              controller: _titleController,
-              decoration: InputDecoration(
-                labelText: context.l10n!.customPlaylistName,
-                prefixIcon: Icon(
-                  FluentIcons.text_field_20_regular,
-                  color: colorScheme.onSurfaceVariant,
+            LiquidGlassContainer(
+              radius: 12,
+              opacity: 0.06,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              child: TextField(
+                controller: _titleController,
+                decoration: InputDecoration(
+                  labelText: context.l10n!.customPlaylistName,
+                  prefixIcon: Icon(
+                    FluentIcons.text_field_20_regular,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                  border: InputBorder.none,
+                  contentPadding: EdgeInsets.zero,
                 ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                filled: true,
-                fillColor: colorScheme.surfaceContainerLow,
               ),
             ),
             if (_imageBase64 == null) ...[
               const SizedBox(height: 12),
-              TextField(
-                controller: _imageUrlController,
-                decoration: InputDecoration(
-                  labelText: context.l10n!.customPlaylistImgUrl,
-                  prefixIcon: Icon(
-                    FluentIcons.image_20_regular,
-                    color: colorScheme.onSurfaceVariant,
+              LiquidGlassContainer(
+                radius: 12,
+                opacity: 0.06,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                child: TextField(
+                  controller: _imageUrlController,
+                  decoration: InputDecoration(
+                    labelText: context.l10n!.customPlaylistImgUrl,
+                    prefixIcon: Icon(
+                      FluentIcons.image_20_regular,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                    border: InputBorder.none,
+                    contentPadding: EdgeInsets.zero,
                   ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  filled: true,
-                  fillColor: colorScheme.surfaceContainerLow,
+                  onChanged: (_) => setState(() => _imageBase64 = null),
                 ),
-                onChanged: (_) => setState(() => _imageBase64 = null),
               ),
             ],
             const SizedBox(height: 12),
@@ -117,15 +140,13 @@ class _EditPlaylistDialogState extends State<EditPlaylistDialog> {
           ],
         ),
       ),
-      actions: <Widget>[
-        TextButton(
+      actions: [
+        GlassDialogAction.outlined(
+          label: context.l10n!.cancel,
           onPressed: () => Navigator.pop(context),
-          child: Text(
-            context.l10n!.cancel,
-            style: TextStyle(color: colorScheme.onSurfaceVariant),
-          ),
         ),
-        FilledButton.icon(
+        GlassDialogAction.filled(
+          label: context.l10n!.update,
           onPressed: () {
             final newPlaylist = {
               'ytid': widget.playlistData['ytid'],
@@ -142,8 +163,6 @@ class _EditPlaylistDialogState extends State<EditPlaylistDialog> {
 
             Navigator.pop(context, newPlaylist);
           },
-          icon: const Icon(FluentIcons.save_20_regular),
-          label: Text(context.l10n!.update),
         ),
       ],
     );

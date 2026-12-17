@@ -19,9 +19,12 @@
  *     please visit: https://github.com/gokadzev/Musify
  */
 
+import 'package:flutter/material.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:musify/common/widgets/glass_widgets.dart';
 import 'package:musify/extensions/l10n.dart';
 import 'package:musify/main.dart';
+import 'package:musify/theme/liquid_glass.dart';
 import 'package:musify/widgets/mini_player.dart';
 
 class RenameSongDialog extends StatefulWidget {
@@ -67,94 +70,72 @@ class _RenameSongDialogState extends State<RenameSongDialog> {
       final bottomMargin =
           12.0 + (isMiniPlayerVisible ? MiniPlayer.playerHeight : 0.0);
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          margin: EdgeInsets.fromLTRB(16, 12, 16, bottomMargin),
-          content: Text(context.l10n!.fieldsNotEmpty),
-          duration: const Duration(seconds: 2),
-        ),
+      GlassErrorSnackBar.show(
+        context,
+        message: context.l10n!.fieldsNotEmpty,
+        duration: const Duration(seconds: 2),
+        margin: EdgeInsets.fromLTRB(16, 12, 16, bottomMargin),
       );
       return;
     }
 
     widget.onRename(newTitle, newArtist);
-    Navigator.of(context).pop();
+    if (context.mounted) Navigator.of(context).pop();
   }
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    return AlertDialog(
-      title: Text(
-        context.l10n!.renameSong,
-        style: TextStyle(
-          color: colorScheme.onSurface,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
+    return GlassAlertDialog(
+      icon: const Icon(FluentIcons.edit_24_regular),
+      title: context.l10n!.renameSong,
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TextField(
-              controller: _titleController,
-              decoration: InputDecoration(
-                labelText: context.l10n!.name,
-                labelStyle: TextStyle(color: colorScheme.onSurfaceVariant),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: colorScheme.outline),
+            LiquidGlassContainer(
+              radius: 12,
+              opacity: 0.06,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              child: TextField(
+                controller: _titleController,
+                decoration: InputDecoration(
+                  labelText: context.l10n!.name,
+                  labelStyle: TextStyle(color: colorScheme.onSurfaceVariant),
+                  border: InputBorder.none,
+                  contentPadding: EdgeInsets.zero,
                 ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: colorScheme.primary),
-                ),
+                style: TextStyle(color: colorScheme.onSurface),
               ),
-              style: TextStyle(color: colorScheme.onSurface),
             ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _artistController,
-              decoration: InputDecoration(
-                labelText: context.l10n!.artist,
-                labelStyle: TextStyle(color: colorScheme.onSurfaceVariant),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: colorScheme.outline),
+            const SizedBox(height: 12),
+            LiquidGlassContainer(
+              radius: 12,
+              opacity: 0.06,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              child: TextField(
+                controller: _artistController,
+                decoration: InputDecoration(
+                  labelText: context.l10n!.artist,
+                  labelStyle: TextStyle(color: colorScheme.onSurfaceVariant),
+                  border: InputBorder.none,
+                  contentPadding: EdgeInsets.zero,
                 ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: colorScheme.primary),
-                ),
+                style: TextStyle(color: colorScheme.onSurface),
               ),
-              style: TextStyle(color: colorScheme.onSurface),
             ),
           ],
         ),
       ),
-      actionsAlignment: MainAxisAlignment.center,
-      actions: <Widget>[
-        OutlinedButton(
+      actions: [
+        GlassDialogAction.outlined(
+          label: context.l10n!.cancel,
           onPressed: () => Navigator.of(context).pop(),
-          style: OutlinedButton.styleFrom(
-            side: BorderSide(color: colorScheme.outline),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
-          child: Text(context.l10n!.cancel),
         ),
-        FilledButton(
+        GlassDialogAction.filled(
+          label: context.l10n!.confirm,
           onPressed: _handleRename,
-          style: FilledButton.styleFrom(
-            backgroundColor: colorScheme.primary,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
-          child: Text(context.l10n!.confirm),
         ),
       ],
     );

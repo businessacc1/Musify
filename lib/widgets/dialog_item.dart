@@ -20,8 +20,11 @@
  */
 
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
+import 'package:flutter/material.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:musify/common/widgets/glass_widgets.dart';
 import 'package:musify/constants/app_constants.dart';
+import 'package:musify/theme/liquid_glass.dart';
 
 class DialogItem extends StatelessWidget {
   const DialogItem({
@@ -55,12 +58,11 @@ class DialogItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     return Padding(
       padding: padding,
-      child: Material(
-        color: colorScheme.surfaceContainerLow,
-        borderRadius: commonBarRadius,
+      child: LiquidGlassContainer(
+        radius: 14,
+        opacity: 0.06,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
@@ -72,13 +74,10 @@ class DialogItem extends StatelessWidget {
             child: Row(
               children: [
                 leading ??
-                    Container(
-                      width: iconContainerSize,
-                      height: iconContainerSize,
-                      decoration: BoxDecoration(
-                        color: iconBgColor,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
+                    LiquidGlassContainer(
+                      radius: 12,
+                      opacity: 0.08,
+                      padding: const EdgeInsets.all(8),
                       child: Icon(icon, color: iconColor, size: iconSize),
                     ),
                 const SizedBox(width: 12),
@@ -86,7 +85,7 @@ class DialogItem extends StatelessWidget {
                   child: Text(
                     label,
                     style: TextStyle(
-                      color: colorScheme.onSurface,
+                      color: Theme.of(context).colorScheme.onSurface,
                       fontWeight: FontWeight.w600,
                       fontSize: fontSize,
                     ),
@@ -95,7 +94,7 @@ class DialogItem extends StatelessWidget {
                 if (showChevron)
                   Icon(
                     FluentIcons.chevron_right_24_regular,
-                    color: colorScheme.onSurfaceVariant,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                     size: 18,
                   ),
               ],
