@@ -410,7 +410,7 @@ class GlassEmptyStateVariants {
                     const Icon(FluentIcons.arrow_clockwise_24_regular, size: 18),
                     const SizedBox(width: 8),
                     Text(
-                      context.l10n!.refresh,
+                                          context.l10n!.update,
                       style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                   ],
