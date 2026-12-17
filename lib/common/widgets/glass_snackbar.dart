@@ -23,8 +23,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:musify/theme/liquid_glass.dart';
 
 /// A glassmorphism snackbar with Liquid Glass styling.
-class GlassSnackBar extends StatelessWidget {
-  const GlassSnackBar({
+class GlassSnackBar extends SnackBar {
+  const GlassSnackBar({super.content = const SizedBox(),
     super.key,
     required this.message,
     this.actionLabel,
@@ -137,8 +137,8 @@ class GlassSnackBar extends StatelessWidget {
 }
 
 /// A glassmorphism toast-like snackbar (no action, auto-dismiss).
-class GlassToast extends StatelessWidget {
-  const GlassToast({
+class GlassToast extends SnackBar {
+  const GlassToast({super.content = const SizedBox(),
     super.key,
     required this.message,
     this.icon,

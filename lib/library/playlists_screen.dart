@@ -55,7 +55,7 @@ class PlaylistsScreen extends StatelessWidget {
         leading: IconButton(
           icon: Icon(Icons.arrow_back_ios_new,
               color: effectiveColorScheme.onSurfaceVariant),
-          on: () => Navigator.pop(context),
+          onPressed: () => Navigator.pop(context),
         ),
       ),
       body: CustomScrollView(

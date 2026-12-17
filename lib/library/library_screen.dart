@@ -16,7 +16,7 @@ class LibraryScreen extends StatelessWidget {
 
     // Library Tabs
     final List<LibraryTab> tabs = const [
-      LibraryTab(icon: Icons music, label: 'Songs', route: '/library/songs'),
+      LibraryTab(icon: Icons.music_note, label: 'Songs', route: '/library/songs'),
       LibraryTab(icon: Icons.album, label: 'Albums', route: '/library/albums'),
       LibraryTab(icon: Icons.people, label: 'Artists', route: '/library/artists'),
       LibraryTab(icon: Icons.playlist_play, label: 'Playlists', route: '/library/playlists'),
@@ -39,7 +39,7 @@ class LibraryScreen extends StatelessWidget {
         leading: IconButton(
           icon: Icon(Icons.arrow_back_ios_new,
               color: effectiveColorScheme.onSurfaceVariant),
-          on: () => Navigator.pop(context),
+          onPressed: () => Navigator.pop(context),
         ),
         actions: [
           IconButton(

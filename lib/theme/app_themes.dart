@@ -41,6 +41,13 @@ const placeholderTextColor = Colors.white54;
 
 const _ultraDark = Color(0xFF09090B);
 const accentGreen = Color(0xFF1ED760);
+const deepDark = Color(0xFF050508);
+const ultraDarkElevated = Color(0xFF121216);
+const warmAmber = Color(0xFFD97706);
+const deepViolet = Color(0xFF4C1D95);
+const glassBorder = Color(0x1AFFFFFF);
+const glassShadowTop = Color(0x35FFFFFF);
+const glassShadowBottom = Color(0x66000000);
 const nightBlue = Color(0xFF1B2A4A); // Vivid Chartreuse Green
 const _glassWhite = Color(0x0AFFFFFF);
 const _glassWhiteHover = Color(0x17FFFFFF);

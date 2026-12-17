@@ -24,7 +24,7 @@ import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:musify/constants/app_constants.dart';
-import 'package:musify/theme/app_colors.dart';
+import 'package:musify/theme/app_colors.dart' hide deepDark, ultraDarkElevated, warmAmber, deepViolet, nightBlue, glassBorder, glassShadowTop, glassShadowBottom;
 import 'package:musify/theme/app_themes.dart';
 import 'package:audio_service/audio_service.dart';
 import 'package:musify/extensions/l10n.dart';
