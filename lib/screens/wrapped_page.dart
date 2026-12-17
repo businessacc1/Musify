@@ -27,6 +27,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:musify/extensions/l10n.dart';
 import 'package:musify/services/listening_stats_service.dart';
 import 'package:musify/services/router_service.dart';
+import 'package:musify/theme/liquid_glass.dart';
 import 'package:musify/utilities/platform_utils.dart';
 import 'package:musify/utilities/recap_share.dart';
 import 'package:musify/utilities/wrapped_utils.dart';
@@ -96,22 +97,12 @@ class _WrappedPageState extends State<WrappedPage> {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     return Scaffold(
-      backgroundColor: colorScheme.surface,
-      body: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [colorScheme.surface, colorScheme.surfaceContainer],
-          ),
-        ),
-        child: SafeArea(
+        backgroundColor: ultraDark,
+        body: SafeArea(
           child: _summary.isEmpty
               ? _buildMessage(context, context.l10n!.wrappedNoPlays)
               : _buildStories(context, _summary),
-        ),
       ),
     );
   }
@@ -120,14 +111,15 @@ class _WrappedPageState extends State<WrappedPage> {
     return Stack(
       children: [
         Center(
-          child: Padding(
+            child: LiquidGlassContainer(
+              radius: 24,
             padding: const EdgeInsets.all(32),
+              margin: const EdgeInsets.all(24),
             child: Text(
               message,
               textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurface,
-                fontSize: 18,
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
           ),
@@ -146,16 +138,6 @@ class _WrappedPageState extends State<WrappedPage> {
       _RepeatSongCard(summary: summary),
       _MonthsCard(summary: summary),
       _SummaryCard(summary: summary),
-    ];
-    final colorScheme = Theme.of(context).colorScheme;
-    final gradients = [
-      [colorScheme.primary, colorScheme.tertiary],
-      [colorScheme.tertiaryContainer, colorScheme.primaryContainer],
-      [colorScheme.secondary, colorScheme.primary],
-      [colorScheme.primaryContainer, colorScheme.secondaryContainer],
-      [colorScheme.tertiary, colorScheme.primaryContainer],
-      [colorScheme.secondaryContainer, colorScheme.tertiaryContainer],
-      [colorScheme.primary, colorScheme.secondary],
     ];
 
     final size = MediaQuery.sizeOf(context);
@@ -178,10 +160,10 @@ class _WrappedPageState extends State<WrappedPage> {
                     margin: const EdgeInsets.symmetric(horizontal: 2),
                     decoration: BoxDecoration(
                       color: i < _index
-                          ? colorScheme.primary
+                            ? accentGreen
                           : i == _index
-                          ? colorScheme.tertiary
-                          : colorScheme.onSurface.withAlpha(64),
+                            ? accentGreen
+                            : Colors.white.withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(3),
                     ),
                   ),
@@ -211,7 +193,6 @@ class _WrappedPageState extends State<WrappedPage> {
                   child: _StoryCard(
                     year: summary.year,
                     index: index,
-                    colors: gradients[index],
                     isActive: index == _index,
                     reduceMotion: MediaQuery.disableAnimationsOf(context),
                     borderRadius: isMobile ? 20.0 : 32.0,
@@ -224,17 +205,25 @@ class _WrappedPageState extends State<WrappedPage> {
         ),
         Padding(
           padding: const EdgeInsets.all(12),
-          child: FilledButton.tonalIcon(
-            onPressed: !isDesktopPlatform
-                ? () => shareRecapImage(
-                    context,
-                    key: _cardKeys[_index],
-                    fileName:
-                        'musify-${summary.year}-wrapped-${_index + 1}.png',
-                  )
-                : null,
-            icon: const Icon(FluentIcons.share_24_regular),
-            label: Text(context.l10n!.shareRecap),
+            child: LiquidGlassContainer(
+              radius: 28,
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+              child: FilledButton.icon(
+                onPressed: !isDesktopPlatform
+                    ? () => shareRecapImage(
+                        context,
+                        key: _cardKeys[_index],
+                        fileName:
+                            'musify-${summary.year}-wrapped-${_index + 1}.png',
+                      )
+                    : null,
+                icon: const Icon(FluentIcons.share_24_regular),
+                label: Text(context.l10n!.shareRecap),
+                style: FilledButton.styleFrom(
+                  backgroundColor: accentGreen,
+                  foregroundColor: ultraDark,
+                ),
+              ),
           ),
         ),
       ],
@@ -247,11 +236,14 @@ class _CloseButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return IconButton(
-      tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-      color: Theme.of(context).colorScheme.onSurface,
-      icon: const Icon(FluentIcons.dismiss_24_regular),
-      onPressed: () => Navigator.of(context).pop(),
+    return LiquidGlassContainer(
+      radius: 20,
+      padding: const EdgeInsets.all(8),
+      child: IconButton(
+        tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+        icon: const Icon(FluentIcons.dismiss_24_regular),
+        onPressed: () => Navigator.of(context).pop(),
+      ),
     );
   }
 }
@@ -260,7 +252,6 @@ class _StoryCard extends StatelessWidget {
   const _StoryCard({
     required this.year,
     required this.index,
-    required this.colors,
     required this.isActive,
     required this.reduceMotion,
     required this.child,
@@ -269,7 +260,6 @@ class _StoryCard extends StatelessWidget {
 
   final int year;
   final int index;
-  final List<Color> colors;
   final bool isActive;
   final bool reduceMotion;
   final Widget child;
@@ -278,145 +268,115 @@ class _StoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final themeColor = Color.lerp(colors.first, colors.last, 0.42)!;
-    final baseSurface = Color.lerp(
-      const Color(0xFF0F0D15),
-      colorScheme.surface,
-      0.08,
-    )!;
-    final background = Color.lerp(baseSurface, themeColor, 0.34)!;
     final accentShape = _storyAccentShapes[index % _storyAccentShapes.length];
     final animationDuration = reduceMotion
         ? Duration.zero
         : const Duration(milliseconds: 420);
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color.lerp(background, colors.first, 0.12)!,
-            background,
-            Color.lerp(background, colors.last, 0.18)!,
-          ],
-        ),
-        borderRadius: BorderRadius.circular(borderRadius),
-        border: Border.all(color: colors.first.withAlpha(54)),
-        boxShadow: [
-          BoxShadow(
-            color: colors.first.withAlpha(48),
-            blurRadius: 28,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(borderRadius),
-        child: DefaultTextStyle.merge(
-          style: const TextStyle(color: Colors.white),
-          child: IconTheme.merge(
-            data: const IconThemeData(color: Colors.white),
-            child: Stack(
-              children: [
-                Positioned(
-                  top: -76,
-                  right: -54,
-                  child: Transform.rotate(
-                    angle: index.isEven ? -0.16 : 0.13,
-                    child: SizedBox.square(
-                      dimension: 220,
-                      child: DecoratedBox(
-                        decoration: ShapeDecoration(
-                          shape: accentShape,
-                          color: colors.last.withAlpha(38),
-                        ),
+    return LiquidGlassContainer(
+      radius: borderRadius,
+      opacity: isActive ? 0.09 : 0.06,
+      padding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
+      child: DefaultTextStyle.merge(
+        style: const TextStyle(color: Colors.white),
+        child: IconTheme.merge(
+          data: const IconThemeData(color: Colors.white),
+          child: Stack(
+            children: [
+              Positioned(
+                top: -76,
+                right: -54,
+                child: Transform.rotate(
+                  angle: index.isEven ? -0.16 : 0.13,
+                  child: SizedBox.square(
+                    dimension: 220,
+                    child: DecoratedBox(
+                      decoration: ShapeDecoration(
+                        shape: accentShape,
+                        color: accentGreen.withValues(alpha: 0.08),
                       ),
                     ),
                   ),
                 ),
-                Positioned(
-                  bottom: 60,
-                  left: -32,
-                  child: Transform.rotate(
-                    angle: 0.24,
-                    child: SizedBox.square(
-                      dimension: 86,
-                      child: DecoratedBox(
-                        decoration: ShapeDecoration(
-                          shape:
-                              _storyAccentShapes[(index + 2) %
-                                  _storyAccentShapes.length],
-                          color: colors.first.withAlpha(26),
-                        ),
+              ),
+              Positioned(
+                bottom: 60,
+                left: -32,
+                child: Transform.rotate(
+                  angle: 0.24,
+                  child: SizedBox.square(
+                    dimension: 86,
+                    child: DecoratedBox(
+                      decoration: ShapeDecoration(
+                        shape:
+                            _storyAccentShapes[(index + 2) %
+                                _storyAccentShapes.length],
+                        color: accentGreen.withValues(alpha: 0.05),
                       ),
                     ),
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Align(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 640),
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: AnimatedSlide(
+                            offset: isActive
+                                ? Offset.zero
+                                : const Offset(0, 0.018),
+                            duration: animationDuration,
+                            curve: Curves.easeOutCubic,
+                            child: AnimatedScale(
+                              scale: isActive ? 1 : 0.985,
+                              duration: animationDuration,
+                              curve: Curves.easeOutBack,
+                              child: child,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
                     children: [
-                      Expanded(
-                        child: Align(
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 640),
-                            child: SizedBox(
-                              width: double.infinity,
-                              child: AnimatedSlide(
-                                offset: isActive
-                                    ? Offset.zero
-                                    : const Offset(0, 0.018),
-                                duration: animationDuration,
-                                curve: Curves.easeOutCubic,
-                                child: AnimatedScale(
-                                  scale: isActive ? 1 : 0.985,
-                                  duration: animationDuration,
-                                  curve: Curves.easeOutBack,
-                                  child: child,
-                                ),
-                              ),
-                            ),
-                          ),
+                      const ImageIcon(
+                        AssetImage('assets/icons/musify_icon.png'),
+                        size: 18,
+                      ),
+                      const SizedBox(width: 6),
+                      const Text(
+                        'Musify',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          const ImageIcon(
-                            AssetImage('assets/icons/musify_icon.png'),
-                            size: 18,
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          '$year',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.75),
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 1.1,
                           ),
-                          const SizedBox(width: 6),
-                          const Text(
-                            'Musify',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              '$year',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: Colors.white.withAlpha(190),
-                                fontSize: 10,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 1.1,
-                              ),
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                     ],
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
+            ],
           ),
         ),
       ),
@@ -682,33 +642,28 @@ class _RepeatSongCard extends StatelessWidget {
       WrappedRepeatLevel.soloFavorite =>
         context.l10n!.wrappedRepeatLevelSoloFavorite,
     };
-    final accentColor = Theme.of(context).colorScheme.tertiary;
 
     return Column(
       children: [
         Center(
-          child: DecoratedBox(
-            decoration: ShapeDecoration(
-              shape: const StadiumBorder(),
-              color: Colors.white.withAlpha(18),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(FluentIcons.arrow_repeat_all_24_filled, size: 15),
-                  const SizedBox(width: 7),
-                  Text(
-                    context.l10n!.wrappedRepeatSong,
-                    style: _labelStyle.copyWith(
-                      color: Colors.white,
-                      fontSize: 11,
-                      letterSpacing: 0.6,
-                    ),
+          child: LiquidGlassContainer(
+            radius: 16,
+            opacity: 0.06,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(FluentIcons.arrow_repeat_all_24_filled, size: 15),
+                const SizedBox(width: 7),
+                Text(
+                  context.l10n!.wrappedRepeatSong,
+                  style: _labelStyle.copyWith(
+                    color: Colors.white,
+                    fontSize: 11,
+                    letterSpacing: 0.6,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
@@ -740,7 +695,7 @@ class _RepeatSongCard extends StatelessWidget {
                               child: Icon(
                                 FluentIcons.sparkle_24_filled,
                                 size: 20,
-                                color: Theme.of(context).colorScheme.onTertiary,
+                                color: accentGreen,
                               ),
                             ),
                           ),
@@ -786,45 +741,37 @@ class _RepeatSongCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 22),
                 Center(
-                  child: DecoratedBox(
-                    decoration: ShapeDecoration(
-                      shape: const StadiumBorder(),
-                      color: accentColor.withAlpha(52),
+                  child: LiquidGlassAccentCard(
+                    radius: 20,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 9,
                     ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 9,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 30,
-                            height: 30,
-                            decoration: BoxDecoration(
-                              color: accentColor.withAlpha(88),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              FluentIcons.arrow_repeat_all_24_filled,
-                              size: 17,
-                              color: Theme.of(context).colorScheme.onTertiary,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        LiquidGlassContainer(
+                          radius: 15,
+                          opacity: 0.15,
+                          padding: const EdgeInsets.all(6),
+                          child: Icon(
+                            FluentIcons.arrow_repeat_all_24_filled,
+                            size: 17,
+                            color: accentGreen,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            repeatLevel,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
                             ),
                           ),
-                          const SizedBox(width: 8),
-                          Flexible(
-                            child: Text(
-                              repeatLevel,
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -849,7 +796,7 @@ class _RepeatSongCard extends StatelessWidget {
                     context.l10n!.wrappedRepeatDataNote,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: Colors.white.withAlpha(180),
+                      color: Colors.white.withValues(alpha: 0.7),
                       fontSize: 11,
                       fontWeight: FontWeight.w500,
                     ),
@@ -860,16 +807,14 @@ class _RepeatSongCard extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Container(
-                        width: 32,
-                        height: 32,
-                        decoration: BoxDecoration(
-                          color: accentColor.withAlpha(72),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
+                      LiquidGlassContainer(
+                        radius: 16,
+                        opacity: 0.1,
+                        padding: const EdgeInsets.all(6),
+                        child: Icon(
                           FluentIcons.trophy_24_filled,
                           size: 17,
+                          color: accentGreen,
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -1113,19 +1058,18 @@ class _RankRow extends StatelessWidget {
         children: [
           SizedBox(
             width: 34,
-            child: Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: Colors.white.withAlpha(22),
-                shape: BoxShape.circle,
-              ),
-              child: Text(
-                '#$rank',
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w900,
+            child: LiquidGlassContainer(
+              radius: 16,
+              opacity: 0.08,
+              padding: const EdgeInsets.all(4),
+              child: Center(
+                child: Text(
+                  '#$rank',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w900,
+                  ),
                 ),
               ),
             ),
@@ -1224,33 +1168,27 @@ class _Artwork extends StatelessWidget {
         angle: rotation,
         child: SizedBox.square(
           dimension: size,
-          child: DecoratedBox(
-            decoration: ShapeDecoration(
-              shape: shape,
-              color: Theme.of(context).colorScheme.tertiary,
-              shadows: [
-                BoxShadow(
-                  color: Colors.black.withAlpha(55),
-                  blurRadius: size / 8,
-                  offset: Offset(0, size / 16),
-                ),
-              ],
-            ),
-            child: Padding(
-              padding: EdgeInsets.all(size * 0.055),
-              child: ClipPath(
-                clipper: ShapeBorderClipper(shape: shape),
-                child: SizedBox.square(dimension: size * 0.89, child: artwork),
-              ),
+          child: LiquidGlassContainer(
+            radius: size / 3,
+            opacity: 0.1,
+            padding: EdgeInsets.all(size * 0.055),
+            child: ClipPath(
+              clipper: ShapeBorderClipper(shape: shape),
+              child: SizedBox.square(dimension: size * 0.89, child: artwork),
             ),
           ),
         ),
       );
     }
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(size / 5),
-      child: artwork,
+    return LiquidGlassContainer(
+      radius: size / 5,
+      opacity: 0.08,
+      padding: EdgeInsets.zero,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(size / 5),
+        child: artwork,
+      ),
     );
   }
 }
