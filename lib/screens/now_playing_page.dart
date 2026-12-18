@@ -80,7 +80,33 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                 return const Center(child: CircularProgressIndicator());
               }
               final metadata = snapshot.data!;
-              return Column(
+              return Stack(
+                children: [
+                  if (metadata.artUri != null)
+                    Positioned.fill(
+                      child: Image.network(
+                        metadata.artUri.toString(),
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) =>
+                            const SizedBox.shrink(),
+                      ),
+                    ),
+                  const Positioned.fill(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Color(0x33070A05),
+                            Color(0xE6070A05),
+                          ],
+                          stops: [0.25, 0.82],
+                        ),
+                      ),
+                    ),
+                  ),
+                  Column(
                 children: [
                   _buildAppBar(context, colorScheme),
                   Expanded(
@@ -100,6 +126,8 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                             isLargeScreen: isLargeScreen,
                             lyricsController: _lyricsController,
                           ),
+                  ),
+                  ],
                   ),
                 ],
               );
@@ -235,6 +263,7 @@ class _MobileLayout extends StatelessWidget {
                 size: size,
                 metadata: metadata,
                 lyricsController: lyricsController,
+                backgroundMode: true,
               ),
             ),
           ),

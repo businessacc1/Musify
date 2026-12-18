@@ -28,10 +28,8 @@ import 'package:musify/services/common_services.dart';
 import 'package:musify/services/local_files_service.dart';
 import 'package:musify/services/playlist_download_service.dart';
 import 'package:musify/services/settings_manager.dart';
-import 'package:musify/utilities/flutter_bottom_sheet.dart';
 import 'package:musify/utilities/mediaitem.dart';
 import 'package:musify/utilities/playlist_dialogs.dart';
-import 'package:musify/widgets/queue_list_view.dart';
 
 class BottomActionsRow extends StatefulWidget {
   const BottomActionsRow({
@@ -99,7 +97,6 @@ class _BottomActionsRowState extends State<BottomActionsRow> {
     return StreamBuilder<List<Map>>(
       stream: audioHandler.queueAsMapStream,
       builder: (context, snapshot) {
-        final queue = snapshot.data ?? [];
 
         final actions = <Widget>[
           if (!isLiveStream && !isLocalFile)
@@ -131,39 +128,53 @@ class _BottomActionsRowState extends State<BottomActionsRow> {
               ),
               tooltip: l10n.addToPlaylist,
             ),
-          if (queue.isNotEmpty && !isLiveStream)
-            _buildSimpleActionButton(
-              context: context,
-              icon: FluentIcons.apps_list_24_filled,
-              colorScheme: colorScheme,
-              size: responsiveIconSize,
-              onPressed: () => showCustomBottomSheet(
-                context,
-                const QueueWidget(isBottomSheet: true),
-              ),
-              tooltip: l10n.queue,
-            ),
-          if (!offlineMode.value && !isLocalFile && !isLiveStream)
-            _buildSimpleActionButton(
-              context: context,
-              icon: FluentIcons.text_quote_24_regular,
-              colorScheme: colorScheme,
-              size: responsiveIconSize,
-              onPressed: widget.lyricsController.flipcard,
-              tooltip: l10n.lyrics,
-            ),
+          _buildShuffleButton(context, responsiveIconSize),
         ];
 
         return Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: colorScheme.surfaceContainerHigh,
+            color: Colors.transparent,
             borderRadius: BorderRadius.circular(20),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: actions,
           ),
+        );
+      },
+    );
+  }
+
+
+  Widget _buildShuffleButton(BuildContext context, double size) {
+    return ValueListenableBuilder<bool>(
+      valueListenable: shuffleNotifier,
+      builder: (_, value, __) {
+        return IconButton(
+          icon: Icon(
+            value
+                ? FluentIcons.arrow_shuffle_24_filled
+                : FluentIcons.arrow_shuffle_off_24_regular,
+            color: const Color(0xFFA3E635),
+          ),
+          iconSize: size,
+          tooltip: context.l10n!.shuffle,
+          style: IconButton.styleFrom(
+            backgroundColor:
+                value ? const Color(0x33A3E635) : Colors.transparent,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+          onPressed: () {
+            audioHandler.setShuffleMode(
+              value
+                  ? AudioServiceShuffleMode.none
+                  : AudioServiceShuffleMode.all,
+            );
+          },
         );
       },
     );
@@ -186,9 +197,7 @@ class _BottomActionsRowState extends State<BottomActionsRow> {
         return IconButton(
           icon: Icon(
             isActive ? activeIcon : icon,
-            color: isActive
-                ? (activeColor ?? colorScheme.primary)
-                : colorScheme.onSurfaceVariant,
+            color: const Color(0xFFA3E635),
           ),
           iconSize: size,
           tooltip: tooltip,
@@ -216,7 +225,7 @@ class _BottomActionsRowState extends State<BottomActionsRow> {
     String? tooltip,
   }) {
     return IconButton(
-      icon: Icon(icon, color: colorScheme.onSurfaceVariant),
+      icon: Icon(icon, color: const Color(0xFFA3E635)),
       iconSize: size,
       tooltip: tooltip,
       style: IconButton.styleFrom(

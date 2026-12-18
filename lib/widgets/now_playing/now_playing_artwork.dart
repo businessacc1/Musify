@@ -40,10 +40,12 @@ class NowPlayingArtwork extends StatelessWidget {
     required this.size,
     required this.metadata,
     required this.lyricsController,
+    this.backgroundMode = false,
   });
   final Size size;
   final MediaItem metadata;
   final FlipCardController lyricsController;
+  final bool backgroundMode;
 
   @override
   Widget build(BuildContext context) {
@@ -71,7 +73,21 @@ class NowPlayingArtwork extends StatelessWidget {
           !(metadata.extras?['isLive'] ?? false) &&
           !isLocalSongId(metadata.extras?['ytid']),
       controller: lyricsController,
-      frontWidget: DecoratedBox(
+      frontWidget: backgroundMode
+          ? SizedBox(
+              width: imageSize,
+              height: imageSize,
+              child: Stack(
+                children: [
+                  Positioned(
+                    right: 10,
+                    bottom: 10,
+                    child: _AudioQualityBadge(metadata: metadata),
+                  ),
+                ],
+              ),
+            )
+          : DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(borderRadius),
           boxShadow: [

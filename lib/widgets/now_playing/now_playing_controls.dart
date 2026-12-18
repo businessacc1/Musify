@@ -35,7 +35,7 @@ import 'package:musify/utilities/app_utils.dart';
 import 'package:musify/utilities/flutter_toast.dart';
 import 'package:musify/widgets/now_playing/marquee_text_widget.dart';
 import 'package:musify/widgets/playback_icon_button.dart';
-import 'package:musify/widgets/position_slider.dart';
+import 'package:musify/widgets/now_playing/arc_progress.dart';
 
 class NowPlayingControls extends StatelessWidget {
   const NowPlayingControls({
@@ -126,7 +126,7 @@ class NowPlayingControls extends StatelessWidget {
               constraints: BoxConstraints(
                 maxWidth: isDesktop ? 400 : constraints.maxWidth,
               ),
-              child: const PositionSlider(),
+              child: const ArcProgress(),
             ),
             SizedBox(height: spacing),
             PlayerControlButtons(
@@ -214,9 +214,6 @@ class PlayerControlButtons extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final screenWidth = MediaQuery.sizeOf(context).width;
     final responsiveIconSize = screenWidth < 360 ? iconSize * 0.85 : iconSize;
-    final responsiveMiniIconSize = screenWidth < 360
-        ? miniIconSize * 0.85
-        : miniIconSize;
     return LayoutBuilder(
       builder: (context, constraints) {
         final maxWidth = constraints.maxWidth;
@@ -260,13 +257,6 @@ class PlayerControlButtons extends StatelessWidget {
                 : isTight
                 ? 0.85
                 : 0.92);
-        final miniControlSize =
-            responsiveMiniIconSize *
-            (isUltraTight
-                ? 0.8
-                : isTight
-                ? 0.9
-                : 1.0);
         final playPadding = EdgeInsets.all(
           responsiveIconSize *
               (isUltraTight
@@ -278,144 +268,22 @@ class PlayerControlButtons extends StatelessWidget {
 
         return Padding(
           padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
-          child: Row(
-            children: <Widget>[
-              _buildShuffleButton(
-                context,
-                colorScheme,
-                miniControlSize,
-                buttonConstraints,
-                buttonPadding,
-              ),
-              SizedBox(width: buttonSpacing),
-              Expanded(
-                child: Center(
-                  child: _PlaybackControlsRow(
-                    colorScheme: colorScheme,
-                    buttonConstraints: buttonConstraints,
-                    buttonPadding: buttonPadding,
-                    controlIconSize: controlIconSize,
-                    buttonSpacing: buttonSpacing,
-                    minButtonSize: minButtonSize,
-                    playPadding: playPadding,
-                  ),
-                ),
-              ),
-              SizedBox(width: buttonSpacing),
-              _buildRepeatButton(
-                context,
-                colorScheme,
-                miniControlSize,
-                buttonConstraints,
-                buttonPadding,
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildShuffleButton(
-    BuildContext context,
-    ColorScheme colorScheme,
-    double size,
-    BoxConstraints buttonConstraints,
-    EdgeInsets buttonPadding,
-  ) {
-    return ValueListenableBuilder<bool>(
-      valueListenable: shuffleNotifier,
-      builder: (_, value, __) {
-        return IconButton(
-          icon: Icon(
-            value
-                ? FluentIcons.arrow_shuffle_24_filled
-                : FluentIcons.arrow_shuffle_off_24_regular,
-            color: value ? colorScheme.onPrimary : colorScheme.onSurfaceVariant,
-          ),
-          tooltip: context.l10n!.shuffle,
-          iconSize: size,
-          constraints: buttonConstraints,
-          padding: buttonPadding,
-          style: IconButton.styleFrom(
-            backgroundColor: value
-                ? colorScheme.primary
-                : colorScheme.surfaceContainerHighest,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+          child: Center(
+            child: _PlaybackControlsRow(
+              colorScheme: colorScheme,
+              buttonConstraints: buttonConstraints,
+              buttonPadding: buttonPadding,
+              controlIconSize: controlIconSize,
+              buttonSpacing: buttonSpacing * 1.6,
+              minButtonSize: minButtonSize,
+              playPadding: playPadding,
             ),
           ),
-          onPressed: () {
-            audioHandler.setShuffleMode(
-              value
-                  ? AudioServiceShuffleMode.none
-                  : AudioServiceShuffleMode.all,
-            );
-          },
         );
       },
     );
   }
 
-  Widget _buildRepeatButton(
-    BuildContext context,
-    ColorScheme colorScheme,
-    double size,
-    BoxConstraints buttonConstraints,
-    EdgeInsets buttonPadding,
-  ) {
-    return StreamBuilder<List<MediaItem>>(
-      stream: audioHandler.queue,
-      builder: (context, snapshot) {
-        final queue = snapshot.data ?? [];
-        return ValueListenableBuilder<AudioServiceRepeatMode>(
-          valueListenable: repeatNotifier,
-          builder: (_, repeatMode, __) {
-            final isActive = repeatMode != AudioServiceRepeatMode.none;
-
-            return IconButton(
-              icon: Icon(
-                repeatMode == AudioServiceRepeatMode.one
-                    ? FluentIcons.arrow_repeat_1_24_filled
-                    : isActive
-                    ? FluentIcons.arrow_repeat_all_24_filled
-                    : FluentIcons.arrow_repeat_all_off_24_regular,
-                color: isActive
-                    ? colorScheme.onPrimary
-                    : colorScheme.onSurfaceVariant,
-              ),
-              tooltip: context.l10n!.repeat,
-              iconSize: size,
-              constraints: buttonConstraints,
-              padding: buttonPadding,
-              style: IconButton.styleFrom(
-                backgroundColor: isActive
-                    ? colorScheme.primary
-                    : colorScheme.surfaceContainerHighest,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              onPressed: () {
-                final AudioServiceRepeatMode newMode;
-                if (repeatMode == AudioServiceRepeatMode.none) {
-                  newMode = queue.length <= 1
-                      ? AudioServiceRepeatMode.one
-                      : AudioServiceRepeatMode.all;
-                } else if (repeatMode == AudioServiceRepeatMode.all) {
-                  newMode = AudioServiceRepeatMode.one;
-                } else {
-                  newMode = AudioServiceRepeatMode.none;
-                }
-                repeatNotifier.value = newMode;
-                audioHandler.setRepeatMode(newMode);
-              },
-            );
-          },
-        );
-      },
-    );
-  }
 }
 
 class _PlaybackControlsRow extends StatelessWidget {
@@ -464,11 +332,28 @@ class _PlaybackControlsRow extends StatelessWidget {
                     minButtonSize: minButtonSize,
                   ),
                   SizedBox(width: buttonSpacing),
-                  PlaybackIconButton(
-                    iconColor: colorScheme.onPrimary,
-                    backgroundColor: colorScheme.primary,
-                    iconSize: controlIconSize,
-                    padding: playPadding,
+                  Container(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: const Color(0x2EFFFFFF),
+                      border: Border.all(
+                        color: const Color(0xFFA3E635),
+                        width: 1.6,
+                      ),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0x40A3E635),
+                          blurRadius: 22,
+                          spreadRadius: 2,
+                        ),
+                      ],
+                    ),
+                    child: PlaybackIconButton(
+                      iconColor: const Color(0xFFA3E635),
+                      backgroundColor: Colors.transparent,
+                      iconSize: controlIconSize,
+                      padding: playPadding,
+                    ),
                   ),
                   SizedBox(width: buttonSpacing),
                   _PlaybackControlButton(
@@ -533,9 +418,9 @@ class _PlaybackControlButton extends StatelessWidget {
       iconSize: controlIconSize * 0.65,
       onPressed: isEnabled ? onPressed : null,
       style: IconButton.styleFrom(
-        backgroundColor: colorScheme.surfaceContainerHighest,
-        disabledBackgroundColor: colorScheme.surfaceContainerHighest,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        backgroundColor: const Color(0x24FFFFFF),
+        disabledBackgroundColor: const Color(0x14FFFFFF),
+        shape: const CircleBorder(side: BorderSide(color: Color(0x40FFFFFF))),
         padding: buttonPadding,
         minimumSize: Size(minButtonSize, minButtonSize),
       ),
