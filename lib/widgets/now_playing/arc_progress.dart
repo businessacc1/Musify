@@ -81,7 +81,7 @@ class _ArcPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height + 70);
-    final radius = size.width * 0.62;
+    final radius = size.width * 0.58;
     final rect = Rect.fromCircle(center: center, radius: radius);
     // Sichtbarer Bogen: von links oben nach rechts oben, Zentrum darunter.
     const start = math.pi * 1.18;

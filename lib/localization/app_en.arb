@@ -119,6 +119,7 @@
   "endOfSong": "End of song",
   "enterFolderName": "Please enter a folder name",
   "enterPlaylistName": "Please enter a playlist name",
+  "preloadNextSongs": "Preload next songs",
   "equalizer": "Equalizer",
   "equalizerAndroidOnly": "Equalizer is available on Android only.",
   "equalizerBands": "Bands",

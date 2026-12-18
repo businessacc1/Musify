@@ -312,9 +312,9 @@ class SettingsPage extends StatelessWidget {
           valueListenable: preloadCount,
           builder: (_, value, __) {
             return CustomBar(
-              'Nächste Songs vorladen',
+              context.l10n!.preloadNextSongs,
               FluentIcons.arrow_download_24_regular,
-              description: '$value Songs',
+              description: '$value ${context.l10n!.songs}',
               borderRadius: commonCustomBarRadiusLast,
               trailing: SizedBox(
                 width: 128,
@@ -338,7 +338,7 @@ class SettingsPage extends StatelessWidget {
           },
         ),
         CustomBar(
-          'Equalizer',
+          context.l10n!.equalizer,
           FluentIcons.options_24_regular,
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(

@@ -390,7 +390,7 @@ class _ScalingPlaylistCarouselState extends State<_ScalingPlaylistCarousel> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    PlaylistCube(playlist, size: widget.height * 0.76),
+                    PlaylistCube(playlist, size: widget.height * 0.70),
                     const SizedBox(height: 8),
                     SizedBox(
                       width: widget.height * 0.9,

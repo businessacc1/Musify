@@ -30,9 +30,9 @@ const deepDark = Color(0xFF070A05); // Ultimate deep dark #050508
 const deepViolet = Color(0xFF4C1D95); // Ambient light - deep violet #4C1D95
 const nightBlue = Color(0xFF1E3A8A); // Ambient light - night blue #1E3A8A
 const warmAmber = Color(0xFFD97706); // Ambient light - warm amber/orange #D97706
-const glassWhite = Color(0x24FFFFFF); // Liquid glass white (0.04 alpha over dark)
-const glassWhiteHover = Color(0x33FFFFFF); // Liquid glass white hover (0.09 alpha)
-const glassBorder = Color(0x40FFFFFF); // Glass border (15% white)
+const glassWhite = Color(0x24FFFFFF); // Liquid glass white (0.14 alpha over dark)
+const glassWhiteHover = Color(0x33FFFFFF); // Liquid glass white hover (0.20 alpha)
+const glassBorder = Color(0x40FFFFFF); // Glass border (25% white)
 const glassShadowTop = Color(0x35FFFFFF); // Inner top light glow
 const glassShadowBottom = Color(0x66000000); // Bottom container shadow
 

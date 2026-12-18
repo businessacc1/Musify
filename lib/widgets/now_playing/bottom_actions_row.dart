@@ -258,11 +258,19 @@ Future<void> _toggleOffline(
       success = await makeSongOffline(mediaItemToMap(metadata));
     }
     if (!success) {
-      status.value = originalValue;
+      _setStatusSafely(status, originalValue);
     }
   } catch (e) {
-    status.value = originalValue;
+    _setStatusSafely(status, originalValue);
     logger.log('Error toggling offline status', error: e);
   }
 }
 
+
+void _setStatusSafely(ValueNotifier<bool> status, bool value) {
+  try {
+    status.value = value;
+  } catch (_) {
+    // Notifier already disposed (player closed during download toggle).
+  }
+}

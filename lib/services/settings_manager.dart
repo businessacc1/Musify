@@ -222,6 +222,7 @@ void reloadSettingsFromStorage() {
     'crossfadeDurationSeconds',
     defaultValue: 10,
   );
+  preloadCount.value = settings.get('preloadCount', defaultValue: 3);
   batterySaverEnabled.value = settings.get(
     'batterySaverEnabled',
     defaultValue: false,

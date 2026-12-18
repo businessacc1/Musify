@@ -28,13 +28,13 @@ import 'package:material_ui/material_ui.dart';
 const Color ultraDark = Color(0xFF09090B);
 const Color ultraDarkElevated = Color(0xFF171E11);
 
-// Chartreuse Green Accent: #CCFF00
+// Lime Accent: #A3E635
 const Color accentGreen = Color(0xFFA3E635);
 
 // Glass Colors
-const Color glassWhite = Color(0x24FFFFFF);      // 0.04 opacity
-const Color glassWhiteHover = Color(0x33FFFFFF); // 0.09 opacity
-const Color glassBorder = Color(0x40FFFFFF);     // 0.10 opacity
+const Color glassWhite = Color(0x24FFFFFF);      // 0.14 opacity
+const Color glassWhiteHover = Color(0x33FFFFFF); // 0.20 opacity
+const Color glassBorder = Color(0x40FFFFFF);     // 0.25 opacity
 const Color glassShadowTop = Color(0x35FFFFFF);  // 0.21 opacity
 const Color glassShadowBottom = Color(0x66000000); // 0.40 opacity
 

@@ -118,7 +118,7 @@ class _LibraryPageState extends State<LibraryPage> {
           !showLocalFiles.value) {
         final colorScheme = Theme.of(context).colorScheme;
         return Scaffold(
-      backgroundColor: Colors.transparent,
+          backgroundColor: Colors.transparent,
           appBar: AppBar(title: Text(context.l10n!.library)),
           body: Center(
             child: Padding(
