@@ -183,8 +183,8 @@ class _HomePageState extends State<HomePage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text(
-                    'Sport-Modus',
+                  Text(
+                    context.l10n!.sportMode,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -200,8 +200,8 @@ class _HomePageState extends State<HomePage> {
                       final title = sportPlaylistTitle(playlistId);
                       return Text(
                         title == null
-                            ? 'Playlist wählen + Strava öffnen'
-                            : '$title + Strava öffnen',
+                            ? context.l10n!.sportHomeChoose
+                            : context.l10n!.sportHomeOpen(title),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(

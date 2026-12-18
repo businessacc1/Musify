@@ -21,10 +21,12 @@
 
 import 'package:url_launcher/url_launcher.dart';
 
-Future<void> launchURL(Uri url) async {
+/// Gibt false zurueck, wenn die URL nicht geoeffnet werden konnte
+/// (launchUrl-Rueckgabewert wird geprueft, C9). Aufrufer, die den
+/// Wert ignorieren, bekommen keinen unbehandelten Fehler mehr.
+Future<bool> launchURL(Uri url) async {
   if (await canLaunchUrl(url)) {
-    await launchUrl(url, mode: LaunchMode.externalApplication);
-  } else {
-    throw 'Could not launch $url';
+    return launchUrl(url, mode: LaunchMode.externalApplication);
   }
+  return false;
 }

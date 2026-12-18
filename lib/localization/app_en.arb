@@ -570,5 +570,38 @@
   "yes": "Yes",
   "youtubePlaylistLinkOrId": "YouTube playlist link or ID",
   "startSongRadio": "Start song radio",
-  "songRadioNoSimilarSongs": "No similar songs found - playing this song only"
+  "songRadioNoSimilarSongs": "No similar songs found - playing this song only",
+  "autoUpdateCheck": "Automatic update check",
+  "autoUpdateCheckSubtitle": "Automatically check for updates at startup",
+  "autoUpdateOff": "Automatic update check is off. Tap to turn it on.",
+  "autoUpdateOn": "Automatic update check is on. Tap to turn it off.",
+  "sportMode": "Sport mode",
+  "sportPlaylist": "Sport playlist",
+  "sportChoosePlaylist": "Choose sport playlist",
+  "sportNoPlaylistYet": "No playlist yet. Create a playlist first.",
+  "sportNoneChosen": "None chosen",
+  "sportPlaylistSaved": "Sport playlist saved.",
+  "sportStart": "Start sport mode",
+  "sportStartDescription": "Play playlist + open Strava",
+  "sportHomeChoose": "Choose playlist + open Strava",
+  "sportHomeOpen": "{title} + open Strava",
+  "@sportHomeOpen": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "sportNotChosenToast": "No sport playlist chosen. You can choose one in Settings.",
+  "sportPlaylistEmptyRetry": "Sport playlist is empty or was not found. Please choose again.",
+  "sportPlaylistEmptyNotStarted": "This playlist is empty. Sport mode not started.",
+  "sportStravaNotFound": "Strava not found. Music keeps playing.",
+  "sportMusicStartFailed": "Music could not be started. Strava was not opened.",
+  "@statisticsYearTotal": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  }
 }

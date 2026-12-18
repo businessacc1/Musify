@@ -192,8 +192,8 @@ class SettingsPage extends StatelessWidget {
   Widget _buildSportSection(BuildContext context) {
     return Column(
       children: [
-        const SectionHeader(
-          title: 'Sport-Modus',
+        SectionHeader(
+          title: context.l10n!.sportMode,
           icon: FluentIcons.trophy_24_filled,
         ),
         ValueListenableBuilder<String?>(
@@ -201,10 +201,10 @@ class SettingsPage extends StatelessWidget {
           builder: (_, playlistId, __) {
             final title = sportPlaylistTitle(playlistId);
             return CustomBar(
-              'Sport-Playlist',
+              context.l10n!.sportPlaylist,
               FluentIcons.text_bullet_list_24_filled,
               clean: true,
-              description: title ?? 'Keine gewählt',
+              description: title ?? context.l10n!.sportNoneChosen,
               trailing: const Icon(
                 FluentIcons.chevron_right_24_regular,
                 size: 22,
@@ -214,17 +214,17 @@ class SettingsPage extends StatelessWidget {
                 if (!context.mounted || picked == null) return;
                 await saveSportPlaylist(picked);
                 if (context.mounted) {
-                  showToast(context, 'Sport-Playlist gespeichert.');
+                  showToast(context, context.l10n!.sportPlaylistSaved);
                 }
               },
             );
           },
         ),
         CustomBar(
-          'Sport-Modus starten',
+          context.l10n!.sportStart,
           FluentIcons.play_circle_24_filled,
           clean: true,
-          description: 'Playlist abspielen + Strava öffnen',
+          description: context.l10n!.sportStartDescription,
           onTap: () => startSportMode(context),
         ),
       ],

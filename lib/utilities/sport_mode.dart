@@ -19,6 +19,7 @@ import 'dart:async';
 
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:musify/extensions/l10n.dart';
 import 'package:musify/main.dart';
 import 'package:musify/services/data_manager.dart';
 import 'package:musify/services/playlists_manager.dart';
@@ -38,7 +39,7 @@ Future<String?> showSportPlaylistPicker(BuildContext context) async {
   if (playlists.isEmpty) {
     showToast(
       context,
-      'Noch keine Playlist vorhanden. Erstelle zuerst eine Playlist.',
+      context.l10n!.sportNoPlaylistYet,
       icon: FluentIcons.info_20_regular,
     );
     return null;
@@ -48,13 +49,19 @@ Future<String?> showSportPlaylistPicker(BuildContext context) async {
     context: context,
     builder: (dialogContext) {
       final colorScheme = Theme.of(dialogContext).colorScheme;
+      final isLight = Theme.of(dialogContext).brightness == Brightness.light;
       return Dialog(
-        backgroundColor: ultraDarkElevated,
+        // Themeabhaengig deckend, damit Text im Light-Mode lesbar
+        // bleibt (A1).
+        backgroundColor:
+            isLight ? colorScheme.surfaceContainerLow : ultraDarkElevated,
         surfaceTintColor: Colors.transparent,
         insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(24),
-          side: const BorderSide(color: glassBorder),
+          side: BorderSide(
+            color: isLight ? colorScheme.outlineVariant : glassBorder,
+          ),
         ),
         child: ConstrainedBox(
           constraints: BoxConstraints(
@@ -65,12 +72,14 @@ Future<String?> showSportPlaylistPicker(BuildContext context) async {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Padding(
-                padding: EdgeInsets.fromLTRB(20, 20, 20, 8),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
                 child: Text(
-                  'Sport-Playlist wählen',
+                  dialogContext.l10n!.sportChoosePlaylist,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: Colors.white,
+                    color: colorScheme.onSurface,
                     fontSize: 17,
                     fontWeight: FontWeight.w800,
                   ),
@@ -81,10 +90,10 @@ Future<String?> showSportPlaylistPicker(BuildContext context) async {
                   shrinkWrap: true,
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   itemCount: playlists.length,
-                  separatorBuilder: (_, _) => const Divider(
+                  separatorBuilder: (_, _) => Divider(
                     height: 1,
                     indent: 20,
-                    color: Color(0x1AFFFFFF),
+                    color: colorScheme.outlineVariant.withValues(alpha: 0.4),
                   ),
                   itemBuilder: (context, index) {
                     final playlist = playlists[index];
@@ -129,7 +138,7 @@ Future<String?> showSportPlaylistPicker(BuildContext context) async {
                                   ),
                                   if (songCount > 0)
                                     Text(
-                                      '$songCount Songs',
+                                      '$songCount ${dialogContext.l10n!.songs}',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
@@ -170,8 +179,8 @@ Future<void> saveSportPlaylist(String? playlistId) async {
 /// Strava öffnen. false, wenn die App nicht gefunden wurde.
 Future<bool> _openStrava() async {
   try {
-    await launchURL(Uri.parse('strava://'));
-    return true;
+    // Rueckgabewert pruefen: false heisst App nicht geoeffnet (C9).
+    return await launchURL(Uri.parse('strava://'));
   } catch (_) {
     return false;
   }
@@ -202,7 +211,7 @@ Future<void> _startSportMode(BuildContext context) async {
       if (hadPlaylists) {
         showToast(
           context,
-          'Keine Sport-Playlist gewählt. Auswahl in den Einstellungen möglich.',
+          context.l10n!.sportNotChosenToast,
           icon: FluentIcons.info_20_regular,
         );
       }
@@ -217,7 +226,7 @@ Future<void> _startSportMode(BuildContext context) async {
   if (songs.isEmpty) {
     showToast(
       context,
-      'Sport-Playlist ist leer oder wurde nicht gefunden. Bitte neu wählen.',
+      context.l10n!.sportPlaylistEmptyRetry,
       icon: FluentIcons.warning_24_regular,
     );
     final picked = await showSportPlaylistPicker(context);
@@ -229,7 +238,7 @@ Future<void> _startSportMode(BuildContext context) async {
     if (retrySongs.isEmpty) {
       showToast(
         context,
-        'Diese Playlist ist leer. Sport-Modus nicht gestartet.',
+        context.l10n!.sportPlaylistEmptyNotStarted,
         icon: FluentIcons.warning_24_regular,
       );
       return;
@@ -246,23 +255,49 @@ Future<void> _playSportSongs(
   String playlistId,
   List<Map> songs,
 ) async {
-  // Musik zuerst starten, Strava danach öffnen: Die Wiedergabe
-  // läuft im Hintergrund weiter, auch wenn Strava fehlt.
-  unawaited(
-    audioHandler.playPlaylistSong(
-      playlist: {
-        'title': sportPlaylistTitle(playlistId) ?? 'Sport',
-        'list': songs,
-      },
-      songIndex: 0,
-    ),
+  // Ungueltige Songs (ohne ytid) filtern (C10).
+  final validSongs = songs
+      .where((song) => (song['ytid']?.toString().trim() ?? '').isNotEmpty)
+      .toList();
+  if (validSongs.isEmpty) {
+    showToast(
+      context,
+      context.l10n!.sportPlaylistEmptyNotStarted,
+      icon: FluentIcons.warning_24_regular,
+    );
+    return;
+  }
+  // Musik zuerst wirklich starten, Strava erst danach öffnen:
+  // Die Wiedergabe läuft im Hintergrund weiter, auch wenn Strava
+  // fehlt. Startet die Musik nicht, wird Strava nicht geöffnet
+  // und der Fehler gezeigt (C10).
+  await audioHandler.playPlaylistSong(
+    playlist: {
+      'title': sportPlaylistTitle(playlistId) ?? context.l10n!.sportMode,
+      'list': validSongs,
+    },
+    songIndex: 0,
   );
+  var musicStarted = audioHandler.hasActivePlayback;
+  for (var attempt = 0; !musicStarted && attempt < 12; attempt++) {
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    musicStarted = audioHandler.hasActivePlayback;
+  }
+  if (!context.mounted) return;
+  if (!musicStarted) {
+    showToast(
+      context,
+      context.l10n!.sportMusicStartFailed,
+      icon: FluentIcons.warning_24_regular,
+    );
+    return;
+  }
   final stravaOpened = await _openStrava();
   if (!context.mounted) return;
   if (!stravaOpened) {
     showToast(
       context,
-      'Strava nicht gefunden. Musik läuft trotzdem.',
+      context.l10n!.sportStravaNotFound,
       icon: FluentIcons.info_20_regular,
     );
   }
