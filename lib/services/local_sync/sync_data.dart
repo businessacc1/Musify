@@ -27,7 +27,7 @@ const syncSchemaVersion = 3;
 const maxSyncImageCharacters = 16 * 1024 * 1024;
 const maxSyncMessageBytes = 64 * 1024 * 1024;
 
-enum SyncCategory { favourites, playlists, recent, recap, searches, radio }
+enum SyncCategory { favourites, playlists, recent, recap, searches }
 
 const syncCategoryKeys = <SyncCategory, List<String>>{
   SyncCategory.favourites: ['likedSongs'],
@@ -41,7 +41,6 @@ const syncCategoryKeys = <SyncCategory, List<String>>{
   SyncCategory.recent: ['recentlyPlayedSongs'],
   SyncCategory.recap: ['wrappedListeningStats'],
   SyncCategory.searches: ['searchHistory'],
-  SyncCategory.radio: ['likedRadioStations'],
 };
 
 Set<SyncCategory> parseSyncCategories(Object? raw) {
@@ -51,9 +50,7 @@ Set<SyncCategory> parseSyncCategories(Object? raw) {
   final result = <SyncCategory>{};
   for (final item in raw) {
     final matches = SyncCategory.values.where((e) => e.name == item);
-    if (matches.isEmpty) {
-      throw const FormatException('Unsupported sync category');
-    }
+    if (matches.isEmpty) continue;
     result.add(matches.single);
   }
   return result;

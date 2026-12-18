@@ -4,6 +4,7 @@
 
     <!-- Permissions -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Allows the automatic in-app update to hand the downloaded APK to the package installer -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Local Sync discovery -->
@@ -144,7 +145,5 @@
                         android:resource="@xml/spotifake_widget_info" />
         </receiver>
 
-        <meta-data android:name="com.google.android.gms.car.application"
-        android:resource="@xml/automotive_app_desc"/>
     </application>
 </manifest>

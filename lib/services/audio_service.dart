@@ -29,7 +29,6 @@ import 'package:just_audio/just_audio.dart';
 import 'package:musify/constants/clients.dart';
 import 'package:musify/main.dart';
 import 'package:musify/models/position_data.dart';
-import 'package:musify/services/audio_service_android_auto.dart';
 import 'package:musify/services/common_services.dart';
 import 'package:musify/services/data_manager.dart';
 import 'package:musify/services/listening_stats_service.dart';
@@ -42,7 +41,7 @@ import 'package:musify/utilities/platform_utils.dart';
 import 'package:musify/utilities/queue_entry_utils.dart';
 import 'package:rxdart/rxdart.dart';
 
-class MusifyAudioHandler extends BaseAudioHandler implements AndroidAutoHost {
+class MusifyAudioHandler extends BaseAudioHandler {
   MusifyAudioHandler() {
     final androidEqualizer = isAndroidPlatform ? AndroidEqualizer() : null;
     _androidEqualizer = androidEqualizer;
@@ -61,11 +60,7 @@ class MusifyAudioHandler extends BaseAudioHandler implements AndroidAutoHost {
       ),
     );
 
-    _androidAutoBrowser = AndroidAutoBrowser(this);
     _setupEventSubscriptions();
-    if (isAndroidPlatform) {
-      _androidAutoBrowser.setupMediaBrowserSubscriptions();
-    }
     _updatePlaybackState();
 
     if (isAndroidPlatform) {
@@ -83,7 +78,6 @@ class MusifyAudioHandler extends BaseAudioHandler implements AndroidAutoHost {
   // Player and service collaborators.
   late final AndroidEqualizer? _androidEqualizer;
   late final AudioPlayer audioPlayer;
-  late final AndroidAutoBrowser _androidAutoBrowser;
   bool _equalizerInitialized = false;
   Future<bool>? _equalizerInitFuture;
   DateTime _equalizerRetryNotBefore = DateTime.fromMillisecondsSinceEpoch(0);
@@ -1802,44 +1796,6 @@ class MusifyAudioHandler extends BaseAudioHandler implements AndroidAutoHost {
     );
   }
 
-  @override
-  Future<List<MediaItem>> getChildren(
-    String parentMediaId, [
-    Map<String, dynamic>? options,
-  ]) => _androidAutoBrowser.children(parentMediaId);
-
-  @override
-  ValueStream<Map<String, dynamic>> subscribeToChildren(String parentMediaId) =>
-      _androidAutoBrowser.subscribeToChildren(parentMediaId);
-
-  @override
-  Future<List<MediaItem>> search(
-    String query, [
-    Map<String, dynamic>? extras,
-  ]) => _androidAutoBrowser.search(query);
-
-  @override
-  Future<void> playFromSearch(String query, [Map<String, dynamic>? extras]) =>
-      _androidAutoBrowser.playFromSearch(query);
-
-  @override
-  Future<MediaItem?> getMediaItem(String mediaId) =>
-      _androidAutoBrowser.mediaItemForId(mediaId);
-
-  @override
-  Future<void> prepareFromMediaId(
-    String mediaId, [
-    Map<String, dynamic>? extras,
-  ]) => _androidAutoBrowser.prepareFromId(mediaId);
-
-  @override
-  Future<void> playFromMediaId(
-    String mediaId, [
-    Map<String, dynamic>? extras,
-  ]) async {
-    await _androidAutoBrowser.playFromMediaId(mediaId);
-  }
-
   // Audio service lifecycle
 
   @override
@@ -2373,7 +2329,10 @@ class MusifyAudioHandler extends BaseAudioHandler implements AndroidAutoHost {
     final songId = song['ytid']?.toString();
     if (songId == null || songId.isEmpty) return false;
 
-    if (invalidateCache) await invalidateSongStreamCache(songId);
+    if (invalidateCache) {
+      await invalidateSongStreamCache(songId);
+      rotateStreamClients();
+    }
 
     final freshUrl = await fetchSongStreamUrl(songId, song['isLive'] ?? false);
     if (freshUrl == null || freshUrl.isEmpty) return false;
@@ -2428,87 +2387,6 @@ class MusifyAudioHandler extends BaseAudioHandler implements AndroidAutoHost {
       }
     } catch (e, stackTrace) {
       logger.log('Error playing playlist', error: e, stackTrace: stackTrace);
-    }
-  }
-
-  /// Play a radio stream directly without queue management
-  Future<bool> playRadioStream({
-    required String id,
-    required String name,
-    required String streamUrl,
-    required String image,
-    String? genre,
-  }) async {
-    try {
-      // Create a song-like map for the radio stream
-      final radioSong = {
-        'id': id,
-        'ytid': id, // Use radio ID as ytid for compatibility
-        'title': name,
-        'artist': genre ?? 'Radio Station',
-        'album': 'Live Stream',
-        'highResImage': image,
-        'lowResImage': image,
-        'duration': null, // Radio streams are live
-        'isLive': true,
-      };
-
-      _lastError = null;
-      final wasPlayingBeforeSwap = audioPlayer.playing;
-      if (audioPlayer.playing) {
-        listeningStatsService.recordListeningSessionProgress(
-          wasPlaying: audioPlayer.playing,
-        );
-        await audioPlayer.pause();
-      }
-
-      // Update media item and queue for mini player visibility
-      final mediaItem = mapToMediaItem(radioSong);
-      this.mediaItem.add(mediaItem);
-      queue.add([mediaItem]);
-
-      // Build audio source from stream URL
-      final audioSource = await buildAudioSource(
-        radioSong,
-        streamUrl,
-        false, // Radio streams are always online
-      );
-
-      if (audioSource == null) {
-        logger.log('Failed to build audio source for radio stream: $id');
-        _lastError = 'Failed to load radio stream';
-        return false;
-      }
-
-      // Play the radio stream
-      await audioPlayer
-          .setAudioSource(audioSource)
-          .timeout(_songTransitionTimeout);
-
-      listeningStatsService.finishListeningSession(
-        countCurrentTick: true,
-        wasPlaying: wasPlayingBeforeSwap,
-      );
-
-      await audioPlayer.play().catchError((Object e, StackTrace stackTrace) {
-        logger.log(
-          'Error starting radio playback',
-          error: e,
-          stackTrace: stackTrace,
-        );
-        _lastError = e.toString();
-      });
-
-      _updatePlaybackState();
-      return true;
-    } catch (e, stackTrace) {
-      logger.log(
-        'Error playing radio stream',
-        error: e,
-        stackTrace: stackTrace,
-      );
-      _lastError = e.toString();
-      return false;
     }
   }
 

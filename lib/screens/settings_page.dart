@@ -327,62 +327,6 @@ class SettingsPage extends StatelessWidget {
           icon: FluentIcons.toolbox_24_filled,
         ),
         CustomBar(
-          context.l10n!.clearCache,
-          FluentIcons.broom_24_regular,
-          borderRadius: commonCustomBarRadiusFirst,
-          onTap: () async {
-            final cleared = await clearCache();
-            showToast(
-              context,
-              cleared ? '${context.l10n!.cacheMsg}!' : context.l10n!.error,
-            );
-          },
-        ),
-        CustomBar(
-          context.l10n!.clearSearchHistory,
-          FluentIcons.history_24_regular,
-          onTap: () => _showConfirmationDialog(
-            context: context,
-            confirmationMessage: context.l10n!.clearSearchHistoryQuestion,
-            onSubmit: () {
-              searchHistoryNotifier.value = [];
-              addOrUpdateData('user', 'searchHistory', <dynamic>[]);
-              showToast(context, '${context.l10n!.searchHistoryMsg}!');
-            },
-          ),
-        ),
-        CustomBar(
-          context.l10n!.clearRecentlyPlayed,
-          FluentIcons.receipt_play_24_regular,
-          onTap: () => _showConfirmationDialog(
-            context: context,
-            confirmationMessage: context.l10n!.clearRecentlyPlayedQuestion,
-            onSubmit: () {
-              userRecentlyPlayed.value = [];
-              addOrUpdateData('user', 'recentlyPlayedSongs', <dynamic>[]);
-              showToast(context, '${context.l10n!.recentlyPlayedMsg}!');
-            },
-          ),
-        ),
-        CustomBar(
-          context.l10n!.clearListeningStats,
-          FluentIcons.clock_24_regular,
-          onTap: () => _showConfirmationDialog(
-            context: context,
-            confirmationMessage: context.l10n!.clearListeningStatsQuestion,
-            submitMessage: context.l10n!.delete,
-            isDangerous: true,
-            onSubmit: () async {
-              audioHandler.resetListeningStatsSession(flushStats: false);
-              await listeningStatsService.clearStats();
-              audioHandler.startListeningStatsSessionIfNeeded();
-              if (context.mounted) {
-                showToast(context, '${context.l10n!.listeningStatsCleared}!');
-              }
-            },
-          ),
-        ),
-        CustomBar(
           context.l10n!.deleteDownloads,
           FluentIcons.delete_24_regular,
           onTap: () => _showConfirmationDialog(

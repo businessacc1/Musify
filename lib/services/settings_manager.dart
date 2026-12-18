@@ -19,6 +19,8 @@
  *     please visit: https://github.com/gokadzev/Musify
  */
 
+import 'dart:ui' show PlatformDispatcher;
+
 import 'package:audio_service/audio_service.dart';
 import 'package:hive_ce/hive_ce.dart';
 import 'package:material_ui/material_ui.dart';
@@ -106,8 +108,11 @@ final batterySaverEnabled = ValueNotifier<bool>(
   Hive.box('settings').get('batterySaverEnabled', defaultValue: false),
 );
 
-// Language is fixed to English.
-Locale languageSetting = const Locale('en');
+// No language picker: follow the system language, German or English.
+Locale languageSetting =
+    PlatformDispatcher.instance.locale.languageCode == 'de'
+    ? const Locale('de')
+    : const Locale('en');
 
 // Theme always follows the system setting (ThemeMode.system).
 int themeModeSetting = 0;

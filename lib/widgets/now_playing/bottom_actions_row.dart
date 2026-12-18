@@ -53,7 +53,7 @@ class BottomActionsRow extends StatefulWidget {
 class _BottomActionsRowState extends State<BottomActionsRow> {
   late final ValueNotifier<bool> _songOfflineStatus;
   String? get audioId => widget.metadata.extras?['ytid']?.toString();
-  bool get isRadioStation => widget.metadata.extras?['isLive'] == true;
+  bool get isLiveStream => widget.metadata.extras?['isLive'] == true;
   bool get isLocalFile => isLocalSongId(audioId);
 
   @override
@@ -102,7 +102,7 @@ class _BottomActionsRowState extends State<BottomActionsRow> {
         final queue = snapshot.data ?? [];
 
         final actions = <Widget>[
-          if (!isRadioStation && !isLocalFile)
+          if (!isLiveStream && !isLocalFile)
             _buildActionButton(
               context: context,
               icon: FluentIcons.arrow_download_24_regular,
@@ -119,7 +119,7 @@ class _BottomActionsRowState extends State<BottomActionsRow> {
                     ),
               tooltip: l10n.makeOffline,
             ),
-          if (!offlineMode.value && !isRadioStation && !isLocalFile)
+          if (!offlineMode.value && !isLiveStream && !isLocalFile)
             _buildSimpleActionButton(
               context: context,
               icon: FluentIcons.add_24_regular,
@@ -131,7 +131,7 @@ class _BottomActionsRowState extends State<BottomActionsRow> {
               ),
               tooltip: l10n.addToPlaylist,
             ),
-          if (queue.isNotEmpty && !isRadioStation)
+          if (queue.isNotEmpty && !isLiveStream)
             _buildSimpleActionButton(
               context: context,
               icon: FluentIcons.apps_list_24_filled,
@@ -143,7 +143,7 @@ class _BottomActionsRowState extends State<BottomActionsRow> {
               ),
               tooltip: l10n.queue,
             ),
-          if (!offlineMode.value && !isLocalFile && !isRadioStation)
+          if (!offlineMode.value && !isLocalFile && !isLiveStream)
             _buildSimpleActionButton(
               context: context,
               icon: FluentIcons.text_quote_24_regular,

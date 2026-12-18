@@ -27,8 +27,6 @@ import 'package:musify/utilities/listening_stats_utils.dart';
 const _kindKeys = <String, String>{
   'likedSongs': 'likedSongs',
   'likedSongsOrder': 'likedSongs',
-  'likedRadioStations': 'likedRadioStations',
-  'likedRadioStationsOrder': 'likedRadioStations',
   'playlists': 'playlists',
   'playlistsOrder': 'playlists',
   'likedPlaylists': 'likedPlaylists',
@@ -459,7 +457,6 @@ class SyncDocument {
         },
       },
       'likedSongs': list('likedSongs'),
-      'likedRadioStations': list('likedRadioStations', strings: true),
       'playlists': {
         ...list('playlists', strings: true).cast<String>(),
         ...restoredYoutubeIds,
@@ -509,7 +506,6 @@ class SyncDocument {
     }
 
     mapList('likedSongs', library['likedSongs']);
-    mapList('likedRadioStations', library['likedRadioStations'], strings: true);
     mapList('playlists', library['playlists'], strings: true);
     mapList('likedPlaylists', library['likedPlaylists']);
     mapList('pinnedPlaylistIds', library['pinnedPlaylistIds'], strings: true);
@@ -698,7 +694,6 @@ class SyncDocument {
     } else if ([
       'playlists',
       'pinnedPlaylistIds',
-      'likedRadioStations',
       'searchHistory',
     ].contains(kind)) {
       if (value != true) throw const FormatException('Invalid membership');

@@ -50,12 +50,6 @@ ValueNotifier<List> userLikedSongsList = ValueNotifier<List>(
   Hive.box('user').get('likedSongs', defaultValue: []),
 );
 
-ValueNotifier<List<String>> userLikedRadioStations =
-    ValueNotifier<List<String>>(
-      List<String>.from(
-        Hive.box('user').get('likedRadioStations', defaultValue: []),
-      ),
-    );
 
 ValueNotifier<List> userRecentlyPlayed = ValueNotifier<List>(
   Hive.box('user').get('recentlyPlayedSongs', defaultValue: []),
@@ -90,9 +84,6 @@ String? lastFetchedLyrics;
 
 void reloadSongLibraryStateFromStorage() {
   final userBox = Hive.box('user');
-  userLikedRadioStations.value = List<String>.from(
-    userBox.get('likedRadioStations', defaultValue: []),
-  );
   userLikedSongsList.value = List.from(
     userBox.get('likedSongs', defaultValue: []),
   );
@@ -162,9 +153,14 @@ Future<String?> _getCachedSongUrl(
       cacheDate != null && now.difference(cacheDate) > _cacheValidationDuration;
 
   if (!isOld) {
+    restoreStreamClient(
+      songId,
+      cacheBox.get('${cacheKey}_client')?.toString(),
+    );
     return cachedUrl;
   }
 
+  restoreStreamClient(songId, cacheBox.get('${cacheKey}_client')?.toString());
   if (await _validateCachedUrl(songId, cachedUrl)) {
     return cachedUrl;
   }
@@ -533,33 +529,8 @@ bool isPlaylistAlreadyLiked(playlistIdToCheck) {
   );
 }
 
-bool isRadioStationLiked(String radioStationId) {
-  return userLikedRadioStations.value.contains(radioStationId);
-}
 
-Future<void> addRadioStationToLiked(String radioStationId) async {
-  if (!userLikedRadioStations.value.contains(radioStationId)) {
-    final updatedList = List<String>.from(userLikedRadioStations.value)
-      ..add(radioStationId);
-    userLikedRadioStations.value = updatedList;
-    await addOrUpdateData<List<String>>(
-      'user',
-      'likedRadioStations',
-      updatedList,
-    );
-  }
-}
 
-Future<void> removeRadioStationFromLiked(String radioStationId) async {
-  if (userLikedRadioStations.value.contains(radioStationId)) {
-    final updatedList = List<String>.from(userLikedRadioStations.value)
-      ..remove(radioStationId);
-    userLikedRadioStations.value = updatedList;
-    unawaited(
-      addOrUpdateData<List<String>>('user', 'likedRadioStations', updatedList),
-    );
-  }
-}
 
 bool isSongAlreadyOffline(songIdToCheck) {
   final songId = songIdToCheck?.toString();
@@ -761,6 +732,7 @@ Future<void> invalidateSongStreamCache(String songId) async {
   final cacheKey = 'song_${songId}_${audioQualitySetting.value}_url';
   await deleteData('cache', cacheKey);
   await deleteData('cache', '${cacheKey}_date');
+  await deleteData('cache', '${cacheKey}_client');
 }
 
 /// Fetches the best available audio stream for a song.
@@ -836,6 +808,12 @@ Future<String?> fetchSongStreamUrl(String songId, bool isLive) async {
     final url = selectedStream.url.toString();
 
     unawaited(addOrUpdateData<String>('cache', cacheKey, url));
+    final clientName = streamClientName(songId);
+    if (clientName != null) {
+      unawaited(
+        addOrUpdateData<String>('cache', '${cacheKey}_client', clientName),
+      );
+    }
 
     return url;
   } on TimeoutException catch (_) {

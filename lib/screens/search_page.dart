@@ -26,10 +26,8 @@ import 'package:go_router/go_router.dart';
 import 'package:hive_ce/hive_ce.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:musify/constants/app_constants.dart';
-import 'package:musify/database/radio_stations.db.dart';
 import 'package:musify/extensions/l10n.dart';
 import 'package:musify/main.dart';
-import 'package:musify/models/radio_model.dart';
 import 'package:musify/services/common_services.dart';
 import 'package:musify/services/data_manager.dart';
 import 'package:musify/services/playlists_manager.dart';
@@ -42,7 +40,6 @@ import 'package:musify/widgets/custom_bar.dart';
 import 'package:musify/widgets/custom_search_bar.dart';
 import 'package:musify/widgets/mini_player_bottom_space.dart';
 import 'package:musify/widgets/playlist_bar.dart';
-import 'package:musify/widgets/radio_station_card.dart';
 import 'package:musify/widgets/section_title.dart';
 import 'package:musify/widgets/song_bar.dart';
 
@@ -68,35 +65,30 @@ class _SearchResults {
     this.artists = const [],
     this.albums = const [],
     this.playlists = const [],
-    this.radios = const [],
   });
 
   final List<dynamic> songs;
   final List<Map<String, dynamic>> artists;
   final List<dynamic> albums;
   final List<dynamic> playlists;
-  final List<RadioStation> radios;
 
   bool get isEmpty =>
       songs.isEmpty &&
       artists.isEmpty &&
       albums.isEmpty &&
-      playlists.isEmpty &&
-      radios.isEmpty;
+      playlists.isEmpty;
 
   _SearchResults copyWith({
     List<dynamic>? songs,
     List<Map<String, dynamic>>? artists,
     List<dynamic>? albums,
     List<dynamic>? playlists,
-    List<RadioStation>? radios,
   }) {
     return _SearchResults(
       songs: songs ?? this.songs,
       artists: artists ?? this.artists,
       albums: albums ?? this.albums,
       playlists: playlists ?? this.playlists,
-      radios: radios ?? this.radios,
     );
   }
 }
@@ -197,8 +189,7 @@ class _SearchPageState extends State<SearchPage> {
     setState(() {
       _activeQuery = query;
       _suggestions = [];
-      // Radio stations are local, so they show up immediately.
-      _results = _SearchResults(radios: _searchRadioStations(query));
+      _results = const _SearchResults();
     });
     _saveToHistory(query);
 
@@ -285,16 +276,6 @@ class _SearchPageState extends State<SearchPage> {
     return const [];
   }
 
-  List<RadioStation> _searchRadioStations(String query) {
-    final needle = query.toLowerCase();
-    return radioStationsDB
-        .where(
-          (station) =>
-              station.name.toLowerCase().contains(needle) ||
-              (station.genre?.toLowerCase().contains(needle) ?? false),
-        )
-        .toList();
-  }
 
   void _saveToHistory(String query) {
     // Re-searching an old query moves it back to the top.
@@ -451,18 +432,6 @@ class _SearchPageState extends State<SearchPage> {
             borderRadius: borderRadius,
           ),
         ),
-        ..._section<RadioStation>(
-          title: l10n.radioStations,
-          icon: FluentIcons.speaker_2_24_filled,
-          color: primaryColor,
-          items: results.radios,
-          padLast: true,
-          itemBuilder: (station, index, _) => RadioStationCard(
-            key: listItemKey('search_radio_station', index, station),
-            station: station,
-            onPressed: () => _playRadio(station),
-          ),
-        ),
       ],
     );
   }
@@ -494,18 +463,6 @@ class _SearchPageState extends State<SearchPage> {
     ];
   }
 
-  Future<void> _playRadio(RadioStation station) async {
-    final success = await audioHandler.playRadioStream(
-      id: station.id,
-      name: station.name,
-      streamUrl: station.streamUrl,
-      image: station.image,
-      genre: station.genre,
-    );
-    if (!success && mounted) {
-      showToast(context, context.l10n!.failedPlayingRadio);
-    }
-  }
 
   Future<bool?> _showConfirmationDialog() {
     return showDialog<bool>(

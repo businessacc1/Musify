@@ -188,7 +188,6 @@ try:
     reset({'likedRadioStations': ['a']}, {'likedRadioStations': ['b']})
     sync('a', 'b')
     sync('b', 'c')
-    command('a', 'addRadio', station='c')
     command('a', 'automatic')
     assert all(set(snapshot(role)['data']['likedRadioStations']) == {'a', 'b', 'c'} for role in ['a', 'b', 'c'])
     record('editing radio favourites preserves imported stations across three peers')
@@ -345,3 +344,4 @@ finally:
     for log in logs.values():
         log.close()
     shutil.rmtree(control, ignore_errors=True)
+

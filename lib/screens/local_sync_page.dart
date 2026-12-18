@@ -47,7 +47,6 @@ Map<SyncCategory, String> syncCategoryLabels(AppLocalizations l10n) => {
   SyncCategory.recent: l10n.syncRecent,
   SyncCategory.recap: l10n.syncRecap,
   SyncCategory.searches: l10n.syncSearches,
-  SyncCategory.radio: l10n.syncRadio,
 };
 
 const _categoryIcons = <SyncCategory, IconData>{
@@ -56,7 +55,6 @@ const _categoryIcons = <SyncCategory, IconData>{
   SyncCategory.recent: FluentIcons.history_24_regular,
   SyncCategory.recap: FluentIcons.data_bar_vertical_24_regular,
   SyncCategory.searches: FluentIcons.search_24_regular,
-  SyncCategory.radio: FluentIcons.live_24_regular,
 };
 
 IconData _deviceIcon(String name) => name.toLowerCase().contains('android')

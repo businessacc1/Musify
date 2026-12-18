@@ -111,8 +111,6 @@ void main() {
             await Hive.box('user')
                 .putAll(decodeSyncValue(command['data']) as Map);
             listeningStatsService.reload();
-          } else if (op == 'addRadio') {
-            await addRadioStationToLiked(command['station'] as String);
           } else if (op == 'clearRecapAndListen') {
             wrappedEnabled.value = true;
             await listeningStatsService.clearStats();

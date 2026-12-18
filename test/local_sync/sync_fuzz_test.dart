@@ -171,10 +171,10 @@ class _Editor {
             : [term, ...terms];
       case 10:
         final id = _id('r');
-        final stations = _strings(d, 'likedRadioStations');
-        d.library['likedRadioStations'] = stations.contains(id)
-            ? stations.where((e) => e != id).toList()
-            : [...stations, id];
+        final pinned = _strings(d, 'pinnedPlaylistIds');
+        d.library['pinnedPlaylistIds'] = pinned.contains(id)
+            ? pinned.where((e) => e != id).toList()
+            : [...pinned, id];
       case 11:
         final id = _id('f');
         final folders = _list(d, 'playlistFolders');

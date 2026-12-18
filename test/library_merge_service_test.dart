@@ -24,7 +24,6 @@ void main() {
   setUp(() async {
     LibraryMergeService.fault = null;
     listeningStatsService.reload();
-    userLikedRadioStations.value = [];
     for (final name in ['user', 'userNoBackup', 'settings', 'cache']) {
       await Hive.box(name).clear();
     }
@@ -182,14 +181,13 @@ void main() {
   });
 
   test(
-    'merge persists favourites, playlists, radio, history and recap',
+    'merge persists favourites, playlists, history and recap',
     () async {
       await Hive.box('user').put('likedSongs', [song('local')]);
       final incoming = payload(
         document({
           'likedSongs': [song('remote')],
           'playlists': ['PL1'],
-          'likedRadioStations': ['radio'],
           'searchHistory': ['query'],
           'wrappedListeningStats': recap(300),
         }),
@@ -204,7 +202,6 @@ void main() {
         {'local', 'remote'},
       );
       expect(Hive.box('user').get('playlists'), ['PL1']);
-      expect(Hive.box('user').get('likedRadioStations'), ['radio']);
       expect(Hive.box('user').get('searchHistory'), ['query']);
       expect(
         Hive.box('user')
@@ -385,24 +382,7 @@ void main() {
       );
     },
   );
-  test(
-    'editing radio favourites after sync preserves imported favourites',
-    () async {
-      await LibraryMergeService.mergeLibrary(
-        payload(
-          document({
-            'likedRadioStations': ['remote'],
-          }),
-        ),
-      );
-      expect(Hive.box('user').get('likedRadioStations'), ['remote']);
-      await addRadioStationToLiked('local');
-      expect((Hive.box('user').get('likedRadioStations') as List).toSet(), {
-        'remote',
-        'local',
-      });
-    },
-  );
+;
   test('a recap cleared before the first sync stays cleared after importing an old peer', () async {
     wrappedEnabled.value = true;
     final previous = payload(
