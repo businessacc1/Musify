@@ -811,7 +811,13 @@ class _PlaylistPageState extends State<PlaylistPage> {
     bool iconLast = false,
   }) {
     final iconWidget = Icon(icon, color: foreground);
-    final labelWidget = Flexible(
+    // Kein Flexible in der min-Row: das streckte die Row auf volle
+    // Breite und trennte Label und Icon an die Raender (B3).
+    // Stattdessen begrenzte Labelbreite, Gruppe bleibt am Rand.
+    final labelWidget = ConstrainedBox(
+      constraints: BoxConstraints(
+        maxWidth: MediaQuery.sizeOf(context).width * 0.45,
+      ),
       child: Text(
         label,
         maxLines: 1,

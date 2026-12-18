@@ -65,6 +65,12 @@ class NowPlayingControls extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final availableHeight = constraints.maxHeight;
+        // Grosse Systemschrift braucht mehr Hoehe: fuer die
+        // Compact-Entscheidung die effektive Hoehe herunterrechnen,
+        // sonst laeuft der Slot ueber (B1).
+        final textScale = MediaQuery.textScalerOf(context).scale(1);
+        final effectiveHeight =
+            availableHeight / textScale.clamp(1.0, 1.6);
         // Schwellen (v5.2): Der Controls-Slot ist im Portrait
         // 5/8 der Expanded-Flaeche. Bei 640dp Hoehe und ca. 48dp
         // SafeArea bleiben ca. 300dp fuer diesen Slot (Rechnung in
@@ -72,8 +78,8 @@ class NowPlayingControls extends StatelessWidget {
         // Darunter (Split-Screen, Landscape) wird kompakt skaliert,
         // damit Bogen, Play-Button und die Pille darunter nie
         // ueberlappen oder ueberlaufen.
-        final isCompact = availableHeight < 290;
-        final isVeryCompact = availableHeight < 240;
+        final isCompact = effectiveHeight < 290;
+        final isVeryCompact = effectiveHeight < 240;
 
         final spacing = isVeryCompact
             ? 2.0
@@ -85,7 +91,8 @@ class NowPlayingControls extends StatelessWidget {
             : isCompact
             ? 0.75
             : 1.0;
-        final fontScale = isCompact ? 0.9 : 1.0;
+        final fontScale =
+            (isCompact ? 0.9 : 1.0) / textScale.clamp(1.0, 1.3);
 
         // v5.2: Bogen und Play-Button weiter unten, der Bogen
         // staerker als der Play-Button. Der Abstand Titel->Bogen
@@ -117,58 +124,67 @@ class NowPlayingControls extends StatelessWidget {
             .clamp(0.0, isDesktop ? 400.0 : constraints.maxWidth)
             .toDouble();
 
-        return Column(
-          mainAxisAlignment: MainAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: isDesktop ? 16 : 24,
-                vertical: spacing,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
+        // FittedBox als letzte Sicherung: bei sehr grosser Schrift
+        // skaliert der ganze Block herunter statt zu ueberlaufen.
+        return FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.topCenter,
+          child: SizedBox(
+            width: constraints.maxWidth,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
                 children: [
-                  GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onLongPress: () => _copyNowPlayingSong(context, metadata),
-                    child: MarqueeTextWidget(
-                      text: metadata.title,
-                      fontColor: Colors.white,
-                      fontSize: titleFontSize * fontScale,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  SizedBox(height: spacing),
-                  if (metadata.artist != null)
+              Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: isDesktop ? 16 : 24,
+                  vertical: spacing,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
                     GestureDetector(
                       behavior: HitTestBehavior.opaque,
-                      onTap: canOpenArtist
-                          ? () => _openArtistPage(context, metadata)
-                          : null,
                       onLongPress: () => _copyNowPlayingSong(context, metadata),
                       child: MarqueeTextWidget(
-                        text: metadata.artist!,
-                        fontColor: Colors.white70,
-                        fontSize: artistFontSize * fontScale,
-                        fontWeight: FontWeight.w500,
+                        text: metadata.title,
+                        fontColor: Colors.white,
+                        fontSize: titleFontSize * fontScale,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
-                ],
+                    SizedBox(height: spacing),
+                    if (metadata.artist != null)
+                      GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: canOpenArtist
+                            ? () => _openArtistPage(context, metadata)
+                            : null,
+                        onLongPress: () => _copyNowPlayingSong(context, metadata),
+                        child: MarqueeTextWidget(
+                          text: metadata.artist!,
+                          fontColor: Colors.white70,
+                          fontSize: artistFontSize * fontScale,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                  ],
+                ),
               ),
+              SizedBox(height: arcTopGap),
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: arcMaxWidth),
+                child: const ArcProgress(),
+              ),
+              SizedBox(height: playTopGap),
+                PlayerControlButtons(
+                  metadata: metadata,
+                  iconSize: adjustedIconSize * iconScale,
+                  miniIconSize: adjustedMiniIconSize * iconScale,
+                ),
+              ],
             ),
-            SizedBox(height: arcTopGap),
-            ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: arcMaxWidth),
-              child: const ArcProgress(),
-            ),
-            SizedBox(height: playTopGap),
-            PlayerControlButtons(
-              metadata: metadata,
-              iconSize: adjustedIconSize * iconScale,
-              miniIconSize: adjustedMiniIconSize * iconScale,
-            ),
-          ],
+          ),
         );
       },
     );

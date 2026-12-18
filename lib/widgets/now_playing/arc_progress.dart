@@ -92,10 +92,30 @@ class ArcProgress extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(formatDuration(data.position.inSeconds),
-                      style: const TextStyle(fontSize: 14, color: Colors.white70)),
-                  Text(formatDuration(duration),
-                      style: const TextStyle(fontSize: 14, color: Colors.white70)),
+                  Flexible(
+                    child: Text(
+                      formatDuration(data.position.inSeconds),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: Colors.white70,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      formatDuration(duration),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.right,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: Colors.white70,
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),

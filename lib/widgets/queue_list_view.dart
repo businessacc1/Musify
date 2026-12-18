@@ -382,7 +382,16 @@ class _QueueWidgetState extends State<QueueWidget> {
               (item) =>
                   _queueEntryKey(item, _queue.indexOf(item)) == queueEntryId,
             );
-            if (actualIndex == -1) return;
+            if (actualIndex == -1) {
+              // Flag zuruecksetzen, sonst bleibt die Liste fuer
+              // Queue-Updates taub (B4).
+              if (mounted) {
+                setState(() => _isDismissing = false);
+              } else {
+                _isDismissing = false;
+              }
+              return;
+            }
             setState(() {
               _isDismissing = false;
               _queue.removeAt(actualIndex);
@@ -613,6 +622,24 @@ class _DismissBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isRight = alignment == Alignment.centerRight;
+    final icon = Icon(
+      FluentIcons.delete_24_regular,
+      color: colorScheme.onErrorContainer,
+      size: 22,
+    );
+    final label = ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 140),
+      child: Text(
+        context.l10n!.delete,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          color: colorScheme.onErrorContainer,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
     return Container(
       alignment: alignment,
       padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -620,10 +647,12 @@ class _DismissBackground extends StatelessWidget {
         color: colorScheme.errorContainer,
         borderRadius: BorderRadius.circular(14),
       ),
-      child: Icon(
-        FluentIcons.delete_24_regular,
-        color: colorScheme.onErrorContainer,
-        size: 22,
+      // Label und Icon gruppiert am jeweiligen Rand (B3).
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: isRight
+            ? [label, const SizedBox(width: 8), icon]
+            : [icon, const SizedBox(width: 8), label],
       ),
     );
   }

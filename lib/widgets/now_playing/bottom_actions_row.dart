@@ -131,14 +131,17 @@ class _BottomActionsRowState extends State<BottomActionsRow> {
               tooltip: l10n.addToPlaylist,
             ),
           _buildShuffleButton(context, responsiveIconSize),
-          _buildSimpleActionButton(
-            context: context,
-            icon: FluentIcons.apps_list_24_regular,
-            colorScheme: colorScheme,
-            size: responsiveIconSize,
-            onPressed: () => _showQueue(context),
-            tooltip: l10n.queue,
-          ),
+          // Queue-Button nur mobil: auf grossen Bildschirmen ist die
+          // Queue daneben sichtbar (B6).
+          if (!widget.isLargeScreen)
+            _buildSimpleActionButton(
+              context: context,
+              icon: FluentIcons.apps_list_24_regular,
+              colorScheme: colorScheme,
+              size: responsiveIconSize,
+              onPressed: () => _showQueue(context),
+              tooltip: l10n.queue,
+            ),
         ];
 
         // Mit vier Buttons ist die Pille auf schmalen Geraeten
@@ -146,29 +149,48 @@ class _BottomActionsRowState extends State<BottomActionsRow> {
         // + 3*28 Abstand + 38dp Padding/Rahmen = ca. 282dp, verfuegbar
         // sind aber nur Breite minus 40dp Seitenpadding. Darum dort
         // 18dp Abstand (ca. 252dp gesamt), sonst unveraendert 28dp.
-        final actionGap = screenWidth < 360 ? 18.0 : 28.0;
+        // Abstand und Innenpadding gestaffelt, damit die Pille auch
+        // auf sehr schmalen Geraeten (<320dp) passt (B2).
+        final actionGap = screenWidth < 320
+            ? 8.0
+            : screenWidth < 360
+            ? 18.0
+            : screenWidth < 400
+            ? 22.0
+            : 28.0;
+        final pillPadding = screenWidth < 320
+            ? 10.0
+            : screenWidth < 360
+            ? 14.0
+            : 18.0;
 
         return Center(
-          child: Container(
-            // Vertikal 4 statt 6 (v5.2): Pille ist 48dp hoch
-            // (Icon-Button 38 + 2*4 Padding + 2*1 Rahmen) und gibt
-            // 4dp an die Flaeche darueber ab, damit Bogen und
-            // Play-Button tiefer sitzen koennen, ohne die Pille
-            // zu beruehren.
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
-            decoration: BoxDecoration(
-              color: const Color(0x1F02CD41),
-              borderRadius: BorderRadius.circular(999),
-              border: Border.all(color: const Color(0x6602CD41)),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (var i = 0; i < actions.length; i++) ...[
-                  if (i > 0) SizedBox(width: actionGap),
-                  actions[i],
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Container(
+              // Vertikal 4 statt 6 (v5.2): Pille ist 48dp hoch
+              // (Icon-Button 38 + 2*4 Padding + 2*1 Rahmen) und gibt
+              // 4dp an die Flaeche darueber ab, damit Bogen und
+              // Play-Button tiefer sitzen koennen, ohne die Pille
+              // zu beruehren.
+              padding: EdgeInsets.symmetric(
+                horizontal: pillPadding,
+                vertical: 4,
+              ),
+              decoration: BoxDecoration(
+                color: const Color(0x1F02CD41),
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: const Color(0x6602CD41)),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (var i = 0; i < actions.length; i++) ...[
+                    if (i > 0) SizedBox(width: actionGap),
+                    actions[i],
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         );
