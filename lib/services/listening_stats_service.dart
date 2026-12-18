@@ -111,6 +111,26 @@ class ListeningStatsService {
     return month;
   }
 
+  /// Listening minutes for the last 12 months, oldest first (for charts).
+  List<({String label, int minutes})> get monthlyListeningMinutes {
+    final now = _now();
+    const labels = [
+      'Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez',
+    ];
+    return [
+      for (var i = 11; i >= 0; i--)
+        () {
+          final month = DateTime(now.year, now.month - i);
+          final stats = monthStats(listeningStatsMonthKey(month));
+          return (
+            label: labels[month.month - 1],
+            minutes: monthTotalSeconds(stats) ~/ 60,
+          );
+        }(),
+    ];
+  }
+
   List<Map<String, dynamic>> monthTopSongs(
     String monthKey, {
     int limit = wrappedMonthlyHistorySongsLimit,

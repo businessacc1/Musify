@@ -44,6 +44,7 @@ import 'package:musify/utilities/listening_stats_utils.dart';
 import 'package:musify/utilities/platform_utils.dart';
 import 'package:musify/widgets/confirmation_dialog.dart';
 import 'package:musify/widgets/custom_bar.dart';
+import 'package:musify/widgets/listening_spline_chart.dart';
 import 'package:musify/widgets/mini_player_bottom_space.dart';
 import 'package:musify/widgets/section_header.dart';
 
@@ -217,6 +218,12 @@ class SettingsPage extends StatelessWidget {
         SectionHeader(
           title: context.l10n!.statistics,
           icon: FluentIcons.data_usage_24_filled,
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+          child: ListeningSplineChart(
+            monthlyMinutes: listeningStatsService.monthlyListeningMinutes,
+          ),
         ),
         CustomBar(
                   context.l10n!.statisticsYearTotal(year.toString()),
