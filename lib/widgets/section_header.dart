@@ -20,8 +20,11 @@
  */
 
 import 'package:material_ui/material_ui.dart';
-import 'package:musify/widgets/section_title.dart';
+import 'package:musify/theme/app_typography.dart';
 
+/// Prominent section heading used across settings, home, library and
+/// artist screens: large, bold, accent green, with clear space above so
+/// sections read as separate blocks without needing boxes around them.
 class SectionHeader extends StatelessWidget {
   const SectionHeader({
     super.key,
@@ -33,20 +36,35 @@ class SectionHeader extends StatelessWidget {
   final IconData? icon;
   final Widget? actionButton;
 
+  static const _accent = Color(0xFF02CD41);
+
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Expanded(
-          child: SectionTitle(
-            title,
-            Theme.of(context).colorScheme.primary,
-            icon: icon,
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 28, 4, 12),
+      child: Row(
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 24, color: _accent),
+            const SizedBox(width: 10),
+          ],
+          Expanded(
+            child: Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: _accent,
+                fontSize: AppType.sizeTitleMedium,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.2,
+                height: 1.15,
+              ),
+            ),
           ),
-        ),
-        if (actionButton != null) actionButton!,
-      ],
+          if (actionButton != null) actionButton!,
+        ],
+      ),
     );
   }
 }

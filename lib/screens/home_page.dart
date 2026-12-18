@@ -31,6 +31,7 @@ import 'package:musify/services/common_services.dart';
 import 'package:musify/services/listening_stats_service.dart';
 import 'package:musify/services/playlists_manager.dart';
 import 'package:musify/services/settings_manager.dart';
+import 'package:musify/theme/app_typography.dart';
 import 'package:musify/utilities/app_utils.dart';
 import 'package:musify/utilities/async_loader.dart';
 import 'package:musify/utilities/listening_stats_utils.dart';
@@ -93,13 +94,17 @@ class _HomePageState extends State<HomePage> {
               ),
             ),
             const SizedBox(width: 12),
-            const Text(
-              'Spotifree',
-              style: TextStyle(
-                fontWeight: FontWeight.w800,
-                fontSize: 27,
-                letterSpacing: -0.5,
-                color: Colors.white,
+            const Flexible(
+              child: Text(
+                'Spotifree',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: AppType.sizeScreenTitle,
+                  letterSpacing: -0.5,
+                  color: Colors.white,
+                ),
               ),
             ),
           ],
@@ -293,6 +298,7 @@ class _HomePageState extends State<HomePage> {
                           icon: const Icon(FluentIcons.arrow_right_24_regular),
                           label: Text(
                             context.l10n!.listeningStats,
+                            maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:musify/theme/app_typography.dart';
 
 /// Spline chart of listening minutes per month (Catmull-Rom -> Bezier).
 class ListeningSplineChart extends StatelessWidget {
@@ -30,7 +31,7 @@ class ListeningSplineChart extends StatelessWidget {
                 child: Text(
                   m.label,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 10, color: Colors.white54),
+                  style: const TextStyle(fontSize: AppType.sizeMicro, color: Colors.white54),
                 ),
               ),
           ],

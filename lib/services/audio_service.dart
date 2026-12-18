@@ -201,6 +201,9 @@ class MusifyAudioHandler extends BaseAudioHandler {
   Map? get currentSong =>
       _hasCurrentQueueIndex ? _queueList[_currentQueueIndex] : null;
 
+  /// Snapshot of the current queue, in play order.
+  List<Map> get queueSongs => List.unmodifiable(_queueList);
+
   bool get hasNext =>
       _hasCurrentQueueIndex && _currentQueueIndex < _queueList.length - 1;
 
@@ -1132,6 +1135,7 @@ class MusifyAudioHandler extends BaseAudioHandler {
             )
           : null;
 
+      final appendedSongs = <Map>[];
       for (var i = 0; i < songs.length; i++) {
         final song = songs[i];
         if (song['ytid'] != null && song['ytid'].toString().isNotEmpty) {
@@ -1141,8 +1145,21 @@ class MusifyAudioHandler extends BaseAudioHandler {
             if (startIndex == i) startSong = queueSong;
           } else {
             _queueList.add(queueSong);
+            appendedSongs.add(queueSong);
           }
         }
+      }
+
+      // Appended songs (e.g. song radio) must also land in the saved
+      // original order, otherwise turning shuffle off restores that
+      // order and silently drops them (manual songs survive via the
+      // manual-song path, appended playlist/radio songs do not).
+      if (!replace &&
+          appendedSongs.isNotEmpty &&
+          shuffleNotifier.value &&
+          _originalQueueList.isNotEmpty) {
+        _originalQueueList.addAll(cloneMaps(appendedSongs));
+        _rebuildOriginalQueueEntryIndex();
       }
 
       if (replace) {
@@ -1467,6 +1484,11 @@ class MusifyAudioHandler extends BaseAudioHandler {
       }
     }
   }
+
+  /// Re-runs the upcoming-song preload after songs were appended to the
+  /// queue outside of a song transition (e.g. song radio), where the
+  /// transition-triggered preload already ran on the shorter queue.
+  void refreshUpcomingPreload() => _preloadUpcomingSongs();
 
   void _preloadUpcomingSongs() {
     // Don't attempt to preload while offline mode is enabled or no current song

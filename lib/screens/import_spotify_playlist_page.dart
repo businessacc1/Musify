@@ -332,13 +332,21 @@ class _ImportSpotifyPlaylistPageState extends State<ImportSpotifyPlaylistPage> {
                 Uri.parse('https://www.chosic.com/spotify-playlist-exporter/'),
               ),
               icon: const Icon(FluentIcons.open_24_regular),
-              label: Text(context.l10n!.openChosicExporter),
+              label: Text(
+                context.l10n!.openChosicExporter,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
             const SizedBox(height: 12),
             OutlinedButton.icon(
               onPressed: _isImporting ? null : _chooseFile,
               icon: const Icon(FluentIcons.document_add_24_regular),
-              label: Text(_fileName ?? context.l10n!.chooseCsvFile),
+              label: Text(
+                _fileName ?? context.l10n!.chooseCsvFile,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
             const SizedBox(height: 12),
             TextField(

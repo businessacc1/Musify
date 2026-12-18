@@ -23,6 +23,7 @@ import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:musify/extensions/l10n.dart';
 import 'package:musify/services/artist_service.dart';
+import 'package:musify/theme/app_typography.dart';
 import 'package:musify/utilities/artwork_provider.dart';
 
 class ArtistBar extends StatelessWidget {
@@ -64,9 +65,10 @@ class ArtistBar extends StatelessWidget {
                   children: [
                     Text(
                       title,
+                      maxLines: 1,
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
-                        fontSize: 15,
+                        fontSize: AppType.sizeListTitle,
                         color: colorScheme.onSurface,
                       ),
                       overflow: TextOverflow.ellipsis,
@@ -74,9 +76,11 @@ class ArtistBar extends StatelessWidget {
                     const SizedBox(height: 3),
                     Text(
                       context.l10n!.artist,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: colorScheme.onSurfaceVariant,
-                        fontSize: 12,
+                        fontSize: AppType.sizeCaption,
                         fontWeight: FontWeight.w500,
                       ),
                     ),

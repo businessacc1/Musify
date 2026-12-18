@@ -395,7 +395,9 @@ class _PeriodSection extends StatelessWidget {
                 Expanded(
                   child: Text(
                     title,
-                    style: theme.textTheme.headlineSmall?.copyWith(
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.displaySmall?.copyWith(
                       fontWeight: FontWeight.w800,
                       color: theme.colorScheme.secondary,
                     ),

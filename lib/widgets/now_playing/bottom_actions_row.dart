@@ -22,6 +22,7 @@
 import 'package:audio_service/audio_service.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:musify/common/widgets/glass_bottom_sheet.dart';
 import 'package:musify/extensions/l10n.dart';
 import 'package:musify/main.dart';
 import 'package:musify/services/common_services.dart';
@@ -30,6 +31,7 @@ import 'package:musify/services/playlist_download_service.dart';
 import 'package:musify/services/settings_manager.dart';
 import 'package:musify/utilities/mediaitem.dart';
 import 'package:musify/utilities/playlist_dialogs.dart';
+import 'package:musify/widgets/queue_list_view.dart';
 
 class BottomActionsRow extends StatefulWidget {
   const BottomActionsRow({
@@ -129,11 +131,31 @@ class _BottomActionsRowState extends State<BottomActionsRow> {
               tooltip: l10n.addToPlaylist,
             ),
           _buildShuffleButton(context, responsiveIconSize),
+          _buildSimpleActionButton(
+            context: context,
+            icon: FluentIcons.apps_list_24_regular,
+            colorScheme: colorScheme,
+            size: responsiveIconSize,
+            onPressed: () => _showQueue(context),
+            tooltip: l10n.queue,
+          ),
         ];
+
+        // Mit vier Buttons ist die Pille auf schmalen Geraeten
+        // (<360dp) mit 28dp Abstand zu breit: 4 Buttons a ca. 40dp
+        // + 3*28 Abstand + 38dp Padding/Rahmen = ca. 282dp, verfuegbar
+        // sind aber nur Breite minus 40dp Seitenpadding. Darum dort
+        // 18dp Abstand (ca. 252dp gesamt), sonst unveraendert 28dp.
+        final actionGap = screenWidth < 360 ? 18.0 : 28.0;
 
         return Center(
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+            // Vertikal 4 statt 6 (v5.2): Pille ist 48dp hoch
+            // (Icon-Button 38 + 2*4 Padding + 2*1 Rahmen) und gibt
+            // 4dp an die Flaeche darueber ab, damit Bogen und
+            // Play-Button tiefer sitzen koennen, ohne die Pille
+            // zu beruehren.
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
             decoration: BoxDecoration(
               color: const Color(0x1F02CD41),
               borderRadius: BorderRadius.circular(999),
@@ -143,7 +165,7 @@ class _BottomActionsRowState extends State<BottomActionsRow> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 for (var i = 0; i < actions.length; i++) ...[
-                  if (i > 0) const SizedBox(width: 28),
+                  if (i > 0) SizedBox(width: actionGap),
                   actions[i],
                 ],
               ],
@@ -154,6 +176,19 @@ class _BottomActionsRowState extends State<BottomActionsRow> {
     );
   }
 
+
+  /// Oeffnet die bestehende Warteschlangen-Ansicht als deckendes
+  /// Bottom-Sheet im App-Look. Die QueueWidget-Bottom-Sheet-Variante
+  /// markiert den aktuellen (und naechsten) Song, scrollt zum
+  /// aktuellen Song und springt per Tippen zu einem Song
+  /// (audioHandler.skipToSong) und schliesst sich dabei.
+  void _showQueue(BuildContext context) {
+    GlassBottomSheet.show<void>(
+      context: context,
+      padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+      child: const QueueWidget(isBottomSheet: true),
+    );
+  }
 
   Widget _buildShuffleButton(BuildContext context, double size) {
     return ValueListenableBuilder<bool>(

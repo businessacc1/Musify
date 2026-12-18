@@ -54,7 +54,11 @@ class PlaylistActionButtons extends StatelessWidget {
               icon: isLoading
                   ? const _Spinner()
                   : const Icon(FluentIcons.play_24_filled),
-              label: Text(context.l10n!.play),
+              label: Text(
+                context.l10n!.play,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
               onPressed: isLoading ? null : onPlay,
             ),
           ),
@@ -68,7 +72,11 @@ class PlaylistActionButtons extends StatelessWidget {
               icon: isLoading
                   ? const _Spinner()
                   : const Icon(FluentIcons.arrow_shuffle_24_filled),
-              label: Text(context.l10n!.shuffle),
+              label: Text(
+                context.l10n!.shuffle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
               onPressed: isLoading ? null : onShuffle,
             ),
           ),

@@ -6,7 +6,41 @@ import 'package:musify/models/position_data.dart';
 import 'package:musify/utilities/formatter.dart';
 
 /// Halbkreis-Fortschrittsbogen (Mockup v7): grosser Radius, Zentrum
-/// unter dem Play-Button, Bogen sitzt etwas hoeher. Tippen/Ziehen = Seek.
+/// unter dem Play-Button. Tippen/Ziehen = Seek.
+///
+/// Geometrie (v5.2, Bogen weiter unten, nichts wird abgeschnitten):
+/// Der Bogen sitzt tiefer in seiner Flaeche als frueher (Zentrum war
+/// `height + 70`, Bogenoberkante ragte ueber die Flaeche hinaus und
+/// wurde abgeschnitten). Jetzt gilt mit Bogenbreite `w`:
+/// - Startwinkel 1.18*pi, Sweep 0.64*pi (unveraendert).
+/// - Radius so begrenzt, dass auch der Punkt (Radius 13) an den
+///   Bogenenden seitlich in der Flaeche bleibt:
+///   `r = min(0.58*w, (w/2 - 14) / |cos(1.18*pi)|)`, |cos| ~ 0.844.
+/// - Zentrum bei `y = r + 14`: Bogenoberkante 14dp unter der
+///   Flaechenoberkante, Punkt (13) und Strich (8) passen hinein.
+/// - Flaechenhoehe = Bogenende-Y + 14, also
+///   `r + 14 + r*sin(1.18*pi) + 14` mit sin(1.18*pi) ~ -0.535.
+/// Damit ist der sichtbare Bogen vollstaendig in der Flaeche und
+/// sitzt tiefer; die Zeitangaben stehen direkt darunter.
+const double _arcStart = math.pi * 1.18;
+const double _arcSweep = math.pi * 0.64;
+const double _arcMargin = 14;
+
+double _arcRadius(double width) {
+  final byWidth = width * 0.58;
+  final byDot = (width / 2 - _arcMargin) / 0.844;
+  // Tiny widths (split screen) must not yield a negative radius.
+  return math.max(0, math.min(byWidth, byDot));
+}
+
+Offset _arcCenter(double width) =>
+    Offset(width / 2, _arcRadius(width) + _arcMargin);
+
+double _arcHeight(double width) {
+  final radius = _arcRadius(width);
+  return radius + _arcMargin + radius * math.sin(_arcStart) + _arcMargin;
+}
+
 class ArcProgress extends StatelessWidget {
   const ArcProgress({super.key});
 
@@ -25,13 +59,12 @@ class ArcProgress extends StatelessWidget {
 
         void seekAt(Offset local, Size size) {
           if (duration <= 0) return;
-          final center = Offset(size.width / 2, size.height + 70);
+          final center = _arcCenter(size.width);
           var angle = math.atan2(local.dy - center.dy, local.dx - center.dx);
           if (angle < 0) angle += 2 * math.pi;
           // Rechts unterhalb des Zentrums = Bogenende (100%), nicht Anfang.
           if (angle < math.pi / 2) angle += 2 * math.pi;
-          final f = ((angle - math.pi * 1.18) / (math.pi * 0.64))
-              .clamp(0.0, 1.0);
+          final f = ((angle - _arcStart) / _arcSweep).clamp(0.0, 1.0);
           audioHandler.seek(Duration(seconds: (f * duration).round()));
         }
 
@@ -41,7 +74,7 @@ class ArcProgress extends StatelessWidget {
             LayoutBuilder(
               builder: (context, constraints) {
                 final width = constraints.maxWidth;
-                final size = Size(width, width * 0.36);
+                final size = Size(width, _arcHeight(width));
                 return GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTapDown: (d) => seekAt(d.localPosition, size),
@@ -80,12 +113,12 @@ class _ArcPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height + 70);
-    final radius = size.width * 0.58;
+    final center = _arcCenter(size.width);
+    final radius = _arcRadius(size.width);
     final rect = Rect.fromCircle(center: center, radius: radius);
     // Sichtbarer Bogen: von links oben nach rechts oben, Zentrum darunter.
-    const start = math.pi * 1.18;
-    const sweep = math.pi * 0.64;
+    const start = _arcStart;
+    const sweep = _arcSweep;
 
     final track = Paint()
       ..style = PaintingStyle.stroke

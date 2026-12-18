@@ -21,6 +21,7 @@
 
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:musify/theme/app_typography.dart';
 import 'package:musify/widgets/playlist_cube.dart';
 import 'package:musify/widgets/section_header.dart';
 
@@ -46,8 +47,8 @@ class ArtistShelf extends StatelessWidget {
   final IconData cubeIcon;
   final bool circular;
 
-  static const _titleFontSize = 14.0;
-  static const _subtitleFontSize = 12.0;
+  static const _titleFontSize = AppType.sizeBody;
+  static const _subtitleFontSize = AppType.sizeCaption;
   static const _lineHeight = 1.3;
   static const _artworkGap = 8.0;
   static const _labelGap = 2.0;

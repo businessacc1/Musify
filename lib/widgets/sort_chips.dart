@@ -20,6 +20,7 @@
  */
 
 import 'package:material_ui/material_ui.dart';
+import 'package:musify/theme/app_typography.dart';
 
 typedef SortTypeToStringConverter<T> = String Function(T type);
 typedef OnSortTypeSelected<T> = void Function(T type);
@@ -55,9 +56,11 @@ class SortChips<T extends Enum> extends StatelessWidget {
               showCheckmark: false,
               label: Text(
                 sortTypeToString(type),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
-                  fontSize: 14,
+                  fontSize: AppType.sizeBody,
                   color: isSelected
                       ? colorScheme.onSecondaryContainer
                       : colorScheme.onSurfaceVariant,
@@ -69,7 +72,7 @@ class SortChips<T extends Enum> extends StatelessWidget {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
               ),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               onSelected: (_) {
                 if (currentSortType == type) return;
                 onSelected(type);

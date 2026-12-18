@@ -21,6 +21,7 @@
 
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:musify/theme/app_typography.dart';
 
 class EmptyPlaylistState extends StatelessWidget {
   const EmptyPlaylistState({
@@ -53,7 +54,7 @@ class EmptyPlaylistState extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  fontSize: 16,
+                  fontSize: AppType.sizeTitleSmall,
                 ),
               ),
             ],

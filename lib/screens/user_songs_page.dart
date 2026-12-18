@@ -187,7 +187,11 @@ class _UserSongsPageState extends State<UserSongsPage> {
                 Expanded(
                   child: FilledButton.icon(
                     icon: const Icon(FluentIcons.play_24_filled),
-                    label: Text(context.l10n!.play),
+                    label: Text(
+                      context.l10n!.play,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                     onPressed: () {
                       final songsList = widget.page == 'liked'
                           ? userLikedSongsList.value
@@ -223,7 +227,11 @@ class _UserSongsPageState extends State<UserSongsPage> {
                       foregroundColor: colorScheme.onSecondaryContainer,
                     ),
                     icon: const Icon(FluentIcons.arrow_shuffle_24_filled),
-                    label: Text(context.l10n!.shuffle),
+                    label: Text(
+                      context.l10n!.shuffle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                     onPressed: () async {
                       final songs = widget.page == 'liked'
                           ? userLikedSongsList.value

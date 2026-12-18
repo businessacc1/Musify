@@ -20,6 +20,7 @@
  */
 
 import 'package:material_ui/material_ui.dart';
+import 'package:musify/theme/app_typography.dart';
 import 'package:musify/theme/liquid_glass.dart';
 
 /// A glassmorphism bottom sheet with Liquid Glass styling.
@@ -176,10 +177,12 @@ class GlassActionSheet extends StatelessWidget {
             if (title != null)
               Text(
                 title!,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: colorScheme.onSurface,
                   fontWeight: FontWeight.w600,
-                  fontSize: 20,
+                  fontSize: AppType.sizeTitleMedium,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -232,7 +235,7 @@ class GlassActionSheetAction extends StatelessWidget {
       case _ActionSheetActionVariant.primary:
         return LiquidGlassAccentCard(
           radius: 16,
-          padding: const EdgeInsets.symmetric(vertical: 16),
+          padding: const EdgeInsets.symmetric(vertical: 12),
           child: Material(
             color: Colors.transparent,
             child: InkWell(
@@ -254,12 +257,16 @@ class GlassActionSheetAction extends StatelessWidget {
                       ),
                       const SizedBox(width: 12),
                     ],
-                    Text(
-                      label,
-                      style: TextStyle(
-                        color: isDestructive ? destructiveColor : ultraDark,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 16,
+                    Flexible(
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: isDestructive ? destructiveColor : ultraDark,
+                          fontWeight: FontWeight.w600,
+                          fontSize: AppType.sizeTitleSmall,
+                        ),
                       ),
                     ),
                   ],
@@ -272,7 +279,7 @@ class GlassActionSheetAction extends StatelessWidget {
         return LiquidGlassContainer(
           radius: 16,
           opacity: 0.06,
-          padding: const EdgeInsets.symmetric(vertical: 16),
+          padding: const EdgeInsets.symmetric(vertical: 12),
           child: Material(
             color: Colors.transparent,
             child: InkWell(
@@ -294,12 +301,16 @@ class GlassActionSheetAction extends StatelessWidget {
                       ),
                       const SizedBox(width: 12),
                     ],
-                    Text(
-                      label,
-                      style: TextStyle(
-                        color: colorScheme.onSurface,
-                        fontWeight: FontWeight.w500,
-                        fontSize: 16,
+                    Flexible(
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: colorScheme.onSurface,
+                          fontWeight: FontWeight.w500,
+                          fontSize: AppType.sizeTitleSmall,
+                        ),
                       ),
                     ),
                   ],

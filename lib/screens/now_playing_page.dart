@@ -140,7 +140,7 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
 
   Widget _buildAppBar(BuildContext context, ColorScheme colorScheme) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       child: Row(
         children: [
           IconButton(
@@ -251,11 +251,22 @@ class _MobileLayout extends StatelessWidget {
   Widget _buildPortraitLayout(BuildContext context) {
     final isLive = metadata.extras?['isLive'] ?? false;
 
+    // Hoehenbudget Portrait (v5.2, Bogen/Play weiter unten):
+    // Fix sind AppBar 52 (Button 48 + 2*2 Padding), oben 4,
+    // Pille 48, unten 8, zusammen 112dp. Der Rest geht 3:5 an
+    // Cover-Flaeche und Controls. Beispiel kleines Handy
+    // 360x640 mit ca. 48dp SafeArea: Inhalt 592, Expanded 480,
+    // Cover 180, Controls 300. Darin: Titelblock ca. 68,
+    // Abstand 10, Bogen (315 breit, gedeckelt) ca. 107 + Zeiten
+    // 20, Abstand 14, Play-Button 68, zusammen ca. 287. Es
+    // bleiben ca. 13dp Luft zwischen Play-Button und Pille,
+    // keine Ueberlappung. Bei 412x640 (Play 81, Titel ca. 59)
+    // sind es ca. 291 von 300, also ca. 9dp Luft.
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Column(
         children: [
-          const SizedBox(height: 8),
+          const SizedBox(height: 4),
           Expanded(
             flex: 3,
             child: Center(
@@ -284,7 +295,7 @@ class _MobileLayout extends StatelessWidget {
             isLargeScreen: isLargeScreen,
             lyricsController: lyricsController,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 8),
         ],
       ),
     );

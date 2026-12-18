@@ -23,6 +23,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:musify/services/settings_manager.dart';
+import 'package:musify/theme/app_typography.dart';
 
 // 🎨 Spotifree Liquid Glass Redesign Theme v4.0.0
 // Theme always follows the system setting.
@@ -61,10 +62,8 @@ Brightness getBrightnessFromThemeMode(ThemeMode themeMode) {
 const bool isPureBlack = true;
 const Color _pureBlackContainer = Color(0xFF000000);
 
-// Schriftarten des Redesigns. Werden als fontFamily gesetzt; ohne
-// registrierte Font-Dateien faellt Flutter auf die Systemschrift zurueck.
-const _bodyFont = 'Plus Jakarta Sans';
-const _displayFont = 'Inter';
+// Schriftarten: siehe AppType in app_typography.dart (eine Quelle fuer
+// die ganze App; ohne gebuendelte Font-Dateien Systemschrift-Fallback).
 
 /// Creates a ColorScheme with liquid glass surface colors for dark mode.
 ColorScheme liquidGlassColorScheme(ColorScheme scheme, Brightness brightness) {
@@ -260,12 +259,8 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: false,
-      titleTextStyle: TextStyle(
-        fontSize: 22,
-        fontFamily: _displayFont,
-        fontWeight: FontWeight.w700,
+      titleTextStyle: AppType.titleLarge.copyWith(
         color: effectiveColorScheme.onSurface,
-        letterSpacing: -0.5,
       ),
             // duplicate actionsIconTheme removed
               // color removed
@@ -283,6 +278,12 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
     listTileTheme: base.listTileTheme.copyWith(
       textColor: effectiveColorScheme.primary,
       iconColor: effectiveColorScheme.primary,
+      titleTextStyle: AppType.listTitle.copyWith(
+        color: effectiveColorScheme.onSurface,
+      ),
+      subtitleTextStyle: AppType.bodySmall.copyWith(
+        color: effectiveColorScheme.onSurfaceVariant,
+      ),
     ),
     sliderTheme: base.sliderTheme.copyWith(
       year2023: false,
@@ -336,10 +337,9 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
               width: 1.5,
 ),
           ),
-          hintStyle: TextStyle(
-            color: placeholderTextColor,
-            fontFamily: _bodyFont,
-            fontSize: 16,
+          hintStyle: AppType.input.copyWith(color: placeholderTextColor),
+          labelStyle: AppType.body.copyWith(
+            color: effectiveColorScheme.onSurfaceVariant,
           ),
     ),
     dialogTheme: base.dialogTheme.copyWith(
@@ -347,6 +347,52 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
           ? effectiveColorScheme.surfaceContainerLow
           : ultraDarkElevated,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      titleTextStyle: AppType.titleMedium.copyWith(
+        color: effectiveColorScheme.onSurface,
+      ),
+      contentTextStyle: AppType.body.copyWith(
+        color: effectiveColorScheme.onSurfaceVariant,
+      ),
+    ),
+    // One compact button size app-wide (see AppButtons): no button is
+    // taller than 40dp by padding alone.
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        textStyle: AppType.button,
+        padding: AppButtons.padding,
+        minimumSize: AppButtons.minimumSize,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        textStyle: AppType.button,
+        padding: AppButtons.padding,
+        minimumSize: AppButtons.minimumSize,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        textStyle: AppType.button,
+        padding: AppButtons.padding,
+        minimumSize: AppButtons.minimumSize,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
+    ),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ElevatedButton.styleFrom(
+        textStyle: AppType.button,
+        padding: AppButtons.padding,
+        minimumSize: AppButtons.minimumSize,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
+    ),
+    chipTheme: base.chipTheme.copyWith(
+      labelStyle: AppType.chip.copyWith(
+        color: effectiveColorScheme.onSurface,
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
     ),
     navigationBarTheme: base.navigationBarTheme.copyWith(
       // Schwebende Nav-Pille: transparenter Hintergrund fuer den
@@ -372,13 +418,13 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
         if (states.contains(WidgetState.selected)) {
           return TextStyle(
             color: effectiveColorScheme.onSurface,
-            fontSize: 12,
+            fontSize: AppType.sizeCaption,
             fontWeight: FontWeight.w600,
           );
         }
         return TextStyle(
           color: effectiveColorScheme.onSurfaceVariant,
-          fontSize: 12,
+          fontSize: AppType.sizeCaption,
           fontWeight: FontWeight.w500,
         );
       }),
@@ -407,16 +453,19 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
       ),
       selectedLabelTextStyle: TextStyle(
         color: effectiveColorScheme.onSurface,
-        fontSize: 12,
+        fontSize: AppType.sizeCaption,
         fontWeight: FontWeight.w600,
       ),
       unselectedLabelTextStyle: TextStyle(
         color: effectiveColorScheme.onSurfaceVariant,
-        fontSize: 12,
+        fontSize: AppType.sizeCaption,
         fontWeight: FontWeight.w500,
       ),
     ),
     popupMenuTheme: base.popupMenuTheme.copyWith(
+      textStyle: AppType.body.copyWith(
+        color: effectiveColorScheme.onSurface,
+      ),
       color: isLight
           ? colorScheme.surfaceContainerLow
           : (isPureBlack ? _pureBlackContainer : null),
@@ -429,7 +478,7 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
     snackBarTheme: SnackBarThemeData(
       backgroundColor: effectiveColorScheme.secondaryContainer,
       closeIconColor: effectiveColorScheme.onSecondaryContainer,
-      contentTextStyle: TextStyle(
+      contentTextStyle: AppType.body.copyWith(
         color: effectiveColorScheme.onSecondaryContainer,
         fontWeight: FontWeight.w500,
       ),
@@ -446,8 +495,27 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
     ),
     visualDensity: VisualDensity.adaptivePlatformDensity,
     useMaterial3: true,
-    textTheme: base.textTheme.apply(
-      fontFamily: _bodyFont,
+    // Explicit TextTheme on the AppType scale (app_typography.dart),
+    // so Theme text styles and hard-coded tokens never drift apart.
+    // Sizes stay close to the Material defaults the layouts were built
+    // with; only the weights/families are unified.
+    textTheme: TextTheme(
+      displayLarge: AppType.display,
+      displayMedium: AppType.screenTitle,
+      displaySmall: AppType.displaySmall,
+      headlineLarge: AppType.titleLarge,
+      headlineMedium: AppType.titleMedium,
+      headlineSmall: AppType.headlineSmall,
+      titleLarge: AppType.titleLarge.copyWith(fontWeight: FontWeight.w600),
+      titleMedium: AppType.titleSmall.copyWith(fontWeight: FontWeight.w500),
+      titleSmall: AppType.listTitle,
+      bodyLarge: AppType.input,
+      bodyMedium: AppType.body,
+      bodySmall: AppType.caption,
+      labelLarge: AppType.button,
+      labelMedium: AppType.chipSmall.copyWith(fontWeight: FontWeight.w500),
+      labelSmall: AppType.overlineSmall,
+    ).apply(
       displayColor: effectiveColorScheme.onSurface,
       bodyColor: effectiveColorScheme.onSurface,
     ),

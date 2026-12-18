@@ -20,6 +20,7 @@
  */
 
 import 'package:material_ui/material_ui.dart';
+import 'package:musify/theme/app_typography.dart';
 import 'package:musify/widgets/marquee.dart';
 
 class SectionTitle extends StatelessWidget {
@@ -47,7 +48,8 @@ class SectionTitle extends StatelessWidget {
                 style: TextStyle(
                   color: colorScheme.onSurface,
                   fontSize:
-                      Theme.of(context).textTheme.titleMedium?.fontSize ?? 16,
+                      Theme.of(context).textTheme.titleMedium?.fontSize ??
+                      AppType.sizeTitleSmall,
                   fontWeight: FontWeight.w600,
                 ),
               ),

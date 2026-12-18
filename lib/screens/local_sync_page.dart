@@ -32,6 +32,7 @@ import 'package:musify/services/local_sync/sync_data.dart';
 import 'package:musify/services/local_sync_service.dart';
 import 'package:musify/services/router_service.dart';
 import 'package:musify/services/settings_manager.dart';
+import 'package:musify/theme/app_typography.dart';
 import 'package:musify/utilities/app_utils.dart';
 import 'package:musify/utilities/flutter_toast.dart';
 import 'package:musify/utilities/platform_utils.dart';
@@ -224,7 +225,7 @@ class _PinDigits extends StatelessWidget {
                 child: Text(
                   pin[i],
                   style: TextStyle(
-                    fontSize: 24,
+                    fontSize: AppType.sizeDisplaySmall,
                     fontWeight: FontWeight.w700,
                     color: colorScheme.onSecondaryContainer,
                   ),
@@ -628,7 +629,7 @@ class _LocalSyncPageState extends State<LocalSyncPage> {
                 textAlign: TextAlign.center,
                 maxLength: 6,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                style: theme.textTheme.headlineSmall?.copyWith(
+                style: theme.textTheme.displaySmall?.copyWith(
                   letterSpacing: _pinSpacing,
                   fontWeight: FontWeight.w600,
                 ),

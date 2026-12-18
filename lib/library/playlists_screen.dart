@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:musify/theme/app_themes.dart';
+import 'package:musify/theme/app_typography.dart';
 
 /// Playlists Screen für Spotifree v4.0.0
 /// Liquid Glass Design mit Liste von Playlists und Swipe-Actions
@@ -47,9 +48,9 @@ class PlaylistsScreen extends StatelessWidget {
         title: const Text(
           'Playlists',
           style: TextStyle(
-            fontFamily: 'Inter',
+            fontFamily: AppType.fontDisplay,
             fontWeight: FontWeight.w700,
-            fontSize: 28,
+            fontSize: AppType.sizeScreenTitle,
           ),
         ),
         leading: IconButton(
@@ -95,8 +96,8 @@ class PlaylistsScreen extends StatelessWidget {
           'New Playlist',
           style: TextStyle(
             color: accentGreen,
-            fontFamily: 'Plus Jakarta Sans',
-            fontSize: 14,
+            fontFamily: AppType.fontBody,
+            fontSize: AppType.sizeBody,
             fontWeight: FontWeight.w500,
           ),
         ),
@@ -143,17 +144,17 @@ class PlaylistsScreen extends StatelessWidget {
         title: Text(
           playlist.title,
           style: TextStyle(
-            fontFamily: 'Inter',
+            fontFamily: AppType.fontDisplay,
             fontWeight: FontWeight.w500,
-            fontSize: 16,
+            fontSize: AppType.sizeTitleSmall,
             color: effectiveColorScheme.onSurface,
           ),
         ),
         subtitle: Text(
           '${playlist.songCount} songs',
           style: TextStyle(
-            fontFamily: 'Plus Jakarta Sans',
-            fontSize: 12,
+            fontFamily: AppType.fontBody,
+            fontSize: AppType.sizeCaption,
             color: effectiveColorScheme.onSurfaceVariant,
           ),
         ),

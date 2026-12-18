@@ -22,6 +22,7 @@
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:musify/extensions/l10n.dart';
+import 'package:musify/theme/app_typography.dart';
 import 'package:musify/theme/liquid_glass.dart';
 
 class ConfirmationDialog extends StatelessWidget {
@@ -62,10 +63,13 @@ class ConfirmationDialog extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               context.l10n!.confirmation,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
               style: TextStyle(
                 color: colorScheme.onSurface,
                 fontWeight: FontWeight.w600,
-                fontSize: 20,
+                fontSize: AppType.sizeTitleMedium,
               ),
             ),
             if (confirmationMessage != null) ...[
@@ -77,36 +81,42 @@ class ConfirmationDialog extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 24),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 12,
+              runSpacing: 12,
               children: [
                 LiquidGlassContainer(
                   radius: 12,
                   opacity: 0.06,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 12,
-                  ),
+                  padding: EdgeInsets.zero,
                   child: TextButton(
                     onPressed: onCancel,
-                    child: Text(context.l10n!.cancel),
+                    style: AppButtons.text(
+                      foregroundColor: colorScheme.onSurface,
+                    ),
+                    child: Text(
+                      context.l10n!.cancel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ),
-                const SizedBox(width: 12),
                 LiquidGlassAccentCard(
                   radius: 12,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 12,
-                  ),
+                  padding: EdgeInsets.zero,
                   child: TextButton(
                     onPressed: onSubmit,
-                    style: TextButton.styleFrom(
+                    style: AppButtons.text(
                       foregroundColor: isDangerous
                           ? colorScheme.error
                           : ultraDark,
                     ),
-                    child: Text(submitMessage),
+                    child: Text(
+                      submitMessage,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ),
               ],

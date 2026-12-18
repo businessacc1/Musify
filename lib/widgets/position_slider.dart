@@ -22,6 +22,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:musify/main.dart';
 import 'package:musify/models/position_data.dart';
+import 'package:musify/theme/app_typography.dart';
 import 'package:musify/utilities/formatter.dart';
 
 PositionData _positionData = PositionData(
@@ -98,7 +99,7 @@ class _PositionSliderState extends State<PositionSlider> {
     );
   }
 
-  static const _textStyle = TextStyle(fontSize: 15);
+  static const _textStyle = TextStyle(fontSize: AppType.sizeListTitle);
 
   Widget _buildPositionRow(BuildContext context, PositionData positionData) {
     final positionText = formatDuration(

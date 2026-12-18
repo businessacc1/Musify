@@ -33,6 +33,7 @@ import 'package:musify/services/data_manager.dart';
 import 'package:musify/services/io_service.dart';
 import 'package:musify/services/router_service.dart';
 import 'package:musify/services/settings_manager.dart';
+import 'package:musify/theme/app_typography.dart';
 import 'package:musify/utilities/flutter_toast.dart';
 import 'package:musify/utilities/platform_utils.dart';
 import 'package:musify/utilities/url_launcher.dart';
@@ -105,7 +106,7 @@ Future<void> checkAppUpdates() async {
                 context.l10n!.appUpdateIsAvailable,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 22,
+                  fontSize: AppType.sizeTitleLarge,
                   fontWeight: FontWeight.w600,
                   color: colorScheme.onSurface,
                 ),
@@ -124,7 +125,7 @@ Future<void> checkAppUpdates() async {
                   'V$latestVersion',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: AppType.sizeBody,
                     fontWeight: FontWeight.w600,
                     color: colorScheme.onPrimaryContainer,
                   ),

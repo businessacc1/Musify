@@ -25,6 +25,7 @@ import 'package:musify/constants/app_constants.dart';
 import 'package:musify/extensions/l10n.dart';
 import 'package:musify/services/playlists_manager.dart';
 import 'package:musify/services/settings_manager.dart';
+import 'package:musify/theme/app_typography.dart';
 import 'package:musify/utilities/app_utils.dart';
 import 'package:musify/utilities/flutter_toast.dart';
 import 'package:musify/utilities/playlist_utils.dart';
@@ -213,14 +214,18 @@ class _PlaylistFolderPageState extends State<PlaylistFolderPage> {
                   color: colorScheme.onSecondaryContainer,
                 ),
                 const SizedBox(width: 6),
-                Text(
-                  playlistCount == 1
-                      ? '1 ${context.l10n!.playlist.toLowerCase()}'
-                      : '$playlistCount ${context.l10n!.playlists.toLowerCase()}',
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: colorScheme.onSecondaryContainer,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.2,
+                Flexible(
+                  child: Text(
+                    playlistCount == 1
+                        ? '1 ${context.l10n!.playlist.toLowerCase()}'
+                        : '$playlistCount ${context.l10n!.playlists.toLowerCase()}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: colorScheme.onSecondaryContainer,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.2,
+                    ),
                   ),
                 ),
               ],
@@ -249,7 +254,7 @@ class _PlaylistFolderPageState extends State<PlaylistFolderPage> {
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: Theme.of(context).colorScheme.onSurface.withAlpha(180),
-                fontSize: 16,
+                fontSize: AppType.sizeTitleSmall,
               ),
             ),
           ],

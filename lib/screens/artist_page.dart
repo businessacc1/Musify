@@ -32,6 +32,7 @@ import 'package:musify/services/artist_service.dart';
 import 'package:musify/services/playlists_manager.dart';
 import 'package:musify/services/router_service.dart';
 import 'package:musify/services/settings_manager.dart';
+import 'package:musify/theme/app_typography.dart';
 import 'package:musify/theme/liquid_glass.dart';
 import 'package:musify/utilities/app_utils.dart';
 import 'package:musify/utilities/async_loader.dart';
@@ -41,7 +42,6 @@ import 'package:musify/widgets/mini_player_bottom_space.dart';
 import 'package:musify/widgets/playlist_hero_artwork.dart';
 import 'package:musify/widgets/playlist_page/add_to_playlist_button.dart';
 import 'package:musify/widgets/playlist_page/download_button.dart';
-import 'package:musify/widgets/playlist_page/empty_playlist_state.dart';
 import 'package:musify/widgets/playlist_page/like_button.dart';
 import 'package:musify/widgets/playlist_page/playlist_action_buttons.dart';
 import 'package:musify/widgets/playlist_page/playlist_header.dart';
@@ -364,7 +364,7 @@ class _ArtistPageState extends State<ArtistPage> {
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: colorScheme.onSurfaceVariant,
-                          fontSize: 16,
+                          fontSize: AppType.sizeTitleSmall,
                         ),
                       ),
                     ],
@@ -498,7 +498,7 @@ class _ArtistPageState extends State<ArtistPage> {
         child: LiquidGlassAccentCard(
           radius: 24,
           isActive: true,
-          padding: const EdgeInsets.symmetric(vertical: 16),
+          padding: const EdgeInsets.symmetric(vertical: 12),
           onTap: () => context.push(
             NavigationManager.artistSongsPath(context, _resolvedArtistId),
             extra: artistPlaylistData(_artist!),
@@ -506,12 +506,16 @@ class _ArtistPageState extends State<ArtistPage> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(
-                context.l10n!.allSongs,
-                style: TextStyle(
-                  color: accentGreen,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
+              Flexible(
+                child: Text(
+                  context.l10n!.allSongs,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: accentGreen,
+                    fontSize: AppType.sizeTitleSmall,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
               const SizedBox(width: 8),

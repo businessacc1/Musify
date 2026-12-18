@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:musify/theme/app_themes.dart';
+import 'package:musify/theme/app_typography.dart';
 
 /// Library Screen für Spotifree v4.0.0
 /// Liquid Glass Design mit Tab-Navigation: Songs, Alben, Künstler, Playlists
@@ -31,9 +32,9 @@ class LibraryScreen extends StatelessWidget {
         title: const Text(
           'Library',
           style: TextStyle(
-            fontFamily: 'Inter',
+            fontFamily: AppType.fontDisplay,
             fontWeight: FontWeight.w700,
-            fontSize: 28,
+            fontSize: AppType.sizeScreenTitle,
           ),
         ),
         leading: IconButton(
@@ -83,8 +84,8 @@ class LibraryScreen extends StatelessWidget {
                 labelColor: accentGreen,
                 unselectedLabelColor: effectiveColorScheme.onSurfaceVariant,
                 labelStyle: TextStyle(
-                  fontFamily: 'Plus Jakarta Sans',
-                  fontSize: 14,
+                  fontFamily: AppType.fontBody,
+                  fontSize: AppType.sizeBody,
                   fontWeight: FontWeight.w600,
                 ),
                 tabs: tabs.map((tab) => _buildTab(tab, effectiveColorScheme)).toList(),
@@ -178,8 +179,8 @@ class LibraryScreen extends StatelessWidget {
                 hintText: 'Search in Library',
                 hintStyle: TextStyle(
                   color: placeholderTextColor,
-                  fontFamily: 'Plus Jakarta Sans',
-                  fontSize: 14,
+                  fontFamily: AppType.fontBody,
+                  fontSize: AppType.sizeBody,
                 ),
                 border: InputBorder.none,
               ),
@@ -225,25 +226,25 @@ class LibraryScreen extends StatelessWidget {
           title: Text(
             'Song ${index + 1}',
             style: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: AppType.fontDisplay,
               fontWeight: FontWeight.w500,
-              fontSize: 14,
+              fontSize: AppType.sizeBody,
               color: effectiveColorScheme.onSurface,
             ),
           ),
           subtitle: Text(
             'Artist Name',
             style: TextStyle(
-              fontFamily: 'Plus Jakarta Sans',
-              fontSize: 11,
+              fontFamily: AppType.fontBody,
+              fontSize: AppType.sizeCaptionSmall,
               color: effectiveColorScheme.onSurfaceVariant,
             ),
           ),
           trailing: Text(
             '3:45',
             style: TextStyle(
-              fontFamily: 'Plus Jakarta Sans',
-              fontSize: 11,
+              fontFamily: AppType.fontBody,
+              fontSize: AppType.sizeCaptionSmall,
               color: effectiveColorScheme.onSurfaceVariant,
             ),
           ),

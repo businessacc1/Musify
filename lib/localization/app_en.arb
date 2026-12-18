@@ -224,6 +224,7 @@
   "pinnedPlaylists": "Pinned",
   "pinnedPlaylistsLimit": "You can pin up to 5 playlists or albums",
   "play": "Play",
+  "playback": "Playback",
   "playNext": "Play next",
   "playlist": "Playlist",
   "playlistAlreadyDownloaded": "Playlist already downloaded",
@@ -567,5 +568,7 @@
   "removeLocalFile": "Remove from this list",
   "removeLocalFileQuestion": "Remove this file from the app? The original file on your device is not deleted.",
   "yes": "Yes",
-  "youtubePlaylistLinkOrId": "YouTube playlist link or ID"
+  "youtubePlaylistLinkOrId": "YouTube playlist link or ID",
+  "startSongRadio": "Start song radio",
+  "songRadioNoSimilarSongs": "No similar songs found - playing this song only"
 }

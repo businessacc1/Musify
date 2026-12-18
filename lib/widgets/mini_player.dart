@@ -29,6 +29,7 @@ import 'package:musify/theme/app_colors.dart' hide deepDark, ultraDarkElevated, 
 import 'package:musify/main.dart';
 import 'package:musify/models/position_data.dart';
 import 'package:musify/screens/now_playing_page.dart';
+import 'package:musify/theme/app_typography.dart';
 import 'package:musify/widgets/marquee.dart';
 import 'package:musify/widgets/song_artwork.dart';
 import 'package:rxdart/rxdart.dart';
@@ -286,7 +287,7 @@ class _Metadata extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: colorScheme.secondary,
-                fontSize: 15,
+                fontSize: AppType.sizeListTitle,
                 fontWeight: FontWeight.w600,
                 letterSpacing: 0.1,
               ),
@@ -300,7 +301,7 @@ class _Metadata extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: colorScheme.onSurfaceVariant,
-                fontSize: 13,
+                fontSize: AppType.sizeBodySmall,
               ),
             ),
           ],

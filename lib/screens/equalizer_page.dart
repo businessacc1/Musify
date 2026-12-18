@@ -26,23 +26,50 @@ import 'package:musify/constants/app_constants.dart';
 import 'package:musify/extensions/l10n.dart';
 import 'package:musify/main.dart';
 import 'package:musify/services/settings_manager.dart';
+import 'package:musify/theme/app_typography.dart';
 import 'package:musify/widgets/mini_player_bottom_space.dart';
 
-class EqualizerPage extends StatefulWidget {
+/// Standalone page wrapper around [EqualizerSection]. The settings page
+/// embeds the section directly; this stays for any direct navigation.
+class EqualizerPage extends StatelessWidget {
   const EqualizerPage({super.key});
 
   @override
-  State<EqualizerPage> createState() => _EqualizerPageState();
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      appBar: AppBar(
+        title: Text(context.l10n!.equalizer),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+      ),
+      body: const SingleChildScrollView(
+        padding: commonSingleChildScrollViewPadding,
+        child: Column(
+          children: [EqualizerSection(), MiniPlayerBottomSpace()],
+        ),
+      ),
+    );
+  }
 }
 
-class _EqualizerPageState extends State<EqualizerPage> {
+/// Equalizer controls without their own scaffold or scroll view, so they
+/// can sit inside the settings list. Clean rows only, no boxes/cards.
+class EqualizerSection extends StatefulWidget {
+  const EqualizerSection({super.key});
+
+  @override
+  State<EqualizerSection> createState() => _EqualizerSectionState();
+}
+
+class _EqualizerSectionState extends State<EqualizerSection> {
   AndroidEqualizerParameters? _params;
   List<double> _gains = [];
   bool _enabled = equalizerEnabled.value;
   bool _isLoading = true;
   String? _activePreset;
 
-  // Preset IDs
   static const List<String> _presetIds = [
     'balanced',
     'bassBoost',
@@ -53,7 +80,6 @@ class _EqualizerPageState extends State<EqualizerPage> {
     'electronic',
   ];
 
-  // Get localized name for a preset
   String _getPresetLocalizedName(BuildContext context, String presetId) {
     switch (presetId) {
       case 'balanced':
@@ -81,63 +107,48 @@ class _EqualizerPageState extends State<EqualizerPage> {
     if (bandCount == 0) return [];
 
     // Normalize band index to 0-1 range for frequency distribution
-    final normalizedGains = List<double>.generate(bandCount, (i) {
+    return List<double>.generate(bandCount, (i) {
       final position = bandCount > 1 ? i / (bandCount - 1) : 0.0;
 
       switch (preset) {
         case 'balanced':
-          // Neutral, flat response
           return 0.0;
-
         case 'bassBoost':
-          // Strong bass, reduced highs
           if (position < 0.33) return 8.0;
           if (position < 0.66) return 3.0;
           return -2.0;
-
         case 'trebleBoost':
-          // Strong treble, reduced lows
           if (position < 0.33) return -2.0;
           if (position < 0.66) return 2.0;
           return 8.0;
-
         case 'vocal':
-          // Mid-range boost for clear vocals
           if (position < 0.2) return 2.0;
           if (position < 0.5) return 6.0;
           if (position < 0.8) return 4.0;
           return 1.0;
-
         case 'rock':
-          // Powerful bass + presence peak
           if (position < 0.25) return 7.0;
           if (position < 0.5) return 2.0;
           if (position < 0.75) return 4.0;
           return 6.0;
-
         case 'pop':
-          // Balanced with slight mid boost
           if (position < 0.3) return 3.0;
           if (position < 0.6) return 4.0;
           return 2.0;
-
         case 'electronic':
-          // Punchy bass + presence peak
           if (position < 0.2) return 9.0;
           if (position < 0.5) return -1.0;
           if (position < 0.8) return 3.0;
           return 7.0;
-
         default:
           return 0.0;
       }
     });
-
-    return normalizedGains;
   }
 
   Future<void> _applyPreset(String preset) async {
     final presetGains = _getPresetGains(preset);
+    if (presetGains.isEmpty) return;
     for (var i = 0; i < presetGains.length; i++) {
       await audioHandler.setEqualizerBandGain(i, presetGains[i]);
     }
@@ -145,6 +156,17 @@ class _EqualizerPageState extends State<EqualizerPage> {
     setState(() {
       _gains = presetGains;
       _activePreset = preset;
+    });
+  }
+
+  Future<void> _resetBands() async {
+    final params = _params;
+    if (params == null) return;
+    await audioHandler.resetEqualizerBands();
+    if (!mounted) return;
+    setState(() {
+      _gains = List<double>.filled(params.bands.length, 0);
+      _activePreset = null;
     });
   }
 
@@ -158,20 +180,16 @@ class _EqualizerPageState extends State<EqualizerPage> {
     try {
       final params = await audioHandler.getEqualizerParameters();
       if (!mounted) return;
-
-      if (params != null) {
-        setState(() {
-          _params = params;
-          _gains = params.bands.map((band) => band.gain).toList();
-          _enabled = equalizerEnabled.value;
-          _isLoading = false;
-        });
-      } else {
-        setState(() => _isLoading = false);
-      }
+      setState(() {
+        _params = params;
+        _gains =
+            params?.bands.map((band) => band.gain).toList() ?? <double>[];
+        _enabled = equalizerEnabled.value;
+        _isLoading = false;
+      });
     } catch (e, stackTrace) {
       logger.log(
-        'Failed to load equalizer page',
+        'Failed to load equalizer',
         error: e,
         stackTrace: stackTrace,
       );
@@ -179,6 +197,11 @@ class _EqualizerPageState extends State<EqualizerPage> {
         setState(() => _isLoading = false);
       }
     }
+  }
+
+  void _retryLoad() {
+    setState(() => _isLoading = true);
+    _loadEqualizer();
   }
 
   String _formatFrequency(double hz) {
@@ -192,245 +215,203 @@ class _EqualizerPageState extends State<EqualizerPage> {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    if (_isLoading) {
+      return const SizedBox(
+        height: 72,
+        child: Center(
+          child: CircularProgressIndicator(strokeWidth: 2.5),
+        ),
+      );
+    }
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(context.l10n!.equalizer),
-        actions: [
-          IconButton(
-            icon: const Icon(FluentIcons.arrow_clockwise_24_filled),
-            tooltip: context.l10n!.equalizerResetBands,
-            onPressed: () async {
-              await audioHandler.resetEqualizerBands();
-              final params = _params;
-              if (!mounted || params == null) return;
-              setState(() {
-                _gains = List<double>.filled(params.bands.length, 0);
-                _activePreset = null;
-              });
-            },
-          ),
-        ],
-      ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : _params == null
-          ? Center(
-              child: Padding(
-                padding: commonSingleChildScrollViewPadding,
-                child: Text(
-                  context.l10n!.equalizerInitFailed,
-                  style: Theme.of(context).textTheme.bodyLarge,
-                  textAlign: TextAlign.center,
+    final params = _params;
+    if (params == null || params.bands.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                context.l10n!.equalizerInitFailed,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
-            )
-          : ListView(
-              padding: commonSingleChildScrollViewPadding,
-              children: [
-                // Enable/Disable Section
-                Card.filled(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                context.l10n!.equalizerEnable,
-                                style: Theme.of(context).textTheme.titleMedium
-                                    ?.copyWith(color: colorScheme.onSurface),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                _enabled
-                                    ? context.l10n!.equalizerEnabledHint
-                                    : context.l10n!.equalizerDisabledHint,
-                                style: Theme.of(context).textTheme.bodySmall,
-                              ),
-                            ],
-                          ),
-                        ),
-                        Switch.adaptive(
-                          value: _enabled,
-                          onChanged: (value) async {
-                            await audioHandler.setEqualizerEnabled(value);
-                            if (!mounted) return;
-                            setState(() => _enabled = value);
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 24),
-
-                // Presets Section
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        context.l10n!.equalizerPresets,
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      const SizedBox(height: 12),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: _presetIds.map((presetId) {
-                          final isActive = _activePreset == presetId;
-                          return FilledButton(
-                            onPressed: () => _applyPreset(presetId),
-                            style: FilledButton.styleFrom(
-                              backgroundColor: isActive
-                                  ? colorScheme.primary
-                                  : colorScheme.surfaceContainerHighest,
-                              foregroundColor: isActive
-                                  ? colorScheme.onPrimary
-                                  : colorScheme.onSurface,
-                              elevation: isActive ? 2 : 0,
-                            ),
-                            child: Text(
-                              _getPresetLocalizedName(context, presetId),
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 28),
-
-                // Bands Section
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: colorScheme.surfaceContainerHigh,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Column(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            context.l10n!.equalizerBands,
-                            style: Theme.of(context).textTheme.titleMedium,
-                          ),
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        child: Column(
-                          children: List.generate(_params!.bands.length, (
-                            index,
-                          ) {
-                            final band = _params!.bands[index];
-                            final gain = _gains[index];
-                            final min = _params!.minDecibels;
-                            final max = _params!.maxDecibels;
-                            final isLast = index == _params!.bands.length - 1;
-
-                            return Padding(
-                              padding: EdgeInsets.only(
-                                bottom: isLast ? 16 : 12,
-                              ),
-                              child: Card.filled(
-                                color: colorScheme.surface,
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 16,
-                                    vertical: 12,
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Text(
-                                            _formatFrequency(
-                                              band.centerFrequency,
-                                            ),
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .titleSmall
-                                                ?.copyWith(
-                                                  fontWeight: FontWeight.w600,
-                                                ),
-                                          ),
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 8,
-                                              vertical: 4,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color:
-                                                  colorScheme.primaryContainer,
-                                              borderRadius:
-                                                  BorderRadius.circular(6),
-                                            ),
-                                            child: Text(
-                                              '${gain.toStringAsFixed(1)} dB',
-                                              style: Theme.of(context)
-                                                  .textTheme
-                                                  .labelSmall
-                                                  ?.copyWith(
-                                                    color: colorScheme
-                                                        .onPrimaryContainer,
-                                                    fontWeight: FontWeight.w600,
-                                                  ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 12),
-                                      Slider.adaptive(
-                                        value: gain.clamp(min, max),
-                                        min: min,
-                                        max: max,
-                                        divisions: ((max - min) * 2).round(),
-                                        label: '${gain.toStringAsFixed(1)} dB',
-                                        onChanged: (value) {
-                                          setState(() {
-                                            _gains[index] = value;
-                                            _activePreset = null;
-                                          });
-                                        },
-                                        onChangeEnd: (value) async {
-                                          await audioHandler
-                                              .setEqualizerBandGain(
-                                                index,
-                                                value,
-                                              );
-                                        },
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            );
-                          }),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 12),
-                const MiniPlayerBottomSpace(),
-              ],
             ),
+            const SizedBox(width: 8),
+            TextButton(
+              onPressed: _retryLoad,
+              child: Text(context.l10n!.retry),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final colorScheme = Theme.of(context).colorScheme;
+    final subLabelStyle = Theme.of(context).textTheme.labelLarge?.copyWith(
+      color: colorScheme.onSurfaceVariant,
+      fontWeight: FontWeight.w700,
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Enable row, same clean style as the other settings rows.
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+          child: Row(
+            children: [
+              // Aligns the label with the other settings row labels
+              // (icon 28 + gap 14) without repeating the header icon.
+              const SizedBox(width: 42),
+              Expanded(
+                child: Text(
+                  context.l10n!.equalizerEnable,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: AppType.sizeListTitle,
+                    color: colorScheme.onSurface,
+                  ),
+                ),
+              ),
+              IconButton(
+                icon: const Icon(
+                  FluentIcons.arrow_clockwise_24_regular,
+                  size: 20,
+                ),
+                tooltip: context.l10n!.equalizerResetBands,
+                visualDensity: VisualDensity.compact,
+                onPressed: _resetBands,
+              ),
+              Switch(
+                value: _enabled,
+                onChanged: (value) async {
+                  await audioHandler.setEqualizerEnabled(value);
+                  if (!mounted) return;
+                  setState(() => _enabled = value);
+                },
+              ),
+            ],
+          ),
+        ),
+        Divider(
+          height: 1,
+          thickness: 0.6,
+          indent: 46,
+          color: colorScheme.outline.withValues(alpha: 0.18),
+        ),
+        const SizedBox(height: 16),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Text(context.l10n!.equalizerPresets, style: subLabelStyle),
+        ),
+        const SizedBox(height: 10),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: _presetIds.map((presetId) {
+              final isActive = _activePreset == presetId;
+              return ChoiceChip(
+                label: Text(_getPresetLocalizedName(context, presetId)),
+                selected: isActive,
+                showCheckmark: false,
+                visualDensity: VisualDensity.compact,
+                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                backgroundColor: colorScheme.surfaceContainerHighest
+                    .withValues(alpha: 0.45),
+                selectedColor: const Color(0xFF02CD41),
+                side: BorderSide(
+                  color: isActive
+                      ? Colors.transparent
+                      : colorScheme.outline.withValues(alpha: 0.25),
+                ),
+                labelStyle: TextStyle(
+                  fontSize: AppType.sizeBodySmall,
+                  fontWeight: FontWeight.w600,
+                  color: isActive ? Colors.black : colorScheme.onSurface,
+                ),
+                onSelected: (_) => _applyPreset(presetId),
+              );
+            }).toList(),
+          ),
+        ),
+        const SizedBox(height: 20),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Text(context.l10n!.equalizerBands, style: subLabelStyle),
+        ),
+        const SizedBox(height: 4),
+        // Compact band rows: frequency, slider, gain. The slider theme is
+        // pinned here so the taller settings sliders do not blow this up.
+        SliderTheme(
+          data: Theme.of(context).sliderTheme.copyWith(
+            trackHeight: 4,
+            thumbSize: WidgetStateProperty.all(const Size(10, 26)),
+          ),
+          child: Column(
+            children: List.generate(params.bands.length, (index) {
+              final band = params.bands[index];
+              final gain = index < _gains.length
+                  ? _gains[index]
+                  : band.gain;
+              final min = params.minDecibels;
+              final max = params.maxDecibels;
+
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: 62,
+                      child: Text(
+                        _formatFrequency(band.centerFrequency),
+                        style: const TextStyle(
+                          fontSize: AppType.sizeBodySmall,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: Slider(
+                        value: gain.clamp(min, max),
+                        min: min,
+                        max: max,
+                        divisions: ((max - min) * 2).round(),
+                        label: '${gain.toStringAsFixed(1)} dB',
+                        onChanged: (value) {
+                          setState(() {
+                            if (index < _gains.length) {
+                              _gains[index] = value;
+                            }
+                            _activePreset = null;
+                          });
+                        },
+                        onChangeEnd: (value) =>
+                            audioHandler.setEqualizerBandGain(index, value),
+                      ),
+                    ),
+                    SizedBox(
+                      width: 58,
+                      child: Text(
+                        '${gain.toStringAsFixed(1)} dB',
+                        textAlign: TextAlign.right,
+                        style: TextStyle(
+                          fontSize: AppType.sizeCaption,
+                          fontWeight: FontWeight.w600,
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }),
+          ),
+        ),
+      ],
     );
   }
 }

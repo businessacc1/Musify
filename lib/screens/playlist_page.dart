@@ -717,12 +717,14 @@ class _PlaylistPageState extends State<PlaylistPage> {
       logger.log('Warning: Song ${song['ytid']} not found in full playlist');
     }
 
-    final canSwipeRemove = isRemovable && !isSearching;
+    // Entfernen nur bei eigenen Playlists und nicht waehrend der Suche
+    // (bestehende Semantik des Song-Menues); Queue geht immer.
+    final canRemove = isRemovable && !isSearching;
     final songBar = SongBar(
       song,
       true,
       key: listItemKey('playlist_song', index, song),
-      onRemove: canSwipeRemove ? () => _removeSong(song) : null,
+      onRemove: canRemove ? () => _removeSong(song) : null,
       onPlay: () {
         audioHandler.playPlaylistSong(
           playlist: _playlist,
@@ -734,22 +736,99 @@ class _PlaylistPageState extends State<PlaylistPage> {
       onRenamed: () => setState(() {}),
     );
 
-    // Rechts -> links wischen loescht den Song aus der Playlist.
-    if (!canSwipeRemove) return songBar;
+    // Swipe-Aktionen, nur im Playlist-Kontext:
+    // links -> rechts: zur Warteschlange hinzufuegen (gruen),
+    // rechts -> links: aus der Playlist entfernen (rot, nur eigene
+    // Playlists, nie die Datei). confirmDismiss fuehrt die Aktion aus
+    // und gibt immer false zurueck: die Zeile wird nie wirklich
+    // "dismissed", sondern federt zurueck (Queue) bzw. verschwindet
+    // ueber setState in _removeSong (inkl. Undo-Snackbar). So kann
+    // auch ein fehlgeschlagenes Entfernen die Liste nicht kaputt
+    // machen ("dismissed widget still in tree").
+    final colorScheme = Theme.of(context).colorScheme;
     return Dismissible(
-      key: ValueKey('swipe_remove_${song['ytid']}_$index'),
-      direction: DismissDirection.endToStart,
-      background: Container(
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: 24),
-        color: Theme.of(context).colorScheme.error,
-        child: Icon(
-          FluentIcons.delete_24_filled,
-          color: Theme.of(context).colorScheme.onError,
-        ),
+      key: ValueKey('playlist_swipe_${song['ytid']}_$index'),
+      direction: canRemove
+          ? DismissDirection.horizontal
+          : DismissDirection.startToEnd,
+      // 35 % der Zeilenbreite: bewusster Swipe noetig, normales
+      // vertikales Scrollen loest nichts aus.
+      dismissThresholds: const {
+        DismissDirection.startToEnd: 0.35,
+        DismissDirection.endToStart: 0.35,
+      },
+      background: _buildSwipeBackground(
+        alignment: Alignment.centerLeft,
+        color: colorScheme.primary,
+        foreground: colorScheme.onPrimary,
+        icon: FluentIcons.text_bullet_list_add_24_filled,
+        label: context.l10n!.addToQueue,
+        borderRadius: borderRadius,
       ),
-      onDismissed: (_) => _removeSong(song),
+      secondaryBackground: canRemove
+          ? _buildSwipeBackground(
+              alignment: Alignment.centerRight,
+              color: colorScheme.error,
+              foreground: colorScheme.onError,
+              icon: FluentIcons.delete_24_filled,
+              label: context.l10n!.removeFromPlaylist,
+              borderRadius: borderRadius,
+              iconLast: true,
+            )
+          : null,
+      confirmDismiss: (direction) async {
+        if (direction == DismissDirection.startToEnd) {
+          // Nicht awaiten: Zeile federt sofort zurueck, Toast folgt.
+          unawaited(_addSongToQueue(song));
+        } else {
+          _removeSong(song);
+        }
+        return false;
+      },
       child: songBar,
+    );
+  }
+
+  /// Gleiche Aktion wie "Zur Warteschlange hinzufuegen" im Song-Menue.
+  Future<void> _addSongToQueue(Map song) async {
+    await audioHandler.addToQueue(song);
+    if (mounted) {
+      showToast(
+        context,
+        context.l10n!.songAdded,
+        duration: const Duration(seconds: 1),
+      );
+    }
+  }
+
+  Widget _buildSwipeBackground({
+    required Alignment alignment,
+    required Color color,
+    required Color foreground,
+    required IconData icon,
+    required String label,
+    required BorderRadius borderRadius,
+    bool iconLast = false,
+  }) {
+    final iconWidget = Icon(icon, color: foreground);
+    final labelWidget = Flexible(
+      child: Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(color: foreground, fontWeight: FontWeight.w600),
+      ),
+    );
+    return Container(
+      decoration: BoxDecoration(color: color, borderRadius: borderRadius),
+      alignment: alignment,
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: iconLast
+            ? [labelWidget, const SizedBox(width: 8), iconWidget]
+            : [iconWidget, const SizedBox(width: 8), labelWidget],
+      ),
     );
   }
 }

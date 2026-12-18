@@ -30,6 +30,7 @@ import 'package:musify/services/common_services.dart';
 import 'package:musify/services/data_manager.dart';
 import 'package:musify/services/playlists_manager.dart';
 import 'package:musify/services/router_service.dart';
+import 'package:musify/theme/app_typography.dart';
 import 'package:musify/utilities/artwork_provider.dart';
 import 'package:musify/utilities/flutter_toast.dart';
 import 'package:musify/utilities/offline_playlist_dialogs.dart';
@@ -138,9 +139,10 @@ class PlaylistBar extends StatelessWidget {
                         Expanded(
                           child: Text(
                             displayTitle,
+                            maxLines: 1,
                             style: TextStyle(
                               fontWeight: FontWeight.w600,
-                              fontSize: 15,
+                              fontSize: AppType.sizeListTitle,
                               color: colorScheme.onSurface,
                             ),
                             overflow: TextOverflow.ellipsis,
@@ -479,7 +481,7 @@ class PlaylistBar extends StatelessWidget {
               child: OutlinedButton(
                 onPressed: () => Navigator.pop(context),
                 style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  padding: const EdgeInsets.symmetric(vertical: 10),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                   ),
@@ -487,6 +489,8 @@ class PlaylistBar extends StatelessWidget {
                 ),
                 child: Text(
                   context.l10n!.cancel,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: colorScheme.onSurface,
                     fontWeight: FontWeight.w600,
@@ -525,9 +529,11 @@ class PlaylistBar extends StatelessWidget {
       playlistCount == 1
           ? '1 ${context.l10n!.playlist.toLowerCase()}'
           : '$playlistCount ${context.l10n!.playlists.toLowerCase()}',
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
       style: TextStyle(
         color: Theme.of(context).colorScheme.onSurfaceVariant,
-        fontSize: 12,
+        fontSize: AppType.sizeCaption,
         fontWeight: FontWeight.w500,
       ),
     );

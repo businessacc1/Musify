@@ -65,8 +65,15 @@ class NowPlayingControls extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final availableHeight = constraints.maxHeight;
-        final isCompact = availableHeight < 280;
-        final isVeryCompact = availableHeight < 200;
+        // Schwellen (v5.2): Der Controls-Slot ist im Portrait
+        // 5/8 der Expanded-Flaeche. Bei 640dp Hoehe und ca. 48dp
+        // SafeArea bleiben ca. 300dp fuer diesen Slot (Rechnung in
+        // now_playing_page.dart), das ist noch die Normalstufe.
+        // Darunter (Split-Screen, Landscape) wird kompakt skaliert,
+        // damit Bogen, Play-Button und die Pille darunter nie
+        // ueberlappen oder ueberlaufen.
+        final isCompact = availableHeight < 290;
+        final isVeryCompact = availableHeight < 240;
 
         final spacing = isVeryCompact
             ? 2.0
@@ -79,6 +86,36 @@ class NowPlayingControls extends StatelessWidget {
             ? 0.75
             : 1.0;
         final fontScale = isCompact ? 0.9 : 1.0;
+
+        // v5.2: Bogen und Play-Button weiter unten, der Bogen
+        // staerker als der Play-Button. Der Abstand Titel->Bogen
+        // waechst am meisten, der Abstand Bogen->Play nur wenig,
+        // zusaetzlich sitzt der Bogen in seiner Flaeche tiefer
+        // (siehe arc_progress.dart). Auf hoeheren Bildschirmen
+        // kommt ein begrenzter Zusatz dazu, auf kleinen bleibt es
+        // bei den Mindestabstaenden, damit unten genug Luft zur
+        // Download-Plus-Shuffle-Pille bleibt.
+        final extraDown =
+            ((availableHeight - 300) / 12).clamp(0.0, 10.0).toDouble();
+        final arcTopGap = isVeryCompact
+            ? 4.0
+            : isCompact
+            ? 6.0
+            : 10.0 + extraDown * 0.3;
+        final playTopGap = isVeryCompact
+            ? 6.0
+            : isCompact
+            ? 8.0
+            : 14.0 + extraDown * 0.2;
+
+        // Bogenbreite an die Slot-Hoehe koppeln: Auf breiten, aber
+        // niedrigen Bildschirmen (z. B. 412x640) wuerde der volle
+        // Bogen den Slot sprengen und den Play-Button in die Pille
+        // druecken. 1.05 * Slot-Hoehe haelt die Hoehenrechnung ein;
+        // auf normalen Handys ist die Bildschirmbreite die Grenze.
+        final arcMaxWidth = (availableHeight * 1.05)
+            .clamp(0.0, isDesktop ? 400.0 : constraints.maxWidth)
+            .toDouble();
 
         return Column(
           mainAxisAlignment: MainAxisAlignment.start,
@@ -120,13 +157,12 @@ class NowPlayingControls extends StatelessWidget {
                 ],
               ),
             ),
+            SizedBox(height: arcTopGap),
             ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: isDesktop ? 400 : constraints.maxWidth,
-              ),
+              constraints: BoxConstraints(maxWidth: arcMaxWidth),
               child: const ArcProgress(),
             ),
-            SizedBox(height: spacing),
+            SizedBox(height: playTopGap),
             PlayerControlButtons(
               metadata: metadata,
               iconSize: adjustedIconSize * iconScale,

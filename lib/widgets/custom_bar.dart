@@ -20,6 +20,7 @@
  */
 
 import 'package:material_ui/material_ui.dart';
+import 'package:musify/theme/app_typography.dart';
 import 'package:musify/theme/liquid_glass.dart';
 
 class CustomBar extends StatelessWidget {
@@ -57,7 +58,6 @@ class CustomBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final effectiveIconColor = iconColor ?? const Color(0xFF02CD41);
-    final radius = borderRadius == BorderRadius.zero ? 12.0 : 12.0;
     final isLast = borderRadius != BorderRadius.zero;
 
     final row = InkWell(
@@ -84,9 +84,11 @@ class CustomBar extends StatelessWidget {
                 children: [
                   Text(
                     tileName,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontWeight: FontWeight.w600,
-                      fontSize: 15,
+                      fontSize: AppType.sizeListTitle,
                       color: textColor ?? colorScheme.onSurface,
                     ),
                   ),
@@ -94,6 +96,8 @@ class CustomBar extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       description!,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color:
                             textColor?.withValues(alpha: 0.75) ??
@@ -113,10 +117,15 @@ class CustomBar extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
             child: row,
           ),
-          const Divider(height: 1, thickness: 0.6, color: Color(0x2EFFFFFF)),
+          Divider(
+            height: 1,
+            thickness: 0.6,
+            indent: 46,
+            color: colorScheme.outline.withValues(alpha: 0.18),
+          ),
         ],
       );
     }

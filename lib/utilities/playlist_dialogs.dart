@@ -21,16 +21,12 @@
 
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:musify/common/widgets/glass_widgets.dart';
-import 'package:musify/constants/app_constants.dart';
 import 'package:musify/extensions/l10n.dart';
 import 'package:musify/services/playlists_manager.dart';
 import 'package:musify/theme/liquid_glass.dart';
 import 'package:musify/utilities/artwork_provider.dart';
-import 'package:musify/utilities/flutter_toast.dart';
 import 'package:musify/utilities/playlist_image_picker.dart';
-import 'package:musify/widgets/dialog_item.dart';
 
 void showCreatePlaylistDialog(
   BuildContext context, {
@@ -351,240 +347,169 @@ void showCreatePlaylistDialog(
   );
 }
 
+/// "Zu Playlist hinzufuegen" (v5.2): nur die einzelnen Playlists,
+/// sonst nichts. Keine Suche, keine Buttons, kein Erstellen, keine
+/// Ordner-Kopfzeilen (Ordner-Playlists stehen flach in der Liste),
+/// kein Chevron. Geschlossen wird per Tippen ausserhalb oder
+/// Zurueck-Geste. Der Dialog ist deckend (ultraDarkElevated).
 void showAddToPlaylistDialog(
   BuildContext context, {
   dynamic song,
   List<dynamic>? songs,
 }) {
+  // Alle eigenen Playlists flach sammeln: zuerst die ohne Ordner,
+  // dann die aus Ordnern, per ytid dedupliziert. Playlists ohne
+  // ytid koennen nichts aufnehmen und werden ausgelassen.
+  final playlists = <Map>[];
+  final seenIds = <String>{};
+  void collect(dynamic playlist) {
+    if (playlist is! Map) return;
+    final id = playlist['ytid']?.toString().trim() ?? '';
+    if (id.isEmpty || !seenIds.add(id)) return;
+    playlists.add(playlist);
+  }
+
+  for (final playlist in getPlaylistsNotInFolders()) {
+    collect(playlist);
+  }
+  for (final folder in userPlaylistFolders.value) {
+    final folderPlaylists = folder['playlists'];
+    if (folderPlaylists is List) {
+      for (final playlist in folderPlaylists) {
+        collect(playlist);
+      }
+    }
+  }
+
   showDialog(
     context: context,
     builder: (BuildContext context) {
       final colorScheme = Theme.of(context).colorScheme;
-      final folders = userPlaylistFolders.value
-          .where(
-            (folder) =>
-                folder['playlists'] != null &&
-                (folder['playlists'] as List).isNotEmpty,
-          )
-          .toList();
-      final topLevelPlaylists = getPlaylistsNotInFolders();
 
-      final hasAny =
-          (folders.isNotEmpty) || (topLevelPlaylists.isNotEmpty);
-
-      Widget buildContent() {
-        if (!hasAny) {
-          return GlassEmptyState(
-            icon: Icons.music_note,
-            title: context.l10n!.noCustomPlaylists,
-            subtitle: context.l10n!.createYourFirstPlaylist,
-            action: LiquidGlassAccentCard(
-              radius: 12,
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-              child: TextButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                  showCreatePlaylistDialog(
-                    context,
-                    songToAdd: song,
-                    songsToAdd: songs,
-                  );
-                },
-                style: TextButton.styleFrom(foregroundColor: ultraDark),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(FluentIcons.add_24_regular, size: 18),
-                    const SizedBox(width: 8),
-                    Text(
-                      context.l10n!.createPlaylist,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+      void addTo(Map playlist) {
+        if (song != null) {
+          GlassSuccessSnackBar.show(
+            context,
+            message: addSongInCustomPlaylist(context, playlist['ytid'], song),
+          );
+        } else if (songs != null && songs.isNotEmpty) {
+          GlassSuccessSnackBar.show(
+            context,
+            message:
+                addSongsInCustomPlaylist(context, playlist['ytid'], songs),
           );
         }
+        Navigator.pop(context);
+      }
 
-        return ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.sizeOf(context).height * 0.6,
-          ),
-          child: ListView.builder(
-            itemCount: folders.length + topLevelPlaylists.length,
-            shrinkWrap: true,
-            itemBuilder: (context, index) {
-              if (index < folders.length) {
-                final folder = folders[index];
-
-                return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
-                  child: ExpansionTile(
-                    collapsedBackgroundColor:
-                        colorScheme.surfaceContainerLow.withValues(alpha: 0.5),
-                    backgroundColor:
-                        colorScheme.surfaceContainerLowest.withValues(alpha: 0.5),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: commonBarRadius,
-                      side: BorderSide(color: glassBorder),
+      return Dialog(
+        // Deckend: kein Durchscheinen der Seite dahinter.
+        backgroundColor: ultraDarkElevated,
+        surfaceTintColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(
+          horizontal: 24,
+          vertical: 24,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+          side: const BorderSide(color: glassBorder),
+        ),
+        child: Semantics(
+          label: context.l10n!.addToPlaylist,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: 400,
+              maxHeight: MediaQuery.sizeOf(context).height * 0.6,
+            ),
+            child: playlists.isEmpty
+                ? Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 28,
                     ),
-                    collapsedShape: RoundedRectangleBorder(
-                      borderRadius: commonBarRadius,
-                      side: BorderSide(color: glassBorder),
-                    ),
-                    tilePadding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    leading: LiquidGlassContainer(
-                      radius: 12,
-                      opacity: 0.06,
-                      padding: const EdgeInsets.all(8),
-                      child: Icon(
-                        FluentIcons.folder_24_regular,
-                        color: accentGreen,
-                        size: 22,
-                      ),
-                    ),
-                    title: Text(
-                      folder['name'] ?? '',
+                    child: Text(
+                      context.l10n!.noCustomPlaylists,
+                      textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: colorScheme.onSurface,
-                        fontWeight: FontWeight.w600,
+                        color: colorScheme.onSurfaceVariant,
                         fontSize: 15,
                       ),
                     ),
-                    children: [
-                      for (final p in (folder['playlists'] as List? ?? []))
-                        Padding(
-                          padding: const EdgeInsets.only(
-                            left: 16,
-                            right: 16,
+                  )
+                : ClipRRect(
+                    borderRadius: BorderRadius.circular(24),
+                    child: ListView.separated(
+                      shrinkWrap: true,
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      itemCount: playlists.length,
+                      separatorBuilder: (_, _) => const Divider(
+                        height: 1,
+                        indent: 76,
+                        color: Color(0x1AFFFFFF),
+                      ),
+                      itemBuilder: (context, index) {
+                      final playlist = playlists[index];
+                      final title =
+                          playlist['title']?.toString().trim() ?? '';
+                      return InkWell(
+                        onTap: () => addTo(playlist),
+                        splashColor: accentGreen.withValues(alpha: 0.12),
+                        highlightColor: accentGreen.withValues(alpha: 0.06),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 10,
                           ),
-                          child: DialogItem(
-                            icon: FluentIcons.text_bullet_list_24_filled,
-                            iconColor: accentGreen,
-                            iconBgColor: glassBorder,
-                            leading: _playlistArtworkLeading(p, colorScheme),
-                            label: p['title'] ?? '',
-                            onTap: () {
-                              if (song != null) {
-                                GlassSuccessSnackBar.show(
-                                  context,
-                                  message: addSongInCustomPlaylist(
-                                    context,
-                                    p['ytid'],
-                                    song,
+                          child: Row(
+                            children: [
+                              _playlistArtworkLeading(playlist),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: Text(
+                                  title.isEmpty
+                                      ? context.l10n!.playlist
+                                      : title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: colorScheme.onSurface,
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 15,
                                   ),
-                                );
-                              } else if (songs != null && songs.isNotEmpty) {
-                                GlassSuccessSnackBar.show(
-                                  context,
-                                  message: addSongsInCustomPlaylist(
-                                    context,
-                                    p['ytid'],
-                                    songs,
-                                  ),
-                                );
-                              }
-                              Navigator.pop(context);
-                            },
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                    ],
+                      );
+                    },
+                    ),
                   ),
-                );
-              }
-
-              final playlistIndex = index - folders.length;
-              final playlist = topLevelPlaylists[playlistIndex];
-
-              return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                child: DialogItem(
-                  icon: FluentIcons.text_bullet_list_24_filled,
-                  iconColor: accentGreen,
-                  iconBgColor: glassBorder,
-                  leading: _playlistArtworkLeading(playlist, colorScheme),
-                  label: playlist['title'] ?? '',
-                  onTap: () {
-                    if (song != null) {
-                      GlassSuccessSnackBar.show(
-                        context,
-                        message: addSongInCustomPlaylist(
-                          context,
-                          playlist['ytid'],
-                          song,
-                        ),
-                      );
-                    } else if (songs != null && songs.isNotEmpty) {
-                      GlassSuccessSnackBar.show(
-                        context,
-                        message: addSongsInCustomPlaylist(
-                          context,
-                          playlist['ytid'],
-                          songs,
-                        ),
-                      );
-                    }
-                    Navigator.pop(context);
-                  },
-                ),
-              );
-            },
           ),
-        );
-      }
-
-      return GlassAlertDialog(
-        icon: Icon(
-          FluentIcons.album_add_24_filled,
-          color: accentGreen,
-          size: 32,
         ),
-        title: context.l10n!.addToPlaylist,
-        content: buildContent(),
-        actions: [
-          GlassDialogAction.outlined(
-            label: context.l10n!.cancel,
-            onPressed: () => Navigator.pop(context),
-          ),
-          GlassDialogAction.filled(
-            label: context.l10n!.addPlaylist,
-            onPressed: () {
-              Navigator.pop(context);
-              showCreatePlaylistDialog(
-                context,
-                songToAdd: song,
-                songsToAdd: songs,
-              );
-            },
-          ),
-        ],
       );
     },
   );
 }
 
-Widget? _playlistArtworkLeading(dynamic playlist, ColorScheme colorScheme) {
-  if (playlist is! Map) return null;
-  final image = playlist['image']?.toString().trim();
-  if (image == null || image.isEmpty) return null;
-
+Widget _playlistArtworkLeading(dynamic playlist) {
   Widget fallback() => Container(
     width: 44,
     height: 44,
     decoration: BoxDecoration(
-      color: colorScheme.tertiaryContainer,
+      color: accentGreen.withValues(alpha: 0.15),
       borderRadius: BorderRadius.circular(12),
     ),
-    child: Icon(
+    child: const Icon(
       FluentIcons.text_bullet_list_24_filled,
-      color: colorScheme.tertiary,
+      color: accentGreen,
       size: 22,
     ),
   );
+
+  if (playlist is! Map) return fallback();
+  final image = playlist['image']?.toString().trim();
+  if (image == null || image.isEmpty) return fallback();
 
   try {
     return ClipRRect(
@@ -598,6 +523,6 @@ Widget? _playlistArtworkLeading(dynamic playlist, ColorScheme colorScheme) {
       ),
     );
   } catch (_) {
-    return null;
+    return fallback();
   }
 }

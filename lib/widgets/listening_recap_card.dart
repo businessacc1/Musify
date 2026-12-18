@@ -21,6 +21,7 @@
 
 import 'package:material_ui/material_ui.dart';
 import 'package:musify/extensions/l10n.dart';
+import 'package:musify/theme/app_typography.dart';
 import 'package:musify/widgets/song_bar.dart';
 
 const _musifyIconAsset = 'assets/icons/spotifree_logo.jpg';
@@ -68,7 +69,7 @@ class ListeningRecapCard extends StatelessWidget {
                             maxLines: 1,
                             style: TextStyle(
                               color: colorScheme.primary,
-                              fontSize: 36,
+                              fontSize: AppType.sizeDisplay,
                               fontWeight: FontWeight.w800,
                               height: 1,
                             ),
@@ -81,7 +82,7 @@ class ListeningRecapCard extends StatelessWidget {
                         maxLines: 2,
                         style: TextStyle(
                           color: colorScheme.onSurfaceVariant,
-                          fontSize: 13,
+                          fontSize: AppType.sizeBodySmall,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -168,7 +169,7 @@ class _RecapBrandHeader extends StatelessWidget {
                       style: TextStyle(
                         color: colorScheme.onSecondaryContainer,
                         fontWeight: FontWeight.w800,
-                        fontSize: 12,
+                        fontSize: AppType.sizeCaption,
                       ),
                     ),
                     Text(
@@ -177,7 +178,7 @@ class _RecapBrandHeader extends StatelessWidget {
                       style: TextStyle(
                         color: colorScheme.onSecondaryContainer,
                         fontWeight: FontWeight.w600,
-                        fontSize: 12,
+                        fontSize: AppType.sizeCaption,
                       ),
                     ),
                   ],

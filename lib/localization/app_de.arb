@@ -219,6 +219,7 @@
   "pinnedPlaylists": "Gepinnt",
   "pinnedPlaylistsLimit": "Sie können bis zu 5 Playlists oder Alben anheften",
   "play": "Spielen",
+  "playback": "Wiedergabe",
   "playNext": "Nächste Wiedergabe",
   "playlist": "Wiedergabeliste",
   "playlistAlreadyDownloaded": "Wiedergabeliste bereits heruntergeladen",
@@ -234,7 +235,7 @@
   "provideIdOrNameError": "Bitte gib eine YouTube-ID oder einen benutzerdefinierten Playlist-Namen an",
   "pureBlackTheme": "Richtig dunkler Modus",
   "pureBlackThemeDescription": "Verwenden Sie einen echten schwarzen Hintergrund im dunklen Modus für OLED-Displays.",
-  "queue": "Wiedergabeliste",
+  "queue": "Warteschlange",
   "radioStations": "Radiosender",
   "recentlyPlayed": "Zuletzt gespielt",
   "recentlyPlayedMsg": "Wiedergabeverlauf gelöscht",
@@ -557,5 +558,7 @@
   "removeLocalFile": "Remove from this list",
   "removeLocalFileQuestion": "Remove this file from the app? The original file on your device is not deleted.",
   "yes": "Ja",
-  "youtubePlaylistLinkOrId": "YouTube-Playlist-Link oder -ID"
+  "youtubePlaylistLinkOrId": "YouTube-Playlist-Link oder -ID",
+  "startSongRadio": "Song-Radio starten",
+  "songRadioNoSimilarSongs": "Keine ähnlichen Songs gefunden - Song spielt allein"
 }

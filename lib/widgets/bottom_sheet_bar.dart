@@ -21,6 +21,7 @@
 
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:musify/theme/app_typography.dart';
 
 class BottomSheetBar extends StatelessWidget {
   const BottomSheetBar(
@@ -78,9 +79,11 @@ class BottomSheetBar extends StatelessWidget {
                 Expanded(
                   child: Text(
                     title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: fgColor,
-                      fontSize: 15,
+                      fontSize: AppType.sizeListTitle,
                       fontWeight: isSelected
                           ? FontWeight.w600
                           : FontWeight.w500,

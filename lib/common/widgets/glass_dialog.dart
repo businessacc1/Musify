@@ -20,6 +20,7 @@
  */
 
 import 'package:material_ui/material_ui.dart';
+import 'package:musify/theme/app_typography.dart';
 import 'package:musify/theme/liquid_glass.dart';
 
 /// A glassmorphism dialog container with Liquid Glass styling.
@@ -106,10 +107,12 @@ class GlassAlertDialog extends StatelessWidget {
           ],
           Text(
             title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: colorScheme.onSurface,
               fontWeight: FontWeight.w600,
-              fontSize: 20,
+              fontSize: AppType.sizeTitleMedium,
             ),
             textAlign: TextAlign.center,
           ),
@@ -171,14 +174,18 @@ class GlassDialogAction extends StatelessWidget {
       case _DialogActionVariant.filled:
         return LiquidGlassAccentCard(
           radius: 12,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+          // No container padding: the button padding (AppButtons) is
+          // the whole pill, otherwise the action grows twice.
+          padding: EdgeInsets.zero,
           child: TextButton(
             onPressed: onPressed,
-            style: TextButton.styleFrom(
+            style: AppButtons.text(
               foregroundColor: isDestructive ? destructiveColor : ultraDark,
             ),
             child: Text(
               label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontWeight: FontWeight.w600),
             ),
           ),
@@ -187,14 +194,17 @@ class GlassDialogAction extends StatelessWidget {
         return LiquidGlassContainer(
           radius: 12,
           opacity: 0.06,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+          padding: EdgeInsets.zero,
           child: TextButton(
             onPressed: onPressed,
-            style: TextButton.styleFrom(
-              foregroundColor: isDestructive ? destructiveColor : colorScheme.onSurface,
+            style: AppButtons.text(
+              foregroundColor:
+                  isDestructive ? destructiveColor : colorScheme.onSurface,
             ),
             child: Text(
               label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontWeight: FontWeight.w500),
             ),
           ),
@@ -202,11 +212,13 @@ class GlassDialogAction extends StatelessWidget {
       case _DialogActionVariant.text:
         return TextButton(
           onPressed: onPressed,
-          style: TextButton.styleFrom(
+          style: AppButtons.text(
             foregroundColor: isDestructive ? destructiveColor : accentGreen,
           ),
           child: Text(
             label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontWeight: FontWeight.w600),
           ),
         );

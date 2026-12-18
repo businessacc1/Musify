@@ -687,6 +687,44 @@ Future<Map<String, dynamic>?> getSimilarSong(
   return null;
 }
 
+/// Up to [limit] songs related to [songYtId], in related-videos order.
+///
+/// Same source and single-song filter as [getSimilarSong], but collects a
+/// whole list for song radio. Returns an empty list instead of throwing
+/// when the lookup fails.
+Future<List<Map<String, dynamic>>> getSimilarSongs(
+  String songYtId, {
+  int limit = 20,
+}) async {
+  try {
+    final song = await ytClient.videos.get(songYtId);
+    final relatedSongs = await ytClient.videos.getRelatedVideos(song) ?? [];
+
+    final similar = <Map<String, dynamic>>[];
+    final seenYtIds = <String>{songYtId};
+    for (final video in relatedSongs) {
+      if (similar.length >= limit) break;
+      if (!_looksLikeSingleSong(video)) continue;
+      final candidate = returnSongLayout(0, video);
+      final candidateYtid = candidate['ytid']?.toString();
+      if (candidateYtid == null ||
+          candidateYtid.isEmpty ||
+          !seenYtIds.add(candidateYtid)) {
+        continue;
+      }
+      similar.add(candidate);
+    }
+    return similar;
+  } catch (e, stackTrace) {
+    logger.log(
+      'Error while fetching similar songs:',
+      error: e,
+      stackTrace: stackTrace,
+    );
+    return [];
+  }
+}
+
 /// In-memory cache of the audio stream picked for a song at the current
 /// quality setting. The Hive cache only keeps the URL, so without this every
 /// caller that needs the stream itself (bitrate, codec) would fetch the

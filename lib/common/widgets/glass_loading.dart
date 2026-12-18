@@ -20,6 +20,7 @@
  */
 
 import 'package:material_ui/material_ui.dart';
+import 'package:musify/theme/app_typography.dart';
 import 'package:musify/theme/liquid_glass.dart';
 
 /// A glassmorphism loading indicator with Liquid Glass styling.
@@ -116,7 +117,7 @@ class GlassLoadingOverlay extends StatelessWidget {
                     style: TextStyle(
                       color: colorScheme.onSurface,
                       fontWeight: FontWeight.w500,
-                      fontSize: 16,
+                      fontSize: AppType.sizeTitleSmall,
                     ),
                     textAlign: TextAlign.center,
                   ),

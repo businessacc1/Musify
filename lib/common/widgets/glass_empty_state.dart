@@ -22,6 +22,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:musify/extensions/l10n.dart';
+import 'package:musify/theme/app_typography.dart';
 import 'package:musify/theme/liquid_glass.dart';
 
 /// A glassmorphism empty state widget with Liquid Glass styling.
@@ -73,10 +74,12 @@ class GlassEmptyState extends StatelessWidget {
             const SizedBox(height: 20),
             Text(
               title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: colorScheme.onSurface,
                 fontWeight: FontWeight.w600,
-                fontSize: 20,
+                fontSize: AppType.sizeTitleMedium,
               ),
               textAlign: TextAlign.center,
             ),
@@ -86,7 +89,7 @@ class GlassEmptyState extends StatelessWidget {
                 subtitle!,
                 style: TextStyle(
                   color: colorScheme.onSurfaceVariant,
-                  fontSize: 15,
+                  fontSize: AppType.sizeListTitle,
                   height: 1.4,
                 ),
                 textAlign: TextAlign.center,
@@ -185,10 +188,10 @@ class GlassEmptyStateVariants {
       action: onAction != null
           ? LiquidGlassAccentCard(
               radius: 12,
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+              padding: EdgeInsets.zero, // button padding is the pill (AppButtons)
               child: TextButton(
                 onPressed: onAction,
-                style: TextButton.styleFrom(foregroundColor: ultraDark),
+                style: AppButtons.text(foregroundColor: ultraDark),
                 child: Text(
                   actionLabel ?? context.l10n!.addMusic,
                   style: const TextStyle(fontWeight: FontWeight.w600),
@@ -215,9 +218,10 @@ class GlassEmptyStateVariants {
           ? LiquidGlassContainer(
               radius: 12,
               opacity: 0.06,
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+              padding: EdgeInsets.zero, // button padding is the pill (AppButtons)
               child: TextButton(
                 onPressed: onClearSearch,
+                style: AppButtons.text(),
                 child: Text(
                   context.l10n!.clearSearch,
                   style: const TextStyle(fontWeight: FontWeight.w500),
@@ -240,18 +244,22 @@ class GlassEmptyStateVariants {
       action: onRetry != null
           ? LiquidGlassAccentCard(
               radius: 12,
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+              padding: EdgeInsets.zero, // button padding is the pill (AppButtons)
               child: TextButton(
                 onPressed: onRetry,
-                style: TextButton.styleFrom(foregroundColor: ultraDark),
+                style: AppButtons.text(foregroundColor: ultraDark),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const Icon(FluentIcons.arrow_clockwise_24_regular, size: 18),
                     const SizedBox(width: 8),
-                    Text(
-                      context.l10n!.retry,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    Flexible(
+                      child: Text(
+                        context.l10n!.retry,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
                     ),
                   ],
                 ),
@@ -273,18 +281,22 @@ class GlassEmptyStateVariants {
       action: onCreate != null
           ? LiquidGlassAccentCard(
               radius: 12,
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+              padding: EdgeInsets.zero, // button padding is the pill (AppButtons)
               child: TextButton(
                 onPressed: onCreate,
-                style: TextButton.styleFrom(foregroundColor: ultraDark),
+                style: AppButtons.text(foregroundColor: ultraDark),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const Icon(FluentIcons.add_24_regular, size: 18),
                     const SizedBox(width: 8),
-                    Text(
-                      context.l10n!.createPlaylist,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    Flexible(
+                      child: Text(
+                        context.l10n!.createPlaylist,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
                     ),
                   ],
                 ),
@@ -306,10 +318,10 @@ class GlassEmptyStateVariants {
       action: onExplore != null
           ? LiquidGlassAccentCard(
               radius: 12,
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+              padding: EdgeInsets.zero, // button padding is the pill (AppButtons)
               child: TextButton(
                 onPressed: onExplore,
-                style: TextButton.styleFrom(foregroundColor: ultraDark),
+                style: AppButtons.text(foregroundColor: ultraDark),
                 child: Text(
                   context.l10n!.explore,
                   style: const TextStyle(fontWeight: FontWeight.w600),
@@ -332,18 +344,22 @@ class GlassEmptyStateVariants {
       action: onDownload != null
           ? LiquidGlassAccentCard(
               radius: 12,
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+              padding: EdgeInsets.zero, // button padding is the pill (AppButtons)
               child: TextButton(
                 onPressed: onDownload,
-                style: TextButton.styleFrom(foregroundColor: ultraDark),
+                style: AppButtons.text(foregroundColor: ultraDark),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const Icon(Icons.music_note, size: 18),
                     const SizedBox(width: 8),
-                    Text(
-                      context.l10n!.downloadMusic,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    Flexible(
+                      child: Text(
+                        context.l10n!.downloadMusic,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
                     ),
                   ],
                 ),
@@ -367,18 +383,22 @@ class GlassEmptyStateVariants {
       action: onRetry != null
           ? LiquidGlassAccentCard(
               radius: 12,
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+              padding: EdgeInsets.zero, // button padding is the pill (AppButtons)
               child: TextButton(
                 onPressed: onRetry,
-                style: TextButton.styleFrom(foregroundColor: ultraDark),
+                style: AppButtons.text(foregroundColor: ultraDark),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const Icon(FluentIcons.arrow_clockwise_24_regular, size: 18),
                     const SizedBox(width: 8),
-                    Text(
-                      context.l10n!.retry,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    Flexible(
+                      child: Text(
+                        context.l10n!.retry,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
                     ),
                   ],
                 ),

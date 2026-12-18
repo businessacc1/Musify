@@ -22,6 +22,7 @@
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:musify/extensions/l10n.dart';
+import 'package:musify/theme/app_typography.dart';
 import 'package:musify/widgets/playlist_artwork.dart';
 
 class PlaylistCube extends StatelessWidget {
@@ -70,19 +71,26 @@ class PlaylistCube extends StatelessWidget {
   Widget _buildLabel(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final isAlbum = playlist['isAlbum'] == true;
-    return Container(
-      decoration: BoxDecoration(
-        color: colorScheme.primaryContainer.withValues(alpha: 0.92),
-        borderRadius: BorderRadius.circular(20),
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxWidth: size > 2 * typeLabelOffset ? size - 2 * typeLabelOffset : 0,
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      child: Text(
-        isAlbum ? context.l10n!.album : context.l10n!.playlist,
-        style: TextStyle(
-          color: colorScheme.onPrimaryContainer,
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 0.4,
+      child: Container(
+        decoration: BoxDecoration(
+          color: colorScheme.primaryContainer.withValues(alpha: 0.92),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        child: Text(
+          isAlbum ? context.l10n!.album : context.l10n!.playlist,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            color: colorScheme.onPrimaryContainer,
+            fontSize: AppType.sizeCaptionSmall,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.4,
+          ),
         ),
       ),
     );

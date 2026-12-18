@@ -24,6 +24,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:musify/constants/app_constants.dart';
 import 'package:musify/constants/version.dart';
 import 'package:musify/extensions/l10n.dart';
+import 'package:musify/theme/app_typography.dart';
 import 'package:musify/utilities/url_launcher.dart';
 import 'package:musify/widgets/mini_player_bottom_space.dart';
 
@@ -47,7 +48,7 @@ class AboutPage extends StatelessWidget {
                     'Musify',
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.primary,
-                      fontSize: 36,
+                      fontSize: AppType.sizeDisplay,
                       fontWeight: FontWeight.bold,
                       fontFamily: 'paytoneOne',
                       letterSpacing: -1.2,
@@ -78,7 +79,7 @@ class AboutPage extends StatelessWidget {
                         color: Theme.of(context)
                             .colorScheme
                             .onSecondaryContainer,
-                        fontSize: 15,
+                        fontSize: AppType.sizeListTitle,
                         fontWeight: FontWeight.w600,
                         letterSpacing: 0.2,
                       ),
@@ -115,20 +116,24 @@ class AboutPage extends StatelessWidget {
                         children: [
                           Text(
                             'Valeri Gokadze',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: Theme.of(context).colorScheme.onSurface,
                               fontWeight: FontWeight.w600,
-                              fontSize: 15,
+                              fontSize: AppType.sizeListTitle,
                             ),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             'WEB & APP Developer',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: Theme.of(context)
                                   .colorScheme
                                   .onSurfaceVariant,
-                              fontSize: 13,
+                              fontSize: AppType.sizeBodySmall,
                               fontWeight: FontWeight.w500,
                             ),
                           ),

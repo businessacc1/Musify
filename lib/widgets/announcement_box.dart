@@ -22,6 +22,7 @@
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:musify/extensions/l10n.dart';
+import 'package:musify/theme/app_typography.dart';
 import 'package:musify/utilities/url_launcher.dart';
 
 class AnnouncementBox extends StatelessWidget {
@@ -74,7 +75,7 @@ class AnnouncementBox extends StatelessWidget {
                         message,
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
-                          fontSize: 15,
+                          fontSize: AppType.sizeListTitle,
                           color: colorScheme.onPrimaryContainer,
                         ),
                         overflow: TextOverflow.ellipsis,
@@ -83,12 +84,15 @@ class AnnouncementBox extends StatelessWidget {
                       const SizedBox(height: 4),
                       Row(
                         children: [
-                          Text(
-                            context.l10n!.tapToView,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: colorScheme.onPrimaryContainer.withValues(
-                                alpha: 0.7,
+                          Flexible(
+                            child: Text(
+                              context.l10n!.tapToView,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: AppType.sizeCaption,
+                                color: colorScheme.onPrimaryContainer
+                                    .withValues(alpha: 0.7),
                               ),
                             ),
                           ),

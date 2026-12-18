@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:musify/theme/app_themes.dart';
+import 'package:musify/theme/app_typography.dart';
 
 /// Search Screen für Spotifree v4.0.0
 /// Liquid Glass Design mit Suchleiste und Filter-Chips
@@ -23,9 +24,9 @@ class SearchScreen extends StatelessWidget {
         title: const Text(
           'Search',
           style: TextStyle(
-            fontFamily: 'Inter',
+            fontFamily: AppType.fontDisplay,
             fontWeight: FontWeight.w700,
-            fontSize: 28,
+            fontSize: AppType.sizeScreenTitle,
           ),
         ),
         leading: IconButton(
@@ -81,8 +82,8 @@ class SearchScreen extends StatelessWidget {
                 hintText: 'Search',
                 hintStyle: TextStyle(
                   color: placeholderTextColor,
-                  fontFamily: 'Plus Jakarta Sans',
-                  fontSize: 16,
+                  fontFamily: AppType.fontBody,
+                  fontSize: AppType.sizeTitleSmall,
                 ),
                 border: InputBorder.none,
               ),
@@ -111,8 +112,8 @@ class SearchScreen extends StatelessWidget {
                 filters[index],
                 style: TextStyle(
                   color: isSelected ? accentGreen : effectiveColorScheme.onSurfaceVariant,
-                  fontFamily: 'Plus Jakarta Sans',
-                  fontSize: 12,
+                  fontFamily: AppType.fontBody,
+                  fontSize: AppType.sizeCaption,
                   fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                 ),
               ),
@@ -197,25 +198,25 @@ class SearchScreen extends StatelessWidget {
           title: Text(
             result.title,
             style: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: AppType.fontDisplay,
               fontWeight: FontWeight.w600,
-              fontSize: 16,
+              fontSize: AppType.sizeTitleSmall,
               color: effectiveColorScheme.onSurface,
             ),
           ),
           subtitle: Text(
             result.artist,
             style: TextStyle(
-              fontFamily: 'Plus Jakarta Sans',
-              fontSize: 12,
+              fontFamily: AppType.fontBody,
+              fontSize: AppType.sizeCaption,
               color: effectiveColorScheme.onSurfaceVariant,
             ),
           ),
           trailing: Text(
             result.duration,
             style: TextStyle(
-              fontFamily: 'Plus Jakarta Sans',
-              fontSize: 12,
+              fontFamily: AppType.fontBody,
+              fontSize: AppType.sizeCaption,
               color: effectiveColorScheme.onSurfaceVariant,
             ),
           ),

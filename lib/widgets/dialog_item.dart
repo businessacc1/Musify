@@ -21,9 +21,9 @@
 
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:musify/common/widgets/glass_widgets.dart';
 import 'package:musify/constants/app_constants.dart';
+import 'package:musify/theme/app_typography.dart';
 import 'package:musify/theme/liquid_glass.dart';
 
 class DialogItem extends StatelessWidget {
@@ -39,7 +39,7 @@ class DialogItem extends StatelessWidget {
     this.iconRightPadding = 12,
     this.iconSize = 22,
     this.iconContainerSize = 44,
-    this.fontSize = 15,
+    this.fontSize = AppType.sizeListTitle,
     this.showChevron = true,
   });
 
@@ -84,6 +84,8 @@ class DialogItem extends StatelessWidget {
                 Expanded(
                   child: Text(
                     label,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.onSurface,
                       fontWeight: FontWeight.w600,

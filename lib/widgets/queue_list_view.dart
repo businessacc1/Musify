@@ -28,6 +28,7 @@ import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:musify/extensions/l10n.dart';
 import 'package:musify/main.dart';
+import 'package:musify/theme/app_typography.dart';
 import 'package:musify/widgets/confirmation_dialog.dart';
 import 'package:musify/widgets/no_artwork_cube.dart';
 
@@ -194,10 +195,12 @@ class _QueueWidgetState extends State<QueueWidget> {
               children: [
                 Text(
                   context.l10n!.queue,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: compact
                       ? TextStyle(
                           color: colorScheme.onSurface,
-                          fontSize: 18,
+                          fontSize: AppType.sizeHeadlineSmall,
                           fontWeight: FontWeight.w600,
                         )
                       : textTheme.titleMedium?.copyWith(
@@ -208,10 +211,12 @@ class _QueueWidgetState extends State<QueueWidget> {
                 if (_queue.isNotEmpty)
                   Text(
                     '${_queue.length} ${context.l10n!.songs.toLowerCase()}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: compact
                         ? TextStyle(
                             color: colorScheme.onSurfaceVariant,
-                            fontSize: 13,
+                            fontSize: AppType.sizeBodySmall,
                           )
                         : textTheme.bodySmall?.copyWith(
                             color: colorScheme.onSurfaceVariant,
@@ -232,7 +237,11 @@ class _QueueWidgetState extends State<QueueWidget> {
             FilledButton.tonalIcon(
               onPressed: () => _confirmClearQueue(context),
               icon: const Icon(FluentIcons.dismiss_24_regular, size: 18),
-              label: Text(context.l10n!.clear),
+              label: Text(
+                context.l10n!.clear,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
               style: FilledButton.styleFrom(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
@@ -257,7 +266,7 @@ class _QueueWidgetState extends State<QueueWidget> {
         padding: const EdgeInsets.symmetric(vertical: 24),
         child: Text(
           context.l10n!.noSongsInQueue,
-          style: TextStyle(color: colorScheme.onSurfaceVariant, fontSize: 14),
+          style: TextStyle(color: colorScheme.onSurfaceVariant, fontSize: AppType.sizeBody),
         ),
       );
     }
@@ -348,6 +357,9 @@ class _QueueWidgetState extends State<QueueWidget> {
       itemBuilder: (context, index) {
         final song = _queue[index];
         final isCurrentSong = index == currentIndex;
+        // Shuffle ordnet die Queue physisch um, darum ist der
+        // naechste Song immer der Eintrag direkt nach dem aktuellen.
+        final isNextSong = currentIndex >= 0 && index == currentIndex + 1;
         final queueEntryId = _queueEntryKey(song, index);
         return QueueTile(
           key: ValueKey(queueEntryId),
@@ -355,6 +367,7 @@ class _QueueWidgetState extends State<QueueWidget> {
           index: index,
           queueEntryId: queueEntryId,
           isCurrentSong: isCurrentSong,
+          isNextSong: isNextSong,
           colorScheme: colorScheme,
           onTap: () {
             audioHandler.skipToSong(index);
@@ -389,6 +402,7 @@ class QueueTile extends StatelessWidget {
     required this.index,
     required this.queueEntryId,
     required this.isCurrentSong,
+    this.isNextSong = false,
     required this.colorScheme,
     required this.onTap,
     required this.onDismissed,
@@ -399,6 +413,10 @@ class QueueTile extends StatelessWidget {
   final int index;
   final String queueEntryId;
   final bool isCurrentSong;
+
+  /// Song direkt nach dem aktuellen: schwächer markiert als der
+  /// aktuelle, damit die Reihenfolge auf einen Blick klar ist.
+  final bool isNextSong;
   final ColorScheme colorScheme;
   final VoidCallback onTap;
   final VoidCallback onDismissed;
@@ -424,6 +442,8 @@ class QueueTile extends StatelessWidget {
       child: Material(
         color: isCurrentSong
             ? colorScheme.primaryContainer.withValues(alpha: 0.45)
+            : isNextSong
+            ? colorScheme.primaryContainer.withValues(alpha: 0.18)
             : Colors.transparent,
         borderRadius: BorderRadius.circular(14),
         child: InkWell(
@@ -452,7 +472,7 @@ class QueueTile extends StatelessWidget {
                           color: isCurrentSong
                               ? colorScheme.primary
                               : colorScheme.onSurface,
-                          fontSize: 14,
+                          fontSize: AppType.sizeBody,
                           fontWeight: isCurrentSong
                               ? FontWeight.w600
                               : FontWeight.w500,
@@ -465,7 +485,7 @@ class QueueTile extends StatelessWidget {
                         song['artist']?.toString() ?? '',
                         style: TextStyle(
                           color: colorScheme.onSurfaceVariant,
-                          fontSize: 12,
+                          fontSize: AppType.sizeCaption,
                           fontWeight: FontWeight.w400,
                         ),
                         maxLines: 1,
@@ -478,6 +498,13 @@ class QueueTile extends StatelessWidget {
                 if (isCurrentSong) ...[
                   Icon(
                     FluentIcons.music_note_2_24_regular,
+                    color: colorScheme.primary,
+                    size: 16,
+                  ),
+                  const SizedBox(width: 6),
+                ] else if (isNextSong) ...[
+                  Icon(
+                    FluentIcons.next_24_regular,
                     color: colorScheme.primary,
                     size: 16,
                   ),

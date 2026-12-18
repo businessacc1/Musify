@@ -20,6 +20,7 @@
  */
 
 import 'package:material_ui/material_ui.dart';
+import 'package:musify/theme/app_typography.dart';
 import 'package:musify/theme/liquid_glass.dart';
 
 /// A glassmorphism snackbar with Liquid Glass styling.
@@ -90,7 +91,9 @@ class GlassSnackBar extends SnackBar {
                   ),
                   child: Text(
                     actionLabel!,
-                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: AppType.sizeBodySmall),
                   ),
                 ),
               ),

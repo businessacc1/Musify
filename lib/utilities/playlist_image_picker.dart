@@ -127,7 +127,7 @@ Widget buildImagePickerRow(
           color: isImagePicked ? colorScheme.primary : colorScheme.outline,
         ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       ),
       icon: Padding(
         padding: const EdgeInsets.only(left: 4),
@@ -142,6 +142,8 @@ Widget buildImagePickerRow(
         isImagePicked
             ? context.l10n!.imagePicked
             : context.l10n!.pickImageFromDevice,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
       ),
     ),
   );

@@ -30,13 +30,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:musify/extensions/l10n.dart';
 import 'package:musify/main.dart';
 import 'package:musify/services/common_services.dart';
+import 'package:musify/services/local_files_service.dart';
 import 'package:musify/services/playlist_download_service.dart';
 import 'package:musify/services/playlists_manager.dart';
 import 'package:musify/services/router_service.dart';
 import 'package:musify/services/settings_manager.dart';
+import 'package:musify/theme/app_typography.dart';
 import 'package:musify/utilities/flutter_toast.dart';
 import 'package:musify/utilities/formatter.dart';
 import 'package:musify/utilities/playlist_dialogs.dart';
+import 'package:musify/utilities/song_radio.dart';
 import 'package:musify/widgets/no_artwork_cube.dart';
 import 'package:musify/widgets/overflow_menu_button.dart';
 import 'package:musify/widgets/popup_menu_item.dart';
@@ -53,6 +56,7 @@ List<PopupMenuEntry<String>> _buildSongMenuItems({
   bool canRename = false,
   bool canRemove = false,
   bool showGoToArtist = false,
+  bool showSongRadio = false,
 }) {
   final l10n = context.l10n!;
   final playNextText = l10n.playNext;
@@ -86,6 +90,13 @@ List<PopupMenuEntry<String>> _buildSongMenuItems({
         value: 'add_to_queue',
         icon: FluentIcons.text_bullet_list_add_24_regular,
         label: addToQueueText,
+        colorScheme: colorScheme,
+      ),
+    if (showSongRadio)
+      buildPopupMenuItem<String>(
+        value: 'song_radio',
+        icon: FluentIcons.sparkle_24_filled,
+        label: l10n.startSongRadio,
         colorScheme: colorScheme,
       ),
     if (!offlineMode.value)
@@ -204,6 +215,9 @@ Future<void> _handleSongMenuAction({
         context.l10n!.songAdded,
         duration: const Duration(seconds: 1),
       );
+      break;
+    case 'song_radio':
+      if (song is Map) await startSongRadio(context, song);
       break;
     case 'like':
       final newValue = !songLikeStatus.value;
@@ -456,7 +470,7 @@ class _SongBarState extends State<SongBar> {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: colorScheme.primary,
-                      fontSize: 14,
+                      fontSize: AppType.sizeBody,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -656,6 +670,10 @@ class _SongBarState extends State<SongBar> {
       canRename: canRename,
       canRemove: widget.onRemove != null,
       showGoToArtist: !offlineMode.value && _songArtist.isNotEmpty,
+      showSongRadio:
+          widget.showQueueActions &&
+          !offlineMode.value &&
+          !isLocalSongId(_ytid),
     );
   }
 }
@@ -680,10 +698,11 @@ class _SongInfo extends StatelessWidget {
       children: <Widget>[
         Text(
           title,
+          maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
             fontWeight: FontWeight.w600,
-            fontSize: 15,
+            fontSize: AppType.sizeListTitle,
             color: colorScheme.onSurface,
           ),
         ),
@@ -693,10 +712,11 @@ class _SongInfo extends StatelessWidget {
             Flexible(
               child: Text(
                 artist,
+                maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontWeight: FontWeight.w400,
-                  fontSize: 13,
+                  fontSize: AppType.sizeBodySmall,
                   color: colorScheme.onSurfaceVariant,
                 ),
               ),
@@ -707,7 +727,7 @@ class _SongInfo extends StatelessWidget {
                 child: Text(
                   '•',
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: AppType.sizeBodySmall,
                     color: colorScheme.onSurfaceVariant,
                   ),
                 ),
@@ -720,8 +740,10 @@ class _SongInfo extends StatelessWidget {
               const SizedBox(width: 3),
               Text(
                 plays!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: AppType.sizeCaption,
                   fontWeight: FontWeight.w600,
                   color: colorScheme.primary,
                 ),
@@ -902,7 +924,7 @@ class _OnlineArtwork extends StatelessWidget {
                   style: TextStyle(
                     color: colorScheme.onSurfaceVariant,
                     fontWeight: FontWeight.w600,
-                    fontSize: 11,
+                    fontSize: AppType.sizeCaptionSmall,
                   ),
                 ),
               ),
