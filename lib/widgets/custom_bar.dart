@@ -53,13 +53,13 @@ class CustomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final effectiveIconColor = iconColor ?? colorScheme.onSurface;
+    final effectiveIconColor = iconColor ?? const Color(0xFFA3E635);
     final radius = borderRadius == BorderRadius.zero ? 12.0 : 12.0;
     final isLast = borderRadius != BorderRadius.zero;
 
     return LiquidGlassContainer(
       radius: isLast ? 16 : 12,
-      opacity: 0.06,
+      opacity: 0.16,
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
       child: InkWell(
         onTap: onTap,
@@ -70,7 +70,7 @@ class CustomBar extends StatelessWidget {
             leading ??
                 LiquidGlassContainer(
                   radius: 26,
-                  opacity: 0.08,
+                  opacity: 0.18,
                   padding: const EdgeInsets.all(10),
                   child: Icon(tileIcon, size: 26, color: effectiveIconColor),
                 ),

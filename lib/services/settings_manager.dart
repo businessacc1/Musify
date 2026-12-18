@@ -102,6 +102,12 @@ final crossfadeDurationSeconds = ValueNotifier<int>(
   Hive.box('settings').get('crossfadeDurationSeconds', defaultValue: 10),
 );
 
+// Anzahl naechster Songs, die vorgeladen werden sollen (UI-Setting,
+// Playback-Logik nutzt es noch nicht).
+final preloadCount = ValueNotifier<int>(
+  Hive.box('settings').get('preloadCount', defaultValue: 3),
+);
+
 // Battery saver: reduces background activity and prefers pure-black UI
 // (OLED-friendly). All playback features (preload, crossfade, EQ) stay on.
 final batterySaverEnabled = ValueNotifier<bool>(

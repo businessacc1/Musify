@@ -32,9 +32,9 @@ const Color ultraDarkElevated = Color(0xFF121216);
 const Color accentGreen = Color(0xFFCCFF00);
 
 // Glass Colors
-const Color glassWhite = Color(0x0AFFFFFF);      // 0.04 opacity
-const Color glassWhiteHover = Color(0x17FFFFFF); // 0.09 opacity
-const Color glassBorder = Color(0x1AFFFFFF);     // 0.10 opacity
+const Color glassWhite = Color(0x24FFFFFF);      // 0.04 opacity
+const Color glassWhiteHover = Color(0x33FFFFFF); // 0.09 opacity
+const Color glassBorder = Color(0x40FFFFFF);     // 0.10 opacity
 const Color glassShadowTop = Color(0x35FFFFFF);  // 0.21 opacity
 const Color glassShadowBottom = Color(0x66000000); // 0.40 opacity
 
@@ -50,7 +50,7 @@ BoxDecoration liquidGlassDecoration({
   bool withBorder = true,
   bool withShadow = true,
   bool withInnerShadow = true,
-  double opacity = 0.04,
+  double opacity = 0.15,
 }) {
   final baseColor = color.withValues(alpha: opacity);
 
@@ -93,7 +93,7 @@ BoxDecoration liquidGlassCardDecoration({
   bool withBorder = true,
   bool withShadow = true,
   bool withInnerShadow = true,
-  double opacity = 0.04,
+  double opacity = 0.15,
 }) {
   return liquidGlassDecoration(
     color: color ?? ultraDarkElevated,
@@ -109,7 +109,7 @@ BoxDecoration liquidGlassCardDecoration({
 BoxDecoration liquidGlassNavBarDecoration({
   required ColorScheme colorScheme,
   required bool isLight,
-  double opacity = 0.55,
+  double opacity = 0.92,
 }) {
   final bgColor = isLight
       ? colorScheme.surface
@@ -127,7 +127,7 @@ BoxDecoration liquidGlassNavBarDecoration({
 BoxDecoration liquidGlassSearchBarDecoration({
   required ColorScheme colorScheme,
   required bool isLight,
-  double opacity = 0.06,
+  double opacity = 0.16,
 }) {
   final bgColor = isLight
       ? colorScheme.surfaceContainerHigh
@@ -266,7 +266,7 @@ BoxDecoration liquidGlassStateCardDecoration({
   required ColorScheme colorScheme,
   required bool isLight,
   double radius = 24,
-  double opacity = 0.06,
+  double opacity = 0.16,
 }) {
   final bgColor = isLight
       ? colorScheme.surfaceContainerHigh
@@ -307,7 +307,7 @@ class LiquidGlassContainer extends StatelessWidget {
     this.withBorder = true,
     this.withShadow = true,
     this.withInnerShadow = true,
-    this.opacity = 0.04,
+    this.opacity = 0.15,
     this.padding,
     this.margin,
     this.onTap,

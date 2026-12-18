@@ -26,6 +26,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:musify/constants/app_constants.dart';
 import 'package:musify/extensions/l10n.dart';
 import 'package:musify/main.dart';
+import 'package:musify/screens/equalizer_page.dart';
 import 'package:musify/screens/search_page.dart';
 import 'package:musify/services/common_services.dart';
 import 'package:musify/services/data_manager.dart';
@@ -62,7 +63,7 @@ class SettingsPage extends StatelessWidget {
     );
 
     return Scaffold(
-      backgroundColor: ultraDark,
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: Text(context.l10n!.settings),
         backgroundColor: Colors.transparent,
@@ -292,26 +293,58 @@ class SettingsPage extends StatelessWidget {
               FluentIcons.timer_24_regular,
               description: '${value}s',
               borderRadius: commonCustomBarRadiusLast,
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  IconButton(
-                    icon: const Icon(FluentIcons.subtract_24_regular),
-                    onPressed: value > 1
-                        ? () => _changeCrossfadeDuration(context, value - 1)
-                        : null,
-                  ),
-                  Text('$value'),
-                  IconButton(
-                    icon: const Icon(FluentIcons.add_24_regular),
-                    onPressed: value < 60
-                        ? () => _changeCrossfadeDuration(context, value + 1)
-                        : null,
-                  ),
-                ],
+              trailing: SizedBox(
+                width: 160,
+                child: Slider(
+                  value: value.toDouble().clamp(0, 12),
+                  min: 0,
+                  max: 12,
+                  divisions: 12,
+                  label: '${value}s',
+                  onChanged: (v) =>
+                      _changeCrossfadeDuration(context, v.round()),
+                ),
               ),
             );
           },
+        ),
+        ValueListenableBuilder<int>(
+          valueListenable: preloadCount,
+          builder: (_, value, __) {
+            return CustomBar(
+              'Nächste Songs vorladen',
+              FluentIcons.arrow_download_24_regular,
+              description: '$value Songs',
+              borderRadius: commonCustomBarRadiusLast,
+              trailing: SizedBox(
+                width: 160,
+                child: Slider(
+                  value: value.toDouble().clamp(1, 5),
+                  min: 1,
+                  max: 5,
+                  divisions: 4,
+                  label: '$value',
+                  onChanged: (v) {
+                    preloadCount.value = v.round();
+                    addOrUpdateData<int>(
+                      'settings',
+                      'preloadCount',
+                      v.round(),
+                    );
+                  },
+                ),
+              ),
+            );
+          },
+        ),
+        CustomBar(
+          'Equalizer',
+          FluentIcons.options_24_regular,
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => const EqualizerPage(),
+            ),
+          ),
         ),
 
         _buildToolsSection(context),
