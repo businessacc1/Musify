@@ -45,10 +45,14 @@ class GlassDialog extends StatelessWidget {
       backgroundColor: Colors.transparent,
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: maxWidth),
-        child: LiquidGlassContainer(
-          radius: radius,
-          opacity: opacity,
+        child: Container(
           padding: padding,
+          decoration: BoxDecoration(
+            // Fully opaque: dialogs must not show the page through them.
+            color: ultraDarkElevated,
+            borderRadius: BorderRadius.circular(radius),
+            border: Border.all(color: glassBorder),
+          ),
           child: child,
         ),
       ),

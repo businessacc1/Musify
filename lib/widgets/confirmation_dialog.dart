@@ -47,7 +47,7 @@ class ConfirmationDialog extends StatelessWidget {
       backgroundColor: Colors.transparent,
       child: LiquidGlassContainer(
         radius: 24,
-        opacity: 0.09,
+        opacity: 1.0, // fully opaque dialog
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,

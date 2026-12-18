@@ -35,6 +35,7 @@ class CustomBar extends StatelessWidget {
     this.iconColor,
     this.textColor,
     this.borderRadius = BorderRadius.zero,
+    this.clean = false,
     super.key,
   });
 
@@ -49,6 +50,8 @@ class CustomBar extends StatelessWidget {
   final Color? iconColor;
   final Color? textColor;
   final BorderRadius borderRadius;
+  /// Clean list row: no glass box, just a divider (settings).
+  final bool clean;
 
   @override
   Widget build(BuildContext context) {
@@ -57,23 +60,22 @@ class CustomBar extends StatelessWidget {
     final radius = borderRadius == BorderRadius.zero ? 12.0 : 12.0;
     final isLast = borderRadius != BorderRadius.zero;
 
-    return LiquidGlassContainer(
-      radius: isLast ? 16 : 12,
-      opacity: 0.16,
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
-      child: InkWell(
+    final row = InkWell(
         onTap: onTap,
         onLongPress: onLongPress,
         borderRadius: BorderRadius.circular(isLast ? 16 : 12),
         child: Row(
           children: [
             leading ??
-                LiquidGlassContainer(
-                  radius: 26,
-                  opacity: 0.18,
-                  padding: const EdgeInsets.all(10),
-                  child: Icon(tileIcon, size: 26, color: effectiveIconColor),
-                ),
+                (clean
+                    ? Icon(tileIcon, size: 28, color: effectiveIconColor)
+                    : LiquidGlassContainer(
+                        radius: 26,
+                        opacity: 0.18,
+                        padding: const EdgeInsets.all(10),
+                        child:
+                            Icon(tileIcon, size: 26, color: effectiveIconColor),
+                      )),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
@@ -105,7 +107,24 @@ class CustomBar extends StatelessWidget {
             if (trailing != null) ...[const SizedBox(width: 8), trailing!],
           ],
         ),
-      ),
+      );
+    if (clean) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+            child: row,
+          ),
+          const Divider(height: 1, thickness: 0.6, color: Color(0x2EFFFFFF)),
+        ],
+      );
+    }
+    return LiquidGlassContainer(
+      radius: isLast ? 16 : 12,
+      opacity: 0.16,
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+      child: row,
     );
   }
 }

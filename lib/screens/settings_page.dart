@@ -52,14 +52,26 @@ class SettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final content = Column(
+    final content = Theme(
+      data: Theme.of(context).copyWith(
+        sliderTheme: Theme.of(context).sliderTheme.copyWith(
+          trackHeight: 8,
+          thumbSize: WidgetStateProperty.all(const Size(10, 34)),
+        ),
+        switchTheme: SwitchThemeData(
+          thumbIcon: WidgetStateProperty.all(null),
+          materialTapTargetSize: MaterialTapTargetSize.padded,
+        ),
+      ),
+      child: Column(
       children: <Widget>[
         _buildPreferencesSection(context),
         if (!offlineMode.value) _buildOnlineFeaturesSection(context),
         _buildStatisticsSection(context),
         const SizedBox(height: 20),
         const MiniPlayerBottomSpace(),
-      ],
+        ],
+      ),
     );
 
     return Scaffold(
@@ -97,6 +109,7 @@ class SettingsPage extends StatelessWidget {
           CustomBar(
             context.l10n!.pureBlackTheme,
             FluentIcons.color_background_24_regular,
+              clean: true,
             description: context.l10n!.pureBlackThemeDescription,
             trailing: Switch(
               value: usePureBlackColor.value,
@@ -109,6 +122,7 @@ class SettingsPage extends StatelessWidget {
             return CustomBar(
               context.l10n!.syncedLyrics,
               FluentIcons.text_quote_24_regular,
+              clean: true,
               description: context.l10n!.syncedLyricsDescription,
               trailing: Switch(
                 value: value,
@@ -123,6 +137,7 @@ class SettingsPage extends StatelessWidget {
             return CustomBar(
               context.l10n!.batterySaver,
               FluentIcons.battery_saver_24_regular,
+              clean: true,
               description: context.l10n!.batterySaverDescription,
               trailing: Switch(
                 value: value,
@@ -137,6 +152,7 @@ class SettingsPage extends StatelessWidget {
             return CustomBar(
               context.l10n!.listeningStats,
               FluentIcons.clock_24_regular,
+              clean: true,
               description: context.l10n!.listeningStatsDescription,
               trailing: Switch(
                 value: value,
@@ -151,6 +167,7 @@ class SettingsPage extends StatelessWidget {
             return CustomBar(
               context.l10n!.offlineMode,
               FluentIcons.cloud_off_24_regular,
+              clean: true,
               description: context.l10n!.offlineModeDescription,
               borderRadius: isOffline && isFdroidBuild
                   ? commonCustomBarRadiusLast
@@ -169,6 +186,7 @@ class SettingsPage extends StatelessWidget {
               return CustomBar(
                 context.l10n!.automaticUpdateChecks,
                 FluentIcons.arrow_sync_24_regular,
+              clean: true,
                 description: context.l10n!.automaticUpdateChecksDescription,
                 borderRadius: offlineMode.value
                     ? commonCustomBarRadiusLast
@@ -203,12 +221,14 @@ class SettingsPage extends StatelessWidget {
         CustomBar(
                   context.l10n!.statisticsYearTotal(year.toString()),
           FluentIcons.clock_24_regular,
+              clean: true,
           description:
               '$minutes ${context.l10n!.minutesListened}',
         ),
         CustomBar(
           context.l10n!.topSongs,
           FluentIcons.music_note_1_24_regular,
+              clean: true,
           description: topSongs.isEmpty
               ? context.l10n!.statisticsDescription
               : topSongs
@@ -230,6 +250,7 @@ class SettingsPage extends StatelessWidget {
             return CustomBar(
               'SponsorBlock',
               FluentIcons.cut_24_regular,
+              clean: true,
               description: context.l10n!.sponsorBlockDescription,
               trailing: Switch(
                 value: value,
@@ -244,6 +265,7 @@ class SettingsPage extends StatelessWidget {
             return CustomBar(
               context.l10n!.automaticSongPicker,
               FluentIcons.music_note_2_play_20_regular,
+              clean: true,
               description: context.l10n!.automaticSongPickerDescription,
               trailing: Switch(
                 value: value,
@@ -261,6 +283,7 @@ class SettingsPage extends StatelessWidget {
             return CustomBar(
               context.l10n!.externalRecommendations,
               FluentIcons.channel_share_24_regular,
+              clean: true,
               description: context.l10n!.externalRecommendationsDescription,
               trailing: Switch(
                 value: value,
@@ -276,6 +299,7 @@ class SettingsPage extends StatelessWidget {
             return CustomBar(
               context.l10n!.crossfade,
               FluentIcons.arrow_flow_up_right_24_regular,
+              clean: true,
               description: context.l10n!.crossfadeDescription,
               borderRadius: commonCustomBarRadiusLast,
               trailing: Switch(
@@ -291,10 +315,11 @@ class SettingsPage extends StatelessWidget {
             return CustomBar(
               context.l10n!.crossfadeDuration,
               FluentIcons.timer_24_regular,
+              clean: true,
               description: '${value.clamp(0, 12)}s',
               borderRadius: commonCustomBarRadiusLast,
               trailing: SizedBox(
-                width: 128,
+                width: 168,
                 child: Slider(
                   value: value.toDouble().clamp(0, 12),
                   min: 0,
@@ -314,10 +339,11 @@ class SettingsPage extends StatelessWidget {
             return CustomBar(
               context.l10n!.preloadNextSongs,
               FluentIcons.arrow_download_24_regular,
+              clean: true,
               description: '$value ${context.l10n!.songs}',
               borderRadius: commonCustomBarRadiusLast,
               trailing: SizedBox(
-                width: 128,
+                width: 168,
                 child: Slider(
                   value: value.toDouble().clamp(1, 5),
                   min: 1,
@@ -340,6 +366,7 @@ class SettingsPage extends StatelessWidget {
         CustomBar(
           context.l10n!.equalizer,
           FluentIcons.options_24_regular,
+              clean: true,
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
               builder: (_) => const EqualizerPage(),
@@ -362,6 +389,7 @@ class SettingsPage extends StatelessWidget {
         CustomBar(
           context.l10n!.deleteDownloads,
           FluentIcons.delete_24_regular,
+              clean: true,
           onTap: () => _showConfirmationDialog(
             context: context,
             confirmationMessage: context.l10n!.deleteDownloadsQuestion,
@@ -384,16 +412,19 @@ class SettingsPage extends StatelessWidget {
         CustomBar(
           context.l10n!.importSpotifyPlaylist,
           FluentIcons.arrow_upload_24_regular,
+              clean: true,
           onTap: () => context.push('/settings/import-spotify-playlist'),
         ),
         CustomBar(
           context.l10n!.backupUserData,
           FluentIcons.cloud_sync_24_regular,
+              clean: true,
           onTap: () => _backupUserData(context),
         ),
         CustomBar(
           context.l10n!.restoreUserData,
           FluentIcons.cloud_add_24_regular,
+              clean: true,
           onTap: () async {
             var storageChanged = false;
             try {
@@ -457,6 +488,7 @@ class SettingsPage extends StatelessWidget {
           CustomBar(
             context.l10n!.downloadAppUpdate,
             FluentIcons.arrow_download_24_regular,
+              clean: true,
             borderRadius: commonCustomBarRadiusLast,
             onTap: checkAppUpdates,
           ),

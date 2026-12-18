@@ -47,15 +47,14 @@ class GlassBottomSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.transparent,
+        // Fully opaque sheet background.
+        color: ultraDarkElevated,
         borderRadius: BorderRadius.vertical(top: Radius.circular(radius)),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.vertical(top: Radius.circular(radius)),
-        child: LiquidGlassContainer(
-          radius: 0, // Container handles radius
-          opacity: opacity,
-          padding: EdgeInsets.zero,
+        child: Container(
+          color: ultraDarkElevated,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
