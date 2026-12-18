@@ -257,7 +257,7 @@ class _MobileLayout extends StatelessWidget {
         children: [
           const SizedBox(height: 8),
           Expanded(
-            flex: 5,
+            flex: 3,
             child: Center(
               child: NowPlayingArtwork(
                 size: size,
@@ -269,7 +269,7 @@ class _MobileLayout extends StatelessWidget {
           ),
           if (!isLive)
             Expanded(
-              flex: 4,
+              flex: 5,
               child: NowPlayingControls(
                 size: size,
                 audioId: metadata.extras?['ytid'],

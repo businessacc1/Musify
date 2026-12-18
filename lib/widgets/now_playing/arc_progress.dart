@@ -41,7 +41,7 @@ class ArcProgress extends StatelessWidget {
             LayoutBuilder(
               builder: (context, constraints) {
                 final width = constraints.maxWidth;
-                final size = Size(width, width * 0.42);
+                final size = Size(width, width * 0.36);
                 return GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTapDown: (d) => seekAt(d.localPosition, size),
@@ -89,17 +89,30 @@ class _ArcPainter extends CustomPainter {
 
     final track = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 11
+      ..strokeWidth = 16
       ..strokeCap = StrokeCap.round
       ..color = const Color(0x40FFFFFF);
     canvas.drawArc(rect, start, sweep, false, track);
 
     final progress = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 11
+      ..strokeWidth = 16
       ..strokeCap = StrokeCap.round
       ..color = const Color(0xFF02CD41);
     canvas.drawArc(rect, start, sweep * fraction, false, progress);
+
+    // Moving dot at the current playback position.
+    final angle = start + sweep * fraction;
+    final dotCenter = Offset(
+      center.dx + radius * math.cos(angle),
+      center.dy + radius * math.sin(angle),
+    );
+    canvas.drawCircle(
+      dotCenter,
+      13,
+      Paint()..color = const Color(0xFF02CD41),
+    );
+    canvas.drawCircle(dotCenter, 6, Paint()..color = Colors.white);
   }
 
   @override

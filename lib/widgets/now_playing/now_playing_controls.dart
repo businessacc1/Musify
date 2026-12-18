@@ -81,10 +81,9 @@ class NowPlayingControls extends StatelessWidget {
         final fontScale = isCompact ? 0.9 : 1.0;
 
         return Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (!isCompact) const Spacer(),
             Padding(
               padding: EdgeInsets.symmetric(
                 horizontal: isDesktop ? 16 : 24,
@@ -121,7 +120,6 @@ class NowPlayingControls extends StatelessWidget {
                 ],
               ),
             ),
-            if (!isCompact) const Spacer(),
             ConstrainedBox(
               constraints: BoxConstraints(
                 maxWidth: isDesktop ? 400 : constraints.maxWidth,
@@ -134,7 +132,6 @@ class NowPlayingControls extends StatelessWidget {
               iconSize: adjustedIconSize * iconScale,
               miniIconSize: adjustedMiniIconSize * iconScale,
             ),
-            if (!isCompact) const Spacer(),
           ],
         );
       },

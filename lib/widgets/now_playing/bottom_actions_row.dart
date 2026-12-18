@@ -131,15 +131,23 @@ class _BottomActionsRowState extends State<BottomActionsRow> {
           _buildShuffleButton(context, responsiveIconSize),
         ];
 
-        return Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: Colors.transparent,
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: actions,
+        return Center(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+            decoration: BoxDecoration(
+              color: const Color(0x1F02CD41),
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: const Color(0x6602CD41)),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (var i = 0; i < actions.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 28),
+                  actions[i],
+                ],
+              ],
+            ),
           ),
         );
       },
