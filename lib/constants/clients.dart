@@ -1,7 +1,7 @@
 import 'package:youtube_explode_dart/youtube_explode_dart.dart';
 
 /// Clients tried in order - the next one is used only if the previous fails
-const fallbackClients = [
+final fallbackClients = [
   YoutubeApiClient.visionOs,
   YoutubeApiClient.ios,
   YoutubeApiClient.android,
