@@ -11,9 +11,6 @@ class ListeningSplineChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (monthlyMinutes.every((m) => m.minutes == 0)) {
-      return const SizedBox.shrink();
-    }
     return Column(
       children: [
         SizedBox(

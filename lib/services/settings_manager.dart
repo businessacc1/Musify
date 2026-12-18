@@ -252,7 +252,12 @@ void reloadSettingsFromStorage() {
     defaultValue: 0xFF02CD41,
   );
   if (restoredAccentColor is int) {
-    primaryColorSetting = Color(restoredAccentColor);
+    // Migrate old amber/sky defaults stored by earlier versions.
+    primaryColorSetting =
+        (restoredAccentColor == 0xffffb300 ||
+                restoredAccentColor == 0xff91cef4)
+            ? const Color(0xFF02CD41)
+            : Color(restoredAccentColor);
   }
 
   shuffleNotifier.value = settings.get('shuffleEnabled', defaultValue: false);
