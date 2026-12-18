@@ -35,6 +35,7 @@ import 'package:musify/services/settings_manager.dart';
 import 'package:musify/utilities/flutter_bottom_sheet.dart'
     show closeCurrentBottomSheet;
 import 'package:musify/theme/app_colors.dart' hide deepDark, ultraDarkElevated, warmAmber, deepViolet, nightBlue, glassBorder, glassShadowTop, glassShadowBottom;
+import 'package:musify/widgets/glass_background.dart';
 import 'package:musify/widgets/mini_player.dart';
 
 class BottomNavigationPage extends StatefulWidget {
@@ -127,6 +128,7 @@ class _BottomNavigationPageState extends State<BottomNavigationPage> {
                             return Stack(
                               alignment: Alignment.bottomCenter,
                               children: [
+                                const Positioned.fill(child: GlassBackground()),
                                 MediaQuery(
                                   data: mediaQuery.copyWith(
                                     padding: mediaQuery.padding.copyWith(
@@ -156,7 +158,7 @@ class _BottomNavigationPageState extends State<BottomNavigationPage> {
                     ? Padding(
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(28),
+                          borderRadius: BorderRadius.circular(99),
                           child: BackdropFilter(
                             // Glassmorphism: Inhalt hinter der Pille wird
                             // weichgezeichnet, damit die Pille schwebt.
@@ -174,12 +176,7 @@ class _BottomNavigationPageState extends State<BottomNavigationPage> {
                                                   items,
                                                   isOfflineMode,
                                                 ),
-                                                labelBehavior:
-                                                    languageSetting == const Locale('en', '')
-                                                    ? NavigationDestinationLabelBehavior
-                                                          .onlyShowSelected
-                                                    : NavigationDestinationLabelBehavior
-                                                          .alwaysHide,
+                                                labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
                                                 onDestinationSelected: (index) =>
                                                     _onTabTapped(index, items),
                                                 destinations: items
@@ -229,8 +226,8 @@ class _BottomNavigationPageState extends State<BottomNavigationPage> {
 
     items.addAll([
       _NavigationItem(
-        icon: FluentIcons.book_24_regular,
-        selectedIcon: FluentIcons.book_24_filled,
+        icon: FluentIcons.library_24_regular,
+        selectedIcon: FluentIcons.library_24_filled,
         label: context.l10n?.library ?? 'Library',
         shellIndex: 2,
       ),
@@ -320,7 +317,7 @@ class _BottomNavigationPageState extends State<BottomNavigationPage> {
                     : ultraDarkElevated;
 
         return BoxDecoration(
-          color: bgColor.withValues(alpha: 0.55),
+          color: bgColor.withValues(alpha: 0.92),
           borderRadius: const BorderRadius.vertical(
             top: Radius.circular(20),
           ),

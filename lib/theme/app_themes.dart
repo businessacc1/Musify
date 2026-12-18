@@ -40,17 +40,17 @@ const placeholderTextColor = Colors.white54;
 // Liquid Glass: white with 0.04-0.09 opacity for backdrop effects
 
 const _ultraDark = Color(0xFF09090B);
-const accentGreen = Color(0xFF1ED760);
-const deepDark = Color(0xFF050508);
-const ultraDarkElevated = Color(0xFF121216);
+const accentGreen = Color(0xFFA3E635);
+const deepDark = Color(0xFF070A05);
+const ultraDarkElevated = Color(0xFF171E11);
 const warmAmber = Color(0xFFD97706);
 const deepViolet = Color(0xFF4C1D95);
-const glassBorder = Color(0x1AFFFFFF);
+const glassBorder = Color(0x40FFFFFF);
 const glassShadowTop = Color(0x35FFFFFF);
 const glassShadowBottom = Color(0x66000000);
 const nightBlue = Color(0xFF1B2A4A); // Vivid Chartreuse Green
-const _glassWhite = Color(0x0AFFFFFF);
-const _glassWhiteHover = Color(0x17FFFFFF);
+const _glassWhite = Color(0x24FFFFFF);
+const _glassWhiteHover = Color(0x33FFFFFF);
 
 // Hilfsfunktion: Extrahiere Brightness aus ThemeMode
 Brightness getBrightnessFromThemeMode(ThemeMode themeMode) {
@@ -126,7 +126,7 @@ BoxDecoration _liquidGlassDecoration({
   bool withBorder = true,
   bool withShadow = true,
   bool withInnerShadow = true,
-  double opacity = 0.04,
+  double opacity = 0.14,
   // Spezielle Optionen für unterschiedliche Komponenten
   bool isCard = false,
   bool isNavBar = false,
@@ -169,7 +169,7 @@ BoxDecoration _liquidGlassDecoration({
 /// Große abgerundete Ecken (Radius 28), sanfter Schatten, leichtes Glow
 BoxDecoration _homeScreenCardDecoration(Color color) {
   return BoxDecoration(
-    color: color.withValues(alpha: 0.04),
+    color: color.withValues(alpha: 0.14),
     borderRadius: BorderRadius.circular(28),
     border: Border.fromBorderSide(
       BorderSide(
@@ -214,7 +214,7 @@ BoxDecoration _navigationBarDecoration({
       : ultraDarkElevated;
 
   return BoxDecoration(
-    color: bgColor.withValues(alpha: 0.55),
+    color: bgColor.withValues(alpha: 0.9),
     borderRadius: const BorderRadius.vertical(
       top: Radius.circular(20),
     ),
@@ -286,7 +286,10 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
     ),
     sliderTheme: base.sliderTheme.copyWith(
       year2023: false,
-      trackHeight: 12,
+      trackHeight: 6,
+      activeTrackColor: accentGreen,
+      inactiveTrackColor: const Color(0x33FFFFFF),
+      thumbColor: accentGreen,
       thumbSize: WidgetStateProperty.all(const Size(6, 30)),
     ),
     bottomSheetTheme: base.bottomSheetTheme.copyWith(
@@ -351,17 +354,14 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
       backgroundColor: (isLight
               ? effectiveColorScheme.surface
               : ultraDarkElevated)
-          .withValues(alpha: 0.55),
+          .withValues(alpha: 0.9),
       elevation: 0,
       height: 64,
       indicatorColor: effectiveColorScheme.primary.withValues(alpha: 0.18),
       surfaceTintColor: Colors.transparent,
       iconTheme: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.selected)) {
-          return IconThemeData(
-            color: effectiveColorScheme.onPrimaryContainer,
-            size: 24,
-          );
+          return const IconThemeData(color: accentGreen, size: 26);
         }
         return IconThemeData(
           color: effectiveColorScheme.onSurfaceVariant,
