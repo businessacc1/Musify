@@ -114,6 +114,7 @@ class MusifyAudioHandler extends BaseAudioHandler {
 
   // Background stream preload state.
   int _activePreloadCount = 0;
+  Timer? _preloadTimer;
   final Set<String> _preloadingYtIds = <String>{};
   final Set<String> _preloadedYtIds = <String>{};
 
@@ -131,8 +132,9 @@ class MusifyAudioHandler extends BaseAudioHandler {
   static const int _queueLookahead = 2;
   static const int _queueLookaheadBatterySaver = 1;
 
-  int get _effectiveQueueLookahead =>
-      batterySaverEnabled.value ? _queueLookaheadBatterySaver : _queueLookahead;
+  int get _effectiveQueueLookahead => batterySaverEnabled.value
+      ? _queueLookaheadBatterySaver
+      : preloadCount.value.clamp(1, 5);
   static const int _maxConcurrentPreloads = 2;
   static const Duration _errorRetryDelay = Duration(seconds: 2);
   static const Duration _songTransitionTimeout = Duration(seconds: 30);
@@ -1470,7 +1472,19 @@ class MusifyAudioHandler extends BaseAudioHandler {
     // Don't attempt to preload while offline mode is enabled or no current song
     if (offlineMode.value || _currentQueueIndex < 0) return;
 
-    Future.microtask(() async {
+    // Let the current song start first; preload the next songs ~2 s later.
+    // A skip reschedules this, so preloading always follows the new song.
+    _preloadTimer?.cancel();
+    final scheduledIndex = _currentQueueIndex;
+    _preloadTimer = Timer(const Duration(seconds: 2), () {
+      if (_currentQueueIndex != scheduledIndex) return;
+      unawaited(_runPreloadUpcoming());
+    });
+  }
+
+  Future<void> _runPreloadUpcoming() async {
+    if (offlineMode.value || _currentQueueIndex < 0) return;
+    await Future.microtask(() async {
       try {
         final songsToPreload = <Map>[];
 
