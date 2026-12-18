@@ -28,6 +28,8 @@ class ArcProgress extends StatelessWidget {
           final center = Offset(size.width / 2, size.height + 70);
           var angle = math.atan2(local.dy - center.dy, local.dx - center.dx);
           if (angle < 0) angle += 2 * math.pi;
+          // Rechts unterhalb des Zentrums = Bogenende (100%), nicht Anfang.
+          if (angle < math.pi / 2) angle += 2 * math.pi;
           final f = ((angle - math.pi * 1.18) / (math.pi * 0.64))
               .clamp(0.0, 1.0);
           audioHandler.seek(Duration(seconds: (f * duration).round()));

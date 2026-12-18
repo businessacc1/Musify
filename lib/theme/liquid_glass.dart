@@ -26,10 +26,10 @@ import 'package:material_ui/material_ui.dart';
 
 // Ultra-Dark Background: #09090B
 const Color ultraDark = Color(0xFF09090B);
-const Color ultraDarkElevated = Color(0xFF121216);
+const Color ultraDarkElevated = Color(0xFF171E11);
 
 // Chartreuse Green Accent: #CCFF00
-const Color accentGreen = Color(0xFFCCFF00);
+const Color accentGreen = Color(0xFFA3E635);
 
 // Glass Colors
 const Color glassWhite = Color(0x24FFFFFF);      // 0.04 opacity

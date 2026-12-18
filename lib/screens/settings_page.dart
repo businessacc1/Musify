@@ -294,7 +294,7 @@ class SettingsPage extends StatelessWidget {
               description: '${value}s',
               borderRadius: commonCustomBarRadiusLast,
               trailing: SizedBox(
-                width: 160,
+                width: 128,
                 child: Slider(
                   value: value.toDouble().clamp(0, 12),
                   min: 0,
@@ -317,7 +317,7 @@ class SettingsPage extends StatelessWidget {
               description: '$value Songs',
               borderRadius: commonCustomBarRadiusLast,
               trailing: SizedBox(
-                width: 160,
+                width: 128,
                 child: Slider(
                   value: value.toDouble().clamp(1, 5),
                   min: 1,

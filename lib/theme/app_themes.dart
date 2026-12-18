@@ -259,12 +259,12 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
       foregroundColor: effectiveColorScheme.primary,
       elevation: 0,
       scrolledUnderElevation: 0,
-      centerTitle: true,
+      centerTitle: false,
       titleTextStyle: TextStyle(
-        fontSize: 30,
+        fontSize: 22,
         fontFamily: _displayFont,
         fontWeight: FontWeight.w700,
-        color: effectiveColorScheme.primary,
+        color: effectiveColorScheme.onSurface,
         letterSpacing: -0.5,
       ),
             // duplicate actionsIconTheme removed
