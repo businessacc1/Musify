@@ -59,10 +59,6 @@ class SettingsPage extends StatelessWidget {
           trackHeight: 8,
           thumbSize: WidgetStateProperty.all(const Size(10, 34)),
         ),
-        switchTheme: SwitchThemeData(
-          thumbIcon: WidgetStateProperty.all(null),
-          materialTapTargetSize: MaterialTapTargetSize.padded,
-        ),
       ),
       child: Column(
       children: <Widget>[
