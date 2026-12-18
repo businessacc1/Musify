@@ -19,14 +19,12 @@
  *     please visit: https://github.com/gokadzev/Musify
  */
 
-import 'dart:ui' show ImageFilter;
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:musify/constants/app_constants.dart';
 import 'package:musify/theme/app_colors.dart' hide deepDark, ultraDarkElevated, warmAmber, deepViolet, nightBlue, glassBorder, glassShadowTop, glassShadowBottom;
 import 'package:musify/theme/app_themes.dart';
-import 'package:audio_service/audio_service.dart';
 import 'package:musify/extensions/l10n.dart';
 import 'package:musify/main.dart';
 import 'package:musify/screens/wrapped_page.dart';
@@ -43,7 +41,6 @@ import 'package:musify/widgets/mini_player_bottom_space.dart';
 import 'package:musify/widgets/playlist_cube.dart';
 import 'package:musify/widgets/recommended_songs_section.dart';
 import 'package:musify/widgets/section_header.dart';
-import 'package:musify/widgets/song_artwork.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -84,28 +81,28 @@ class _HomePageState extends State<HomePage> {
     final playlistHeight = MediaQuery.sizeOf(context).height * 0.25 / 1.1;
     return Scaffold(
       appBar: AppBar(
-        title: RichText(
-          text: TextSpan(
-            text: 'Spotifree',
-            style: TextStyle(
-              fontFamily: 'Inter',
-              fontWeight: FontWeight.w800,
-              fontSize: 30,
-              letterSpacing: -0.5,
-              color: Theme.of(context).colorScheme.primary,
-            ),
-            children: [
-              TextSpan(
-                text: ' by Lars',
-                style: TextStyle(
-                  fontFamily: 'Inter',
-                  fontWeight: FontWeight.w400,
-                  fontSize: 16,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
+        backgroundColor: Colors.transparent,
+        title: Row(
+          children: [
+            ClipOval(
+              child: Image.asset(
+                'assets/icons/spotifree_logo.jpg',
+                width: 46,
+                height: 46,
+                fit: BoxFit.cover,
               ),
-            ],
-          ),
+            ),
+            const SizedBox(width: 12),
+            const Text(
+              'Spotifree',
+              style: TextStyle(
+                fontWeight: FontWeight.w800,
+                fontSize: 27,
+                letterSpacing: -0.5,
+                color: Colors.white,
+              ),
+            ),
+          ],
         ),
       ),
       body: SingleChildScrollView(
@@ -136,7 +133,6 @@ class _HomePageState extends State<HomePage> {
                 );
               },
             ),
-            _buildHeroBanner(context),
             _buildSuggestedPlaylists(playlistHeight),
             _buildSuggestedPlaylists(playlistHeight, showOnlyLiked: true),
             _buildCurrentMonthRecapSection(),
@@ -144,93 +140,6 @@ class _HomePageState extends State<HomePage> {
             const MiniPlayerBottomSpace(),
           ],
         ),
-      ),
-    );
-  }
-
-  // Hero-Banner mit Liquid-Glass-Effekt und Featured Album.
-  Widget _buildHeroBanner(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-      final isDark = colorScheme.brightness == Brightness.dark;
-
-    return Container(
-        margin: const EdgeInsets.only(bottom: 24),
-        padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(32),
-          // Liquid Glass: mehrschichtiger Hintergrund mit Blur und Sättigung
-          color: ultraDarkElevated.withValues(alpha: 0.6),
-        boxShadow: [
-          BoxShadow(
-              color: colorScheme.primary.withValues(alpha: 0.15),
-              blurRadius: 20,
-              offset: const Offset(0, 10),
-          ),
-        ],
-      ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(32),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-            child: Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(28),
-                // Glaskante specular highlight
-                border: Border.fromBorderSide(
-                  BorderSide(
-                    color: glassWhiteHover.withValues(alpha: 0.2),
-                    width: 1,
-                  ),
-                ),
-                boxShadow: [
-                  // Innerer Lichtglanz oben
-                  BoxShadow(
-                    color: glassShadowTop,
-                    offset: const Offset(0, 1),
-                    blurRadius: 2,
-                    spreadRadius: 0,
-                  ),
-                ],
-
-            ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Featured Album Artwork mit rounded-3xl
-                  _FeaturedAlbumArtwork(),
-                  const SizedBox(height: 20),
-                  // Textbereich mit liquid glass Optik
-                  Text(
-                    'Spotifree',
-                    style: TextStyle(
-                      fontFamily: displayFont,
-                      fontSize: 32,
-                      fontWeight: FontWeight.w800,
-                      color: colorScheme.onSurface,
-                      letterSpacing: -0.5,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'by Lars',
-                    style: TextStyle(
-                      fontFamily: bodyFont,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
-                    ),
-                  ),
-                  const Spacer(),
-                  // Liquid Glass Play-Button
-                  _LiquidGlassPlayButton(
-                    onPressed: () => context.push('/home/nowPlaying'),
-                    isDark: isDark,
-                  ),
-                ],
-            ),
-          ),
-          ),
       ),
     );
   }
@@ -296,19 +205,10 @@ class _HomePageState extends State<HomePage> {
     int itemCount,
     double height,
   ) {
-    return ListView.builder(
-      scrollDirection: Axis.horizontal,
+    return _ScalingPlaylistCarousel(
+      playlists: playlists,
       itemCount: itemCount,
-      itemBuilder: (context, index) {
-        final playlist = playlists[index];
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: GestureDetector(
-            onTap: () => context.push('/home/playlist/${playlist['ytid']}'),
-            child: PlaylistCube(playlist, size: height),
-          ),
-        );
-      },
+      height: height,
     );
   }
 
@@ -317,14 +217,10 @@ class _HomePageState extends State<HomePage> {
     int itemCount,
     double height,
   ) {
-    return CarouselView.weighted(
-      flexWeights: const <int>[3, 2, 1],
-      itemSnapping: true,
-      onTap: (index) =>
-          context.push('/home/playlist/${playlists[index]['ytid']}'),
-      children: List.generate(itemCount, (index) {
-        return PlaylistCube(playlists[index], size: height * 2);
-      }),
+    return _ScalingPlaylistCarousel(
+      playlists: playlists,
+      itemCount: itemCount,
+      height: height,
     );
   }
 
@@ -435,81 +331,68 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  /// Featured Album Artwork im Hero-Banner mit rounded-3xl Radius.
-    Widget _FeaturedAlbumArtwork() {
-      return Container(
-        height: 120,
-        width: double.infinity,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(32),
-          // Liquid Glass Hintergrund für das Artwork
-          color: glassWhite.withValues(alpha: 0.1),
-          border: Border.fromBorderSide(
-            BorderSide(
-              color: glassBorder.withValues(alpha: 0.3),
-              width: 1,
-            ),
-          ),
-        ),
-        child: Center(
-          child: SongArtworkWidget(
-            // Placeholder artwork - in production this would come from now playing
-                    metadata: MediaItem(
-              id: 'placeholder',
-              title: 'Album',
-              artist: 'Artist',
-              album: 'Featured Album',
-              artUri: null,
-              duration: Duration.zero,
-            ),
-            size: 100,
-            errorWidgetIconSize: 40,
-            borderRadius: 20,
-          ),
-        ),
-      );
-    }
+}
 
-  /// Liquid Glass Play-Button mit specularem Highlight.
-    Widget _LiquidGlassPlayButton({
-      required VoidCallback onPressed,
-      required bool isDark,
-    }) {
-      return Container(
-        width: 64,
-        height: 64,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(32),
-          // Liquid Glass Basis
-          color: glassWhite.withValues(alpha: isDark ? 0.2 : 0.1),
-          // Specular Highlight: inset shadow oben + dünner Rahmen
-          boxShadow: [
-            BoxShadow(
-              color: glassShadowTop,
-              offset: const Offset(0, 1),
-              blurRadius: 2,
-              spreadRadius: 0,
-            ),
-          ],
-          border: Border.fromBorderSide(
-            BorderSide(
-              color: glassWhiteHover.withValues(alpha: 0.3),
-              width: 1,
+/// Playlists nebeneinander, horizontal swipebar mit Snap;
+/// die mittlere Karte ist groesser (Mockup v7).
+class _ScalingPlaylistCarousel extends StatefulWidget {
+  const _ScalingPlaylistCarousel({
+    required this.playlists,
+    required this.itemCount,
+    required this.height,
+  });
+
+  final List<dynamic> playlists;
+  final int itemCount;
+  final double height;
+
+  @override
+  State<_ScalingPlaylistCarousel> createState() =>
+      _ScalingPlaylistCarouselState();
+}
+
+class _ScalingPlaylistCarouselState extends State<_ScalingPlaylistCarousel> {
+  final _controller = PageController(viewportFraction: 0.58);
+  double _page = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.addListener(() {
+      final page = _controller.page ?? 0;
+      if ((page - _page).abs() > 0.001) setState(() => _page = page);
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PageView.builder(
+      controller: _controller,
+      itemCount: widget.itemCount,
+      itemBuilder: (context, index) {
+        final playlist = widget.playlists[index];
+        final distance = (_page - index).abs().clamp(0.0, 1.0);
+        final scale = 1.06 - distance * 0.22;
+        return Center(
+          child: Transform.scale(
+            scale: scale,
+            child: Opacity(
+              opacity: 1 - distance * 0.35,
+              child: GestureDetector(
+                onTap: () =>
+                    context.push('/home/playlist/${playlist['ytid']}'),
+                child: PlaylistCube(playlist, size: widget.height * 0.92),
+              ),
             ),
           ),
-        ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(32),
-            onTap: onPressed,
-            child: Icon(
-              FluentIcons.play_16_filled,
-              color: isDark ? deepViolet : nightBlue,
-              size: 28,
-            ),
-          ),
-        ),
-      );
-    }
+        );
+      },
+    );
+  }
 }
