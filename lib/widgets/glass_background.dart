@@ -21,7 +21,7 @@ class GlassBackground extends StatelessWidget {
           Positioned(
             top: -140,
             right: -90,
-            child: _Glow(color: Color(0x2EA3E635), size: 340),
+            child: _Glow(color: Color(0x2E02CD41), size: 340),
           ),
           Positioned(
             top: 260,

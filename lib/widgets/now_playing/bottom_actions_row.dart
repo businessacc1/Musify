@@ -156,13 +156,13 @@ class _BottomActionsRowState extends State<BottomActionsRow> {
             value
                 ? FluentIcons.arrow_shuffle_24_filled
                 : FluentIcons.arrow_shuffle_off_24_regular,
-            color: const Color(0xFFA3E635),
+            color: const Color(0xFF02CD41),
           ),
           iconSize: size,
           tooltip: context.l10n!.shuffle,
           style: IconButton.styleFrom(
             backgroundColor:
-                value ? const Color(0x33A3E635) : Colors.transparent,
+                value ? const Color(0x3302CD41) : Colors.transparent,
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
@@ -197,7 +197,7 @@ class _BottomActionsRowState extends State<BottomActionsRow> {
         return IconButton(
           icon: Icon(
             isActive ? activeIcon : icon,
-            color: const Color(0xFFA3E635),
+            color: const Color(0xFF02CD41),
           ),
           iconSize: size,
           tooltip: tooltip,
@@ -225,7 +225,7 @@ class _BottomActionsRowState extends State<BottomActionsRow> {
     String? tooltip,
   }) {
     return IconButton(
-      icon: Icon(icon, color: const Color(0xFFA3E635)),
+      icon: Icon(icon, color: const Color(0xFF02CD41)),
       iconSize: size,
       tooltip: tooltip,
       style: IconButton.styleFrom(

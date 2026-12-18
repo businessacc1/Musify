@@ -337,19 +337,19 @@ class _PlaybackControlsRow extends StatelessWidget {
                       shape: BoxShape.circle,
                       color: const Color(0x2EFFFFFF),
                       border: Border.all(
-                        color: const Color(0xFFA3E635),
+                        color: const Color(0xFF02CD41),
                         width: 1.6,
                       ),
                       boxShadow: const [
                         BoxShadow(
-                          color: Color(0x40A3E635),
+                          color: Color(0x4002CD41),
                           blurRadius: 22,
                           spreadRadius: 2,
                         ),
                       ],
                     ),
                     child: PlaybackIconButton(
-                      iconColor: const Color(0xFFA3E635),
+                      iconColor: const Color(0xFF02CD41),
                       backgroundColor: Colors.transparent,
                       iconSize: controlIconSize,
                       padding: playPadding,

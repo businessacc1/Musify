@@ -28,8 +28,8 @@ import 'package:material_ui/material_ui.dart';
 const Color ultraDark = Color(0xFF09090B);
 const Color ultraDarkElevated = Color(0xFF171E11);
 
-// Lime Accent: #A3E635
-const Color accentGreen = Color(0xFFA3E635);
+// Lime Accent: #02CD41
+const Color accentGreen = Color(0xFF02CD41);
 
 // Glass Colors
 const Color glassWhite = Color(0x24FFFFFF);      // 0.14 opacity
@@ -41,7 +41,7 @@ const Color glassShadowBottom = Color(0x66000000); // 0.40 opacity
 // Ambient Light Blobs
 const Color deepViolet = Color(0xFF4C1D95);
 const Color nightBlue = Color(0xFF1E3A8A);
-const Color warmAmber = Color(0xFFD97706);
+const Color warmAmber = Color(0xFF2A332A);
 
 /// Creates a liquid glass decoration for cards and containers
 BoxDecoration liquidGlassDecoration({

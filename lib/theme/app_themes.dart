@@ -40,10 +40,10 @@ const placeholderTextColor = Colors.white54;
 // Liquid Glass: white with 0.04-0.09 opacity for backdrop effects
 
 const _ultraDark = Color(0xFF09090B);
-const accentGreen = Color(0xFFA3E635);
+const accentGreen = Color(0xFF02CD41);
 const deepDark = Color(0xFF070A05);
 const ultraDarkElevated = Color(0xFF171E11);
-const warmAmber = Color(0xFFD97706);
+const warmAmber = Color(0xFF2A332A);
 const deepViolet = Color(0xFF4C1D95);
 const glassBorder = Color(0x40FFFFFF);
 const glassShadowTop = Color(0x35FFFFFF);

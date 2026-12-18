@@ -39,7 +39,7 @@ final playNextSongAutomatically = ValueNotifier<bool>(
 );
 
 // Dynamic (Material You) accent color is always enabled.
-final useSystemColor = ValueNotifier<bool>(true);
+final useSystemColor = ValueNotifier<bool>(false);
 
 final usePureBlackColor = ValueNotifier<bool>(
   Hive.box('settings').get('usePureBlackColor', defaultValue: false),
@@ -129,9 +129,9 @@ String playlistSortSetting = Hive.box('settings')
 String offlineSortSetting = Hive.box('settings')
     .get('offlineSortType', defaultValue: OfflineSortType.default_.name);
 
-Color primaryColorSetting = Color(
-  Hive.box('settings').get('accentColor', defaultValue: 0xffffb300),
-);
+// Spotifree accent is fixed to #02CD41; migrate the old amber/sky defaults
+// that earlier versions stored on the device.
+Color primaryColorSetting = const Color(0xFF02CD41);
 
 final shuffleNotifier = ValueNotifier<bool>(
   Hive.box('settings').get('shuffleEnabled', defaultValue: false),
@@ -183,7 +183,7 @@ void reloadSettingsFromStorage() {
     'playNextSongAutomatically',
     defaultValue: false,
   );
-  useSystemColor.value = true;
+  useSystemColor.value = false;
   usePureBlackColor.value = settings.get(
     'usePureBlackColor',
     defaultValue: false,
@@ -249,7 +249,7 @@ void reloadSettingsFromStorage() {
 
   final restoredAccentColor = settings.get(
     'accentColor',
-    defaultValue: 0xff91cef4,
+    defaultValue: 0xFF02CD41,
   );
   if (restoredAccentColor is int) {
     primaryColorSetting = Color(restoredAccentColor);

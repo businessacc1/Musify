@@ -98,7 +98,7 @@ class _ArcPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 11
       ..strokeCap = StrokeCap.round
-      ..color = const Color(0xFFA3E635);
+      ..color = const Color(0xFF02CD41);
     canvas.drawArc(rect, start, sweep * fraction, false, progress);
   }
 

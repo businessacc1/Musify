@@ -53,7 +53,7 @@ class CustomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final effectiveIconColor = iconColor ?? const Color(0xFFA3E635);
+    final effectiveIconColor = iconColor ?? const Color(0xFF02CD41);
     final radius = borderRadius == BorderRadius.zero ? 12.0 : 12.0;
     final isLast = borderRadius != BorderRadius.zero;
 

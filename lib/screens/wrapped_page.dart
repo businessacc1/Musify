@@ -346,13 +346,17 @@ class _StoryCard extends StatelessWidget {
                   const SizedBox(height: 12),
                   Row(
                     children: [
-                      const ImageIcon(
-                        AssetImage('assets/icons/spotifree_logo.jpg'),
-                        size: 18,
+                      ClipOval(
+                        child: Image.asset(
+                          'assets/icons/spotifree_logo.jpg',
+                          width: 18,
+                          height: 18,
+                          fit: BoxFit.cover,
+                        ),
                       ),
                       const SizedBox(width: 6),
                       const Text(
-                        'Musify',
+                        'Spotifree',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w800,
