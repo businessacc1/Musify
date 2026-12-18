@@ -69,6 +69,8 @@ class LibraryScreen extends StatelessWidget {
             Container(
               color: effectiveColorScheme.surfaceContainerLow,
               child: TabBar(
+                isScrollable: true,
+                tabAlignment: TabAlignment.start,
                 indicator: BoxDecoration(
                   border: Border(
                     bottom: BorderSide(
@@ -112,12 +114,19 @@ class LibraryScreen extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Icon(tab.icon,
               color: tab.route == '/library/playlists' ? accentGreen : effectiveColorScheme.onSurfaceVariant,
               size: 20),
           const SizedBox(width: 6),
-          Text(tab.label),
+          Flexible(
+            child: Text(
+              tab.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
         ],
       ),
     );

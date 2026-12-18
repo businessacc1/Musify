@@ -396,7 +396,11 @@ class PlaylistBar extends StatelessWidget {
             textAlign: TextAlign.center,
           ),
           contentPadding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-          content: SizedBox(
+          content: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(context).height * 0.5,
+            ),
+            child: SizedBox(
             width: double.maxFinite,
             child: ValueListenableBuilder<List>(
               valueListenable: userPlaylistFolders,
@@ -472,6 +476,7 @@ class PlaylistBar extends StatelessWidget {
                   ],
                 );
               },
+            ),
             ),
           ),
           actionsPadding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
@@ -695,6 +700,8 @@ class PlaylistBar extends StatelessWidget {
             onPressed: () => Navigator.pop(context),
             child: Text(
               context.l10n!.cancel,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(color: colorScheme.onSurfaceVariant),
             ),
           ),
@@ -709,7 +716,7 @@ class PlaylistBar extends StatelessWidget {
               showToast(context, result);
             },
             icon: const Icon(FluentIcons.save_20_regular),
-            label: Text(context.l10n!.update),
+            label: Text(context.l10n!.update, maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
         ],
       ),

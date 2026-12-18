@@ -112,9 +112,13 @@ List<PopupMenuEntry<String>> _buildSongMenuItems({
                   color: colorScheme.primary,
                 ),
                 const SizedBox(width: 8),
-                Text(
-                  value ? removeFromLikedSongsText : addToLikedSongsText,
-                  style: TextStyle(color: colorScheme.onSurface),
+                Flexible(
+                  child: Text(
+                    value ? removeFromLikedSongsText : addToLikedSongsText,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: colorScheme.onSurface),
+                  ),
                 ),
               ],
             );
@@ -164,9 +168,13 @@ List<PopupMenuEntry<String>> _buildSongMenuItems({
                   color: colorScheme.primary,
                 ),
                 const SizedBox(width: 8),
-                Text(
-                  value ? removeOfflineText : makeOfflineText,
-                  style: TextStyle(color: colorScheme.onSurface),
+                Flexible(
+                  child: Text(
+                    value ? removeOfflineText : makeOfflineText,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: colorScheme.onSurface),
+                  ),
                 ),
               ],
             );

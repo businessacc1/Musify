@@ -64,7 +64,13 @@ class SettingsPage extends StatelessWidget {
         children: <Widget>[
           _buildPreferencesSection(context),
           _buildSportSection(context),
-          if (!offlineMode.value) _buildOnlineFeaturesSection(context),
+          // Reaktiv auf Offline-Umschalten in dieser Seite (A9).
+          ValueListenableBuilder<bool>(
+            valueListenable: offlineMode,
+            builder: (_, isOffline, __) => isOffline
+                ? const SizedBox.shrink()
+                : _buildOnlineFeaturesSection(context),
+          ),
           _buildEqualizerSection(context),
           _buildToolsSection(context),
           _buildStatisticsSection(context),
@@ -349,7 +355,7 @@ class SettingsPage extends StatelessWidget {
               clean: true,
               description: '${value.clamp(0, 12)}s',
               trailing: SizedBox(
-                width: 168,
+                width: (MediaQuery.sizeOf(context).width * 0.38).clamp(104.0, 168.0),
                 child: Slider(
                   value: value.toDouble().clamp(0, 12),
                   min: 0,
@@ -372,7 +378,7 @@ class SettingsPage extends StatelessWidget {
               clean: true,
               description: '$value ${context.l10n!.songs}',
               trailing: SizedBox(
-                width: 168,
+                width: (MediaQuery.sizeOf(context).width * 0.38).clamp(104.0, 168.0),
                 child: Slider(
                   value: value.toDouble().clamp(1, 5),
                   min: 1,

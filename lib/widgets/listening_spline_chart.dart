@@ -30,8 +30,13 @@ class ListeningSplineChart extends StatelessWidget {
               Expanded(
                 child: Text(
                   m.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: AppType.sizeMicro, color: Colors.white54),
+                  style: TextStyle(
+                    fontSize: AppType.sizeMicro,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
           ],

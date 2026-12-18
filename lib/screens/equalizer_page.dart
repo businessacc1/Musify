@@ -101,10 +101,12 @@ class _EqualizerSectionState extends State<EqualizerSection> {
     }
   }
 
-  // Get preset gains for the current number of bands
+  // Get preset gains for the current number of bands, clamped to
+  // the device range so UI state and label never exceed it (A10).
   List<double> _getPresetGains(String preset) {
-    final bandCount = _params?.bands.length ?? 0;
-    if (bandCount == 0) return [];
+    final params = _params;
+    final bandCount = params?.bands.length ?? 0;
+    if (params == null || bandCount == 0) return [];
 
     // Normalize band index to 0-1 range for frequency distribution
     return List<double>.generate(bandCount, (i) {
@@ -143,7 +145,7 @@ class _EqualizerSectionState extends State<EqualizerSection> {
         default:
           return 0.0;
       }
-    });
+    }).map((gain) => gain.clamp(params.minDecibels, params.maxDecibels)).toList();
   }
 
   Future<void> _applyPreset(String preset) async {
@@ -182,8 +184,14 @@ class _EqualizerSectionState extends State<EqualizerSection> {
       if (!mounted) return;
       setState(() {
         _params = params;
-        _gains =
-            params?.bands.map((band) => band.gain).toList() ?? <double>[];
+        _gains = params == null
+            ? <double>[]
+            : params.bands
+                  .map(
+                    (band) =>
+                        band.gain.clamp(params.minDecibels, params.maxDecibels),
+                  )
+                  .toList();
         _enabled = equalizerEnabled.value;
         _isLoading = false;
       });
@@ -268,6 +276,8 @@ class _EqualizerSectionState extends State<EqualizerSection> {
               Expanded(
                 child: Text(
                   context.l10n!.equalizerEnable,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
                     fontSize: AppType.sizeListTitle,
@@ -315,7 +325,11 @@ class _EqualizerSectionState extends State<EqualizerSection> {
             children: _presetIds.map((presetId) {
               final isActive = _activePreset == presetId;
               return ChoiceChip(
-                label: Text(_getPresetLocalizedName(context, presetId)),
+                label: Text(
+                  _getPresetLocalizedName(context, presetId),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
                 selected: isActive,
                 showCheckmark: false,
                 visualDensity: VisualDensity.compact,
@@ -359,6 +373,7 @@ class _EqualizerSectionState extends State<EqualizerSection> {
                   : band.gain;
               final min = params.minDecibels;
               final max = params.maxDecibels;
+              final safeGain = max > min ? gain.clamp(min, max) : min;
 
               return Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -368,6 +383,8 @@ class _EqualizerSectionState extends State<EqualizerSection> {
                       width: 62,
                       child: Text(
                         _formatFrequency(band.centerFrequency),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: AppType.sizeBodySmall,
                           fontWeight: FontWeight.w600,
@@ -376,19 +393,25 @@ class _EqualizerSectionState extends State<EqualizerSection> {
                     ),
                     Expanded(
                       child: Slider(
-                        value: gain.clamp(min, max),
+                        value: safeGain,
                         min: min,
                         max: max,
-                        divisions: ((max - min) * 2).round(),
-                        label: '${gain.toStringAsFixed(1)} dB',
-                        onChanged: (value) {
-                          setState(() {
-                            if (index < _gains.length) {
-                              _gains[index] = value;
-                            }
-                            _activePreset = null;
-                          });
-                        },
+                        // divisions-Guard: ungueltiger Bereich darf
+                        // nicht asserten (A10).
+                        divisions: max > min
+                            ? ((max - min) * 2).round().clamp(1, 200)
+                            : null,
+                        onChanged: max > min
+                            ? (value) {
+                                setState(() {
+                                  if (index < _gains.length) {
+                                    _gains[index] = value;
+                                  }
+                                  _activePreset = null;
+                                });
+                              }
+                            : null,
+                        label: '${safeGain.toStringAsFixed(1)} dB',
                         onChangeEnd: (value) =>
                             audioHandler.setEqualizerBandGain(index, value),
                       ),
@@ -396,7 +419,9 @@ class _EqualizerSectionState extends State<EqualizerSection> {
                     SizedBox(
                       width: 58,
                       child: Text(
-                        '${gain.toStringAsFixed(1)} dB',
+                        '${safeGain.toStringAsFixed(1)} dB',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.right,
                         style: TextStyle(
                           fontSize: AppType.sizeCaption,

@@ -300,7 +300,11 @@ class _PlaylistFolderPageState extends State<PlaylistFolderPage> {
               fontWeight: FontWeight.w600,
             ),
           ),
-          content: SizedBox(
+          content: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(context).height * 0.5,
+            ),
+            child: SizedBox(
             width: double.maxFinite,
             child: ListView.builder(
               shrinkWrap: true,
@@ -322,11 +326,16 @@ class _PlaylistFolderPageState extends State<PlaylistFolderPage> {
                 );
               },
             ),
+            ),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text(context.l10n!.cancel),
+              child: Text(
+                context.l10n!.cancel,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ],
         );
@@ -387,6 +396,8 @@ class _PlaylistFolderPageState extends State<PlaylistFolderPage> {
             onPressed: () => Navigator.pop(context),
             child: Text(
               context.l10n!.cancel,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(color: colorScheme.onSurfaceVariant),
             ),
           ),
@@ -404,7 +415,7 @@ class _PlaylistFolderPageState extends State<PlaylistFolderPage> {
               }
             },
             icon: const Icon(FluentIcons.save_20_filled),
-            label: Text(context.l10n!.update),
+            label: Text(context.l10n!.update, maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
         ],
       ),

@@ -51,6 +51,13 @@ class MiniPlayer extends StatelessWidget {
   const MiniPlayer({super.key});
 
   static const double playerHeight = 72;
+
+  /// Hoehe inkl. grosser Systemschrift, damit Titel/Kuenstler
+  /// nicht abgeschnitten werden (A5).
+  static double heightFor(BuildContext context) {
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
+    return playerHeight * textScale.clamp(1.0, 1.5);
+  }
   static const double _borderRadius = 20;
   static const double _artworkSize = 52;
   static const double _artworkRadius = 14;
@@ -154,7 +161,7 @@ class _MiniPlayerBodyState extends State<_MiniPlayerBody> {
           child: BackdropFilter(
               filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
             child: Container(
-              height: MiniPlayer.playerHeight,
+              height: MiniPlayer.heightFor(context),
               padding: const EdgeInsets.symmetric(horizontal: 10),
               decoration: BoxDecoration(
                   // Liquid Glass Basis: halbtransparent mit subtilem Farbton

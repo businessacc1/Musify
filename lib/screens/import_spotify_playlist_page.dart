@@ -415,7 +415,7 @@ class _ImportSpotifyPlaylistPageState extends State<ImportSpotifyPlaylistPage> {
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ],
-            const SizedBox(height: MiniPlayer.playerHeight + 24),
+            SizedBox(height: MiniPlayer.heightFor(context) + 24),
           ],
         ),
       ),

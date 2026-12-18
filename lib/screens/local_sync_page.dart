@@ -171,7 +171,7 @@ void showIncomingPairingDialog({BuildContext? inContext}) {
                 LocalSyncService.instance.rejectIncomingPairing();
                 Navigator.pop(dialogContext);
               },
-              child: Text(l10n.cancel),
+              child: Text(l10n.cancel, maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
           ],
         );
@@ -486,7 +486,7 @@ class _LocalSyncPageState extends State<LocalSyncPage> {
                 borderRadius: getItemBorderRadius(i, others.length),
                 trailing: FilledButton.tonal(
                   onPressed: busy ? null : () => _service.syncWith(others[i]),
-                  child: Text(l10n.syncPair),
+                  child: Text(l10n.syncPair, maxLines: 1, overflow: TextOverflow.ellipsis),
                 ),
               ),
             if (paired.isEmpty &&
@@ -531,7 +531,7 @@ class _LocalSyncPageState extends State<LocalSyncPage> {
           if (online != null)
             FilledButton.tonal(
               onPressed: busy ? null : () => _service.syncWith(online),
-              child: Text(l10n.syncNow),
+              child: Text(l10n.syncNow, maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
           IconButton(
             icon: const Icon(FluentIcons.link_dismiss_24_regular),
@@ -557,7 +557,7 @@ class _LocalSyncPageState extends State<LocalSyncPage> {
         const SizedBox(height: 16),
         FilledButton.tonalIcon(
           icon: const Icon(FluentIcons.arrow_clockwise_24_regular),
-          label: Text(context.l10n!.syncScanAgain),
+          label: Text(context.l10n!.syncScanAgain, maxLines: 1, overflow: TextOverflow.ellipsis),
           onPressed: _service.startDiscovery,
         ),
       ],
@@ -663,10 +663,10 @@ class _LocalSyncPageState extends State<LocalSyncPage> {
                     _pinController.clear();
                     _service.cancelPinInput();
                   },
-                  child: Text(l10n.cancel),
+                  child: Text(l10n.cancel, maxLines: 1, overflow: TextOverflow.ellipsis),
                 ),
                 const SizedBox(width: 12),
-                FilledButton(onPressed: _submitPin, child: Text(l10n.syncPair)),
+                Flexible(child: FilledButton(onPressed: _submitPin, child: Text(l10n.syncPair, maxLines: 1, overflow: TextOverflow.ellipsis))),
               ],
             ),
           ],
@@ -709,7 +709,7 @@ class _LocalSyncPageState extends State<LocalSyncPage> {
             const SizedBox(height: 16),
             FilledButton(
               onPressed: _service.resetStatus,
-              child: Text(l10n.syncDone),
+              child: Text(l10n.syncDone, maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
           ],
         );
@@ -729,12 +729,12 @@ class _LocalSyncPageState extends State<LocalSyncPage> {
               children: [
                 OutlinedButton(
                   onPressed: _service.resetStatus,
-                  child: Text(l10n.back),
+                  child: Text(l10n.back, maxLines: 1, overflow: TextOverflow.ellipsis),
                 ),
                 const SizedBox(width: 12),
                 FilledButton(
                   onPressed: _service.startDiscovery,
-                  child: Text(l10n.syncScanAgain),
+                  child: Text(l10n.syncScanAgain, maxLines: 1, overflow: TextOverflow.ellipsis),
                 ),
               ],
             ),
@@ -842,11 +842,15 @@ class _Pill extends StatelessWidget {
         children: [
           Icon(icon, size: 16, color: colorScheme.onSecondaryContainer),
           const SizedBox(width: 6),
-          Text(
-            label,
-            style: TextStyle(
-              fontWeight: FontWeight.w600,
-              color: colorScheme.onSecondaryContainer,
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                color: colorScheme.onSecondaryContainer,
+              ),
             ),
           ),
         ],

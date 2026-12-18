@@ -68,7 +68,7 @@ class _RenameSongDialogState extends State<RenameSongDialog> {
     if (newTitle.isEmpty || newArtist.isEmpty) {
       final isMiniPlayerVisible = audioHandler.mediaItem.value != null;
       final bottomMargin =
-          12.0 + (isMiniPlayerVisible ? MiniPlayer.playerHeight : 0.0);
+          12.0 + (isMiniPlayerVisible ? MiniPlayer.heightFor(context) : 0.0);
 
       GlassErrorSnackBar.show(
         context,
