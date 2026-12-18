@@ -138,6 +138,16 @@ class MusifyAudioHandler extends BaseAudioHandler {
   Duration? _pendingResumePosition;
   String? _pendingResumeYtid;
   bool _preservePlayingOnStop = false;
+  // Restore laeuft gerade: Saves wuerden die gespeicherte Position mit
+  // dem noch nicht geladenen Player-Zustand ueberschreiben (C5).
+  bool _restoreInProgress = false;
+  // Restore ist fehlgeschlagen: Hive-Stand bleibt unangetastet, bis
+  // der Nutzer selbst etwas erfolgreich startet oder die Queue ersetzt.
+  bool _restoreFailedPreserve = false;
+  // Erhoeht bei Queue-Replace/Stop/Clear, damit ein Restore nach
+  // awaits erkennt, dass der Nutzer inzwischen eingegriffen hat (C7).
+  int _queueGeneration = 0;
+  bool? _restoreIntentOverride;
 
   // Playback, history, and timing limits.
   static const int _maxConsecutiveErrors = 3;
@@ -222,6 +232,12 @@ class MusifyAudioHandler extends BaseAudioHandler {
 
   bool get shouldContinuePlayback =>
       _currentLoadingIndex >= 0 ? _queuePlayWhenReady : audioPlayer.playing;
+
+  /// Musik laeuft oder laedt gerade wirklich (Sport-Modus C10).
+  bool get hasActivePlayback =>
+      audioPlayer.playing ||
+      audioPlayer.processingState == ProcessingState.loading ||
+      audioPlayer.processingState == ProcessingState.buffering;
 
   bool get hasPrevious => _currentQueueIndex > 0 || _historyList.isNotEmpty;
 
@@ -544,6 +560,52 @@ class MusifyAudioHandler extends BaseAudioHandler {
       if (isMobilePlatform) {
         final session = await AudioSession.instance;
         await session.configure(const AudioSessionConfiguration.music());
+        // Pause durch Unterbrechung (Anruf etc.) laeuft nicht ueber
+        // pause(): Stand als pausiert sichern, sonst wuerde die
+        // Wiederaufnahme nach einem App-Kill auto-playen (C4).
+        // Ducking (leiser) ist keine Pause und wird ausgelassen.
+        session.interruptionEventStream.listen(
+          (event) {
+            if (event.begin) {
+              if (event.type != AudioInterruptionType.duck &&
+                  _queueList.isNotEmpty) {
+                _queuePlayWhenReady = false;
+                if (_currentLoadingIndex >= 0) {
+                  _scheduleResumeSave();
+                } else {
+                  _saveResumeState(
+                    wasPlayingOverride: false,
+                    positionOverride: audioPlayer.position,
+                  );
+                }
+              }
+            } else {
+              _scheduleResumeSave();
+            }
+          },
+          onError: (error, stackTrace) {
+            _logStreamError('Interruption stream error', error, stackTrace);
+          },
+        );
+        // Kopfhoerer abgezogen: Player pausiert intern, gleich sichern.
+        session.becomingNoisyEventStream.listen(
+          (_) {
+            if (_queueList.isNotEmpty) {
+              _queuePlayWhenReady = false;
+              if (_currentLoadingIndex >= 0) {
+                _scheduleResumeSave();
+              } else {
+                _saveResumeState(
+                  wasPlayingOverride: false,
+                  positionOverride: audioPlayer.position,
+                );
+              }
+            }
+          },
+          onError: (error, stackTrace) {
+            _logStreamError('Becoming noisy stream error', error, stackTrace);
+          },
+        );
       }
 
       // Always set loop mode to off - we handle all repeating through _handleSongCompletion
@@ -602,6 +664,28 @@ class MusifyAudioHandler extends BaseAudioHandler {
         .toList();
   }
 
+  void _clearPendingResume() {
+    _pendingResumePosition = null;
+    _pendingResumeYtid = null;
+  }
+
+  /// Resume-State komplett loeschen (leere Queue, C2).
+  Future<void> _clearResumeState() async {
+    _resumeSaveTimer?.cancel();
+    _resumeSaveTimer = null;
+    _clearPendingResume();
+    _restoreFailedPreserve = false;
+    try {
+      await Hive.box('userNoBackup').delete(_resumeStateKey);
+    } catch (e, stackTrace) {
+      logger.log(
+        'Error clearing resume state',
+        error: e,
+        stackTrace: stackTrace,
+      );
+    }
+  }
+
   void _scheduleResumeSave() {
     _resumeSaveTimer?.cancel();
     _resumeSaveTimer = Timer(
@@ -615,7 +699,28 @@ class MusifyAudioHandler extends BaseAudioHandler {
   /// Player-Zustand zum Speicherzeitpunkt schon verändert ist.
   void _saveResumeState({bool? wasPlayingOverride, Duration? positionOverride}) {
     try {
+      // Vor dem Restore-Versuch und waehrend/nach fehlgeschlagenem
+      // Restore den gespeicherten Stand nie ueberschreiben (C5/C7).
+      if (!_resumeRestoreAttempted ||
+          _restoreInProgress ||
+          _restoreFailedPreserve) {
+        return;
+      }
+      // Leere Queue loescht den Resume-State, statt ihn zu behalten (C2).
+      if (_queueList.isEmpty) {
+        unawaited(_clearResumeState());
+        return;
+      }
       if (!_hasCurrentQueueIndex) return;
+      // Idle/Completed ohne explizite Overrides ist kein gueltiger
+      // Speicherstand (Position 0 nach Stop wuerde alles loeschen, C3).
+      final processingState = audioPlayer.processingState;
+      if ((processingState == ProcessingState.idle ||
+              processingState == ProcessingState.completed) &&
+          positionOverride == null &&
+          wasPlayingOverride == null) {
+        return;
+      }
       // Während ein Song lädt, sind Position/Spielzustand noch die des
       // alten Songs: später erneut versuchen statt falsch zu sichern.
       if (_currentLoadingIndex >= 0 && positionOverride == null) {
@@ -626,7 +731,10 @@ class MusifyAudioHandler extends BaseAudioHandler {
           .map(_sanitizeResumeSong)
           .whereType<Map<String, dynamic>>()
           .toList();
-      if (songs.isEmpty) return;
+      if (songs.isEmpty) {
+        unawaited(_clearResumeState());
+        return;
+      }
       var index = _currentQueueIndex.clamp(0, songs.length - 1);
       // Sehr lange Queues als Fenster um den aktuellen Song sichern.
       if (songs.length > _resumeQueueLimit) {
@@ -701,8 +809,16 @@ class MusifyAudioHandler extends BaseAudioHandler {
   Future<void> _restoreResumeState() async {
     if (_resumeRestoreAttempted) return;
     _resumeRestoreAttempted = true;
+    _restoreInProgress = true;
+    final generation = _queueGeneration;
+    var queueInserted = false;
+    bool userIntervened() =>
+        generation != _queueGeneration ||
+        _queueList.isNotEmpty ||
+        audioPlayer.audioSource != null ||
+        _currentLoadingIndex >= 0;
     try {
-      if (_queueList.isNotEmpty || audioPlayer.audioSource != null) return;
+      if (userIntervened()) return;
       final raw = Hive.box('userNoBackup').get(_resumeStateKey);
       if (raw == null) return;
       if (raw is! Map) {
@@ -715,7 +831,7 @@ class MusifyAudioHandler extends BaseAudioHandler {
         return;
       }
       // Nutzer hat inzwischen selbst etwas gestartet: nicht eingreifen.
-      if (_queueList.isNotEmpty || audioPlayer.audioSource != null) return;
+      if (userIntervened()) return;
 
       final rawIndex = raw['index'];
       final index = (rawIndex is num ? rawIndex.toInt() : 0).clamp(
@@ -729,13 +845,16 @@ class MusifyAudioHandler extends BaseAudioHandler {
             : 0,
       );
       final wasPlaying = raw['wasPlaying'] == true;
+      _queuePlayWhenReady = _restoreIntentOverride ?? wasPlaying;
       final shuffle = raw['shuffle'] == true;
       final originalSongs = _sanitizeResumeSongs(raw['originalSongs']);
 
       shuffleNotifier.value = shuffle;
       unawaited(Hive.box('settings').put('shuffleEnabled', shuffle));
       await audioPlayer.setShuffleModeEnabled(shuffle);
-      if (_queueList.isNotEmpty) return;
+      // Nach dem await erneut pruefen: Queue, Quelle und Ladezustand
+      // koennen sich durch einen Nutzer-Start geaendert haben (C7).
+      if (userIntervened()) return;
 
       _queueList
         ..clear()
@@ -748,8 +867,17 @@ class MusifyAudioHandler extends BaseAudioHandler {
       _pendingResumePosition = position > Duration.zero ? position : null;
       _pendingResumeYtid = songs[index]['ytid']?.toString();
       _hydrateQueueEntryIds();
-      _updateQueueMediaItems();
-      await _playFromQueue(index, playWhenReady: wasPlaying);
+      queueInserted = true;
+      // Kein Save-Timer aus dem Queue-Update: bei Ladefehler wuerde
+      // er die gespeicherte Position mit 0 ueberschreiben (C5).
+      _updateQueueMediaItems(scheduleResumeSave: false);
+      await _playFromQueue(index, playWhenReady: _queuePlayWhenReady);
+      if (audioPlayer.audioSource != null &&
+          _currentQueueIndex == index &&
+          generation == _queueGeneration) {
+        _restoreFailedPreserve = false;
+        _scheduleResumeSave();
+      }
     } catch (e, stackTrace) {
       // Fehler isolieren: normaler Start ohne Wiederaufnahme.
       logger.log(
@@ -757,8 +885,11 @@ class MusifyAudioHandler extends BaseAudioHandler {
         error: e,
         stackTrace: stackTrace,
       );
-      _pendingResumePosition = null;
-      _pendingResumeYtid = null;
+      _clearPendingResume();
+      if (queueInserted) _restoreFailedPreserve = true;
+    } finally {
+      _restoreInProgress = false;
+      _restoreIntentOverride = null;
     }
   }
 
@@ -1035,6 +1166,19 @@ class MusifyAudioHandler extends BaseAudioHandler {
           wasPlaying: true,
         );
 
+        // Queue-Ende: pausiert von vorne sichern, sonst wuerde die
+        // Wiederaufnahme am Songende mit Auto-Play starten (C4).
+        // Laedt danach doch ein Song (Autoplay-Empfehlung), ueber-
+        // schreibt dessen erfolgreicher Start diesen Stand.
+        if (repeatNotifier.value != AudioServiceRepeatMode.one &&
+            repeatNotifier.value != AudioServiceRepeatMode.all &&
+            !hasNext) {
+          _saveResumeState(
+            wasPlayingOverride: false,
+            positionOverride: Duration.zero,
+          );
+        }
+
         if (!sleepTimerExpired && !_completionEventPending) {
           _completionEventPending = true;
 
@@ -1079,6 +1223,27 @@ class MusifyAudioHandler extends BaseAudioHandler {
       playNextSongAutomatically.value;
 
   void _handlePlaybackError({int? failedIndex}) {
+    // Fehlgeschlagener Restore: nicht zum naechsten Song springen
+    // (Auto-Play trotz Pause, C1) und die gespeicherte Position in
+    // Hive nicht ueberschreiben (C5). Pending leeren (C6), Queue
+    // bleibt pausiert stehen, Play startet sie manuell.
+    final failedYtid = (failedIndex != null &&
+            failedIndex >= 0 &&
+            failedIndex < _queueList.length)
+        ? _queueList[failedIndex]['ytid']?.toString()
+        : null;
+    if (_pendingResumePosition != null &&
+        _pendingResumeYtid != null &&
+        (failedYtid == null || _pendingResumeYtid == failedYtid)) {
+      _clearPendingResume();
+      _restoreFailedPreserve = true;
+      _queuePlayWhenReady = false;
+      _lastError = null;
+      _consecutiveErrors = 0;
+      _resumeSaveTimer?.cancel();
+      logger.log('Resume restore failed; keeping saved position');
+      return;
+    }
     _consecutiveErrors++;
     logger.log(
       'Playback error occurred. Consecutive errors: $_consecutiveErrors',
@@ -1095,10 +1260,16 @@ class MusifyAudioHandler extends BaseAudioHandler {
     if (_canRetryPlayback(retryIndex)) {
       final previousIndex = _currentQueueIndex;
       final transition = _songTransitionCounter;
+      // Spielabsicht durchreichen: pausierte Wiederaufnahme darf
+      // beim Fehler-Skip nicht auto-playen (C1).
+      final playWhenReady = _queuePlayWhenReady;
+      final generation = _queueGeneration;
       Future.delayed(_errorRetryDelay, () {
-        if (_currentQueueIndex == previousIndex &&
+        if (!_restoreFailedPreserve &&
+            generation == _queueGeneration &&
+            _currentQueueIndex == previousIndex &&
             _songTransitionCounter == transition) {
-          _skipToNextFrom(retryIndex);
+          _skipToNextFrom(retryIndex, playWhenReady: playWhenReady);
         }
       });
     } else {
@@ -1205,6 +1376,7 @@ class MusifyAudioHandler extends BaseAudioHandler {
   }
 
   Future<void> addToQueue(Map song, {bool playNext = false}) async {
+    _resumeRestoreAttempted = true;
     try {
       if (song['ytid'] == null || song['ytid'].toString().isEmpty) {
         logger.log('Invalid song data for queue');
@@ -1318,7 +1490,13 @@ class MusifyAudioHandler extends BaseAudioHandler {
     try {
       final manuallyAddedSongs = replace ? _getUnplayedManualSongs() : <Map>[];
       final shuffleAfterReplace = shuffle ?? shuffleNotifier.value;
+      final generation = replace ? ++_queueGeneration : _queueGeneration;
       if (replace) {
+        // Queue-Replace verwirft eine ausstehende Resume-Position
+        // und bricht einen noch laufenden Restore ab (C6/C7).
+        _clearPendingResume();
+        _restoreFailedPreserve = false;
+        _resumeRestoreAttempted = true;
         _queueList.clear();
         _originalQueueList.clear();
         _originalQueueEntriesById.clear();
@@ -1332,6 +1510,8 @@ class MusifyAudioHandler extends BaseAudioHandler {
             Hive.box('settings').put('shuffleEnabled', shuffleAfterReplace),
           );
           await audioPlayer.setShuffleModeEnabled(shuffleAfterReplace);
+          // Ein zweiter Replace/Stop waehrend des awaits gewinnt.
+          if (generation != _queueGeneration) return;
         }
       }
 
@@ -1404,7 +1584,10 @@ class MusifyAudioHandler extends BaseAudioHandler {
       _hydrateQueueEntryIds();
       _updateQueueMediaItems();
 
-      if (targetQueueIndex != null) {
+      if (replace && _queueList.isEmpty) {
+        // Leere Ersatz-Queue loescht den Resume-State (C2).
+        await _clearResumeState();
+      } else if (targetQueueIndex != null) {
         await _playFromQueue(targetQueueIndex);
       } else if (appendedStartQueueIndex != null) {
         await _playFromQueue(appendedStartQueueIndex);
@@ -1425,6 +1608,10 @@ class MusifyAudioHandler extends BaseAudioHandler {
       if (index < 0 || index >= _queueList.length) return;
 
       final removedSong = _queueList[index];
+      if (_pendingResumeYtid != null &&
+          _pendingResumeYtid == removedSong['ytid']?.toString()) {
+        _clearPendingResume();
+      }
       final removedQueueEntryId = _queueEntryIds.ensureId(removedSong);
       _queueList.removeAt(index);
 
@@ -1451,7 +1638,10 @@ class MusifyAudioHandler extends BaseAudioHandler {
           if (_currentQueueIndex >= _queueList.length) {
             _currentQueueIndex = _queueList.length - 1;
           }
-          await _playFromQueue(_currentQueueIndex);
+          await _playFromQueue(
+            _currentQueueIndex,
+            playWhenReady: shouldContinuePlayback,
+          );
         }
       }
 
@@ -1517,6 +1707,9 @@ class MusifyAudioHandler extends BaseAudioHandler {
 
   void clearQueue() {
     try {
+      _queueGeneration++;
+      _resumeRestoreAttempted = true;
+      _clearPendingResume();
       final currentSong = _hasCurrentQueueIndex
           ? cloneMap(_queueList[_currentQueueIndex])
           : null;
@@ -1537,13 +1730,14 @@ class MusifyAudioHandler extends BaseAudioHandler {
       _resetPreloadingState();
       _hydrateQueueEntryIds();
       _updateQueueMediaItems();
+      if (_queueList.isEmpty) unawaited(_clearResumeState());
       _updatePlaybackState();
     } catch (e, stackTrace) {
       logger.log('Error clearing queue', error: e, stackTrace: stackTrace);
     }
   }
 
-  void _updateQueueMediaItems() {
+  void _updateQueueMediaItems({bool scheduleResumeSave = true}) {
     try {
       _queueEntryIds.ensureIds(_queueList);
 
@@ -1556,7 +1750,7 @@ class MusifyAudioHandler extends BaseAudioHandler {
         final currentMediaItem = mediaItems[_currentQueueIndex];
         mediaItem.add(currentMediaItem);
       }
-      _scheduleResumeSave();
+      if (scheduleResumeSave) _scheduleResumeSave();
     } catch (e, stackTrace) {
       logger.log(
         'Error updating queue media items',
@@ -1655,6 +1849,12 @@ class MusifyAudioHandler extends BaseAudioHandler {
         mediaItem.add(currentMediaItem);
       });
 
+      // Queue kann waehrend des awaits ersetzt worden sein (C7).
+      if (_isStaleTransition(currentTransitionId) ||
+          index >= _queueList.length) {
+        return;
+      }
+
       _emitOptimisticLoadingState(
         queueIndex: _currentQueueIndex,
         mediaId: uniqueId,
@@ -1671,6 +1871,7 @@ class MusifyAudioHandler extends BaseAudioHandler {
       if (currentTransitionId == _currentLoadingTransitionId) {
         if (success) {
           _consecutiveErrors = 0;
+          _restoreFailedPreserve = false;
           _scheduleResumeSave();
           _preloadUpcomingSongs();
           // Trigger background song addition if auto-play is enabled
@@ -2066,10 +2267,22 @@ class MusifyAudioHandler extends BaseAudioHandler {
 
   @override
   Future<void> play() async {
-    if (isDesktopPlatform && _currentLoadingIndex >= 0)
+    // Waehrend des Restore nur die Spielabsicht merken, keine
+    // Einzel-Queue aus dem letzten Song bauen (C7).
+    if (_restoreInProgress) {
       _queuePlayWhenReady = true;
+      _restoreIntentOverride = true;
+      return;
+    }
+    _queuePlayWhenReady = true;
     try {
       if (audioPlayer.audioSource == null) {
+        // Queue vorhanden (z. B. fehlgeschlagener Restore): diese
+        // Queue am aktuellen Index starten statt Einzel-Song (C7).
+        if (_hasCurrentQueueIndex) {
+          await _playFromQueue(_currentQueueIndex, playWhenReady: true);
+          return;
+        }
         final recentSong = latestResumableSong();
         if (recentSong != null) {
           await playResumableSong(recentSong);
@@ -2101,18 +2314,26 @@ class MusifyAudioHandler extends BaseAudioHandler {
 
   @override
   Future<void> pause() async {
-    if (isDesktopPlatform && _currentLoadingIndex >= 0)
-      _queuePlayWhenReady = false;
+    // Spielabsicht immer merken, auch waehrend ein Song laedt und
+    // auf Mobilgeraeten: der Ladeabschluss respektiert sie (C1).
+    _queuePlayWhenReady = false;
+    if (_restoreInProgress) _restoreIntentOverride = false;
     try {
       listeningStatsService.recordListeningSessionProgress(
         wasPlaying: audioPlayer.playing,
       );
       unawaited(listeningStatsService.flush());
       await audioPlayer.pause();
-      _saveResumeState(
-        wasPlayingOverride: false,
-        positionOverride: audioPlayer.position,
-      );
+      if (_currentLoadingIndex >= 0) {
+        // Position gehoert noch zum alten Song: nach dem Laden sichern.
+        _scheduleResumeSave();
+      } else if (audioPlayer.audioSource != null &&
+          audioPlayer.processingState != ProcessingState.idle) {
+        _saveResumeState(
+          wasPlayingOverride: false,
+          positionOverride: audioPlayer.position,
+        );
+      }
     } catch (e, stackTrace) {
       logger.log('Error in pause()', error: e, stackTrace: stackTrace);
     }
@@ -2128,13 +2349,26 @@ class MusifyAudioHandler extends BaseAudioHandler {
 
   @override
   Future<void> stop() async {
+    // Save-Timer zuerst canceln, sonst ueberschreibt er den hier
+    // gesicherten Stand nach dem Stop mit Position 0 (C3).
+    _resumeSaveTimer?.cancel();
+    _resumeSaveTimer = null;
+    _queueGeneration++;
+    _resumeRestoreAttempted = true;
     // Zustand vor dem Stop sichern. Nur beim Schliessen der App
     // (onTaskRemoved) bleibt Auto-Play erhalten; expliziter Stop,
     // Sleep-Timer und Queue-Ende werden pausiert wiederhergestellt.
-    _saveResumeState(
-      wasPlayingOverride: _preservePlayingOnStop && audioPlayer.playing,
-      positionOverride: audioPlayer.position,
-    );
+    // Idle (Doppel-Stop) oder Laden (Position vom alten Song)
+    // sichern nichts und lassen den bisherigen Stand stehen.
+    if (audioPlayer.processingState != ProcessingState.idle &&
+        _currentLoadingIndex < 0) {
+      _saveResumeState(
+        wasPlayingOverride: _preservePlayingOnStop && audioPlayer.playing,
+        positionOverride: audioPlayer.position,
+      );
+    }
+    _clearPendingResume();
+    if (_queueList.isEmpty) await _clearResumeState();
     _preservePlayingOnStop = false;
     _debounceTimer?.cancel();
     _preloadTimer?.cancel();
@@ -2181,6 +2415,8 @@ class MusifyAudioHandler extends BaseAudioHandler {
 
   @override
   Future<void> seek(Duration position) async {
+    // Explizites Seek verwirft eine ausstehende Resume-Position.
+    _clearPendingResume();
     try {
       listeningStatsService.recordListeningSessionProgress(
         wasPlaying: audioPlayer.playing,
@@ -2507,8 +2743,7 @@ class MusifyAudioHandler extends BaseAudioHandler {
             );
           }
         }
-        _pendingResumePosition = null;
-        _pendingResumeYtid = null;
+        _clearPendingResume();
       }
 
       final resolvedDuration = loadedDuration ?? audioPlayer.duration;
@@ -2536,7 +2771,9 @@ class MusifyAudioHandler extends BaseAudioHandler {
               audioPlayer.playing &&
               audioPlayer.processingState == ProcessingState.ready,
         );
-      final startPlayback = transitionId == null || !isDesktopPlatform
+      // Pause/Play waehrend des Ladens (alle Plattformen) gewinnt
+      // gegen den urspruenglichen playWhenReady-Wert (C1).
+      final startPlayback = transitionId == null
           ? playWhenReady
           : _queuePlayWhenReady;
       if (startPlayback)
@@ -2803,6 +3040,7 @@ class MusifyAudioHandler extends BaseAudioHandler {
   }
 
   Future<void> skipToSong(int newIndex) async {
+    _clearPendingResume();
     try {
       if (newIndex < 0 || newIndex >= _queueList.length) {
         logger.log('Invalid song index: $newIndex');
@@ -2819,6 +3057,7 @@ class MusifyAudioHandler extends BaseAudioHandler {
 
   @override
   Future<void> skipToNext({bool playWhenReady = true}) async {
+    _clearPendingResume();
     await _skipToNextFrom(_currentQueueIndex, playWhenReady: playWhenReady);
   }
 
@@ -2836,6 +3075,12 @@ class MusifyAudioHandler extends BaseAudioHandler {
       } else {
         if (audioPlayer.processingState != ProcessingState.completed) {
           await stop();
+        } else {
+          // Queue-Ende im Completed-Zustand ebenfalls sichern (C4).
+          _saveResumeState(
+            wasPlayingOverride: false,
+            positionOverride: Duration.zero,
+          );
         }
       }
 
@@ -2851,6 +3096,7 @@ class MusifyAudioHandler extends BaseAudioHandler {
 
   @override
   Future<void> skipToPrevious({bool playWhenReady = true}) async {
+    _clearPendingResume();
     try {
       if (_currentQueueIndex > 0) {
         await _playFromQueue(
@@ -2895,6 +3141,7 @@ class MusifyAudioHandler extends BaseAudioHandler {
         );
         unawaited(updateRecentlyPlayed(song['ytid'], songFallback: song));
       }
+      _scheduleResumeSave();
     } catch (e, stackTrace) {
       logger.log('Error playing again', error: e, stackTrace: stackTrace);
     }
