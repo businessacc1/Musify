@@ -23,7 +23,6 @@ import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:musify/constants/app_constants.dart';
-import 'package:musify/theme/app_colors.dart' hide deepDark, ultraDarkElevated, warmAmber, deepViolet, nightBlue, glassBorder, glassShadowTop, glassShadowBottom;
 import 'package:musify/theme/app_themes.dart';
 import 'package:musify/extensions/l10n.dart';
 import 'package:musify/main.dart';
@@ -388,7 +387,26 @@ class _ScalingPlaylistCarouselState extends State<_ScalingPlaylistCarousel> {
               child: GestureDetector(
                 onTap: () =>
                     context.push('/home/playlist/${playlist['ytid']}'),
-                child: PlaylistCube(playlist, size: widget.height * 0.92),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    PlaylistCube(playlist, size: widget.height * 0.76),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: widget.height * 0.9,
+                      child: Text(
+                        playlist['title']?.toString() ?? '',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

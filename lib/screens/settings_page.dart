@@ -291,7 +291,7 @@ class SettingsPage extends StatelessWidget {
             return CustomBar(
               context.l10n!.crossfadeDuration,
               FluentIcons.timer_24_regular,
-              description: '${value}s',
+              description: '${value.clamp(0, 12)}s',
               borderRadius: commonCustomBarRadiusLast,
               trailing: SizedBox(
                 width: 128,
@@ -300,7 +300,7 @@ class SettingsPage extends StatelessWidget {
                   min: 0,
                   max: 12,
                   divisions: 12,
-                  label: '${value}s',
+                  label: '${value.clamp(0, 12)}s',
                   onChanged: (v) =>
                       _changeCrossfadeDuration(context, v.round()),
                 ),

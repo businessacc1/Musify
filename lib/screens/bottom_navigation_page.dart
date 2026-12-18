@@ -34,7 +34,6 @@ import 'package:musify/main.dart';
 import 'package:musify/services/settings_manager.dart';
 import 'package:musify/utilities/flutter_bottom_sheet.dart'
     show closeCurrentBottomSheet;
-import 'package:musify/theme/app_colors.dart' hide deepDark, ultraDarkElevated, warmAmber, deepViolet, nightBlue, glassBorder, glassShadowTop, glassShadowBottom;
 import 'package:musify/widgets/glass_background.dart';
 import 'package:musify/widgets/mini_player.dart';
 

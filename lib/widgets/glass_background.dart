@@ -52,20 +52,3 @@ class _Glow extends StatelessWidget {
     );
   }
 }
-
-/// Deckende Liquid-Glass-Karte: Blur-Ersatz ueber helle Kante + Glanz,
-/// Alpha bewusst hoeher als frueher, damit nichts durchsichtig wirkt.
-BoxDecoration glassCardDecoration({double radius = 24}) {
-  return BoxDecoration(
-    gradient: const LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [Color(0x2EFFFFFF), Color(0x14FFFFFF)],
-    ),
-    borderRadius: BorderRadius.circular(radius),
-    border: Border.all(color: const Color(0x40FFFFFF)),
-    boxShadow: const [
-      BoxShadow(color: Color(0x59000000), blurRadius: 24, offset: Offset(0, 10)),
-    ],
-  );
-}
