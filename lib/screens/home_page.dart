@@ -32,6 +32,8 @@ import 'package:musify/services/listening_stats_service.dart';
 import 'package:musify/services/playlists_manager.dart';
 import 'package:musify/services/settings_manager.dart';
 import 'package:musify/theme/app_typography.dart';
+import 'package:musify/theme/liquid_glass.dart';
+import 'package:musify/utilities/sport_mode.dart';
 import 'package:musify/utilities/app_utils.dart';
 import 'package:musify/utilities/async_loader.dart';
 import 'package:musify/utilities/listening_stats_utils.dart';
@@ -138,11 +140,86 @@ class _HomePageState extends State<HomePage> {
                 );
               },
             ),
+            _buildSportModeCard(),
             _buildSuggestedPlaylists(playlistHeight),
             _buildSuggestedPlaylists(playlistHeight, showOnlyLiked: true),
             _buildCurrentMonthRecapSection(),
             _buildRecommendedSongsSection(),
             const MiniPlayerBottomSpace(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Sport-Modus: ein Tipp startet die Sport-Playlist und Strava.
+  Widget _buildSportModeCard() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 16, 4, 4),
+      child: LiquidGlassContainer(
+        radius: 24,
+        opacity: 0.25,
+        color: accentGreen,
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+        onTap: () => startSportMode(context),
+        child: Row(
+          children: [
+            Container(
+              width: 52,
+              height: 52,
+              decoration: BoxDecoration(
+                color: accentGreen,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: const Icon(
+                FluentIcons.trophy_24_filled,
+                color: ultraDark,
+                size: 28,
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    'Sport-Modus',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  ValueListenableBuilder<String?>(
+                    valueListenable: sportPlaylistId,
+                    builder: (_, playlistId, __) {
+                      final title = sportPlaylistTitle(playlistId);
+                      return Text(
+                        title == null
+                            ? 'Playlist wählen + Strava öffnen'
+                            : '$title + Strava öffnen',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Color(0xCCFFFFFF),
+                          fontSize: 13.5,
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            const Icon(
+              FluentIcons.play_circle_24_filled,
+              color: accentGreen,
+              size: 40,
+            ),
           ],
         ),
       ),

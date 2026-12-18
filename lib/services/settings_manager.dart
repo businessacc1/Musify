@@ -108,6 +108,12 @@ final preloadCount = ValueNotifier<int>(
   Hive.box('settings').get('preloadCount', defaultValue: 3),
 );
 
+// Sport-Modus: Playlist (ytid), die der Sport-Button auf der
+// Startseite abspielt. null = noch keine gewaehlt.
+final sportPlaylistId = ValueNotifier<String?>(
+  Hive.box('settings').get('sportPlaylistId')?.toString(),
+);
+
 // Battery saver: reduces background activity and prefers pure-black UI
 // (OLED-friendly). All playback features (preload, crossfade, EQ) stay on.
 final batterySaverEnabled = ValueNotifier<bool>(
@@ -227,6 +233,7 @@ void reloadSettingsFromStorage() {
     'batterySaverEnabled',
     defaultValue: false,
   );
+  sportPlaylistId.value = settings.get('sportPlaylistId')?.toString();
 
   // Theme mode stays on system and language stays on English.
   themeModeSetting = 0;

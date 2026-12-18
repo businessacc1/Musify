@@ -163,6 +163,83 @@ List<Map> resolvePinnedPlaylists(List<String> ids) {
 
 const pinnedPlaylistsLimit = 5;
 
+// --- Sport-Modus -----------------------------------------------------
+
+/// Alle Playlists, die als Sport-Playlist wählbar sind: eigene
+/// (inkl. Ordner, flach), gelikte und per YouTube-Link hinzugefügte.
+/// Per ytid dedupliziert, ohne Künstler-"Playlists".
+List<Map> sportSelectablePlaylists() {
+  final result = <Map>[];
+  final seen = <String>{};
+  void collect(dynamic playlist) {
+    if (playlist is! Map || isArtistPlaylist(playlist)) return;
+    final id = _playlistId(playlist['ytid']);
+    if (id == null || !seen.add(id)) return;
+    result.add(playlist);
+  }
+
+  for (final playlist in userCustomPlaylists.value) {
+    collect(playlist);
+  }
+  for (final folder in userPlaylistFolders.value) {
+    final folderPlaylists = folder['playlists'];
+    if (folderPlaylists is List) {
+      for (final playlist in folderPlaylists) {
+        collect(playlist);
+      }
+    }
+  }
+  for (final playlist in userLikedPlaylists.value) {
+    collect(playlist);
+  }
+  for (final id in userPlaylists.value) {
+    final playlistId = _playlistId(id);
+    if (playlistId == null || !seen.add(playlistId)) continue;
+    result.add({'ytid': playlistId, 'title': 'YouTube-Playlist', 'list': []});
+  }
+  return result;
+}
+
+/// Titel der Sport-Playlist für Anzeigen, null wenn keine gewählt
+/// oder die Playlist nicht (mehr) existiert.
+String? sportPlaylistTitle(String? playlistId) {
+  final id = _playlistId(playlistId);
+  if (id == null) return null;
+  final playlist = _searchAppPlaylistsById(id);
+  final title = playlist?['title']?.toString().trim();
+  if (title != null && title.isNotEmpty) return title;
+  return userPlaylists.value.contains(id) ? 'YouTube-Playlist' : null;
+}
+
+/// Songs der Sport-Playlist laden. Eigene Playlists kommen aus der
+/// gespeicherten Liste, YouTube-/gelikte Playlists werden bei Bedarf
+/// nachgeladen. Leere Liste = Playlist leer oder nicht gefunden.
+Future<List<Map>> loadSportPlaylistSongs(String playlistId) async {
+  final id = _playlistId(playlistId);
+  if (id == null) return [];
+  try {
+    final known = _searchAppPlaylistsById(id);
+    final knownList = known?['list'];
+    if (knownList is List && knownList.isNotEmpty) {
+      return knownList.whereType<Map>().toList();
+    }
+    // Eigene Playlist ohne Songs ist wirklich leer, kein Nachladen.
+    if (id.startsWith('customId-')) return [];
+    final fetched = await getPlaylistInfoForWidget(id);
+    final fetchedList = fetched?['list'];
+    if (fetchedList is List) {
+      return fetchedList.whereType<Map>().toList();
+    }
+  } catch (e, stackTrace) {
+    logger.log(
+      'Error loading sport playlist songs',
+      error: e,
+      stackTrace: stackTrace,
+    );
+  }
+  return [];
+}
+
 var _playlistLikeUpdateToken = 0;
 final _latestPlaylistLikeUpdateTokens = <String, int>{};
 

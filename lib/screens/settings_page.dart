@@ -41,6 +41,7 @@ import 'package:musify/theme/app_themes.dart';
 import 'package:musify/utilities/flutter_toast.dart';
 import 'package:musify/utilities/listening_stats_utils.dart';
 import 'package:musify/utilities/platform_utils.dart';
+import 'package:musify/utilities/sport_mode.dart';
 import 'package:musify/widgets/confirmation_dialog.dart';
 import 'package:musify/widgets/custom_bar.dart';
 import 'package:musify/widgets/listening_spline_chart.dart';
@@ -62,6 +63,7 @@ class SettingsPage extends StatelessWidget {
       child: Column(
         children: <Widget>[
           _buildPreferencesSection(context),
+          _buildSportSection(context),
           if (!offlineMode.value) _buildOnlineFeaturesSection(context),
           _buildEqualizerSection(context),
           _buildToolsSection(context),
@@ -183,6 +185,48 @@ class SettingsPage extends StatelessWidget {
               );
             },
           ),
+      ],
+    );
+  }
+
+  Widget _buildSportSection(BuildContext context) {
+    return Column(
+      children: [
+        const SectionHeader(
+          title: 'Sport-Modus',
+          icon: FluentIcons.trophy_24_filled,
+        ),
+        ValueListenableBuilder<String?>(
+          valueListenable: sportPlaylistId,
+          builder: (_, playlistId, __) {
+            final title = sportPlaylistTitle(playlistId);
+            return CustomBar(
+              'Sport-Playlist',
+              FluentIcons.text_bullet_list_24_filled,
+              clean: true,
+              description: title ?? 'Keine gewählt',
+              trailing: const Icon(
+                FluentIcons.chevron_right_24_regular,
+                size: 22,
+              ),
+              onTap: () async {
+                final picked = await showSportPlaylistPicker(context);
+                if (!context.mounted || picked == null) return;
+                await saveSportPlaylist(picked);
+                if (context.mounted) {
+                  showToast(context, 'Sport-Playlist gespeichert.');
+                }
+              },
+            );
+          },
+        ),
+        CustomBar(
+          'Sport-Modus starten',
+          FluentIcons.play_circle_24_filled,
+          clean: true,
+          description: 'Playlist abspielen + Strava öffnen',
+          onTap: () => startSportMode(context),
+        ),
       ],
     );
   }

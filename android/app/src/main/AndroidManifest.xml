@@ -20,6 +20,12 @@
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="https" />
         </intent>
+        <!-- Sport-Modus: Strava per Deep Link öffnen -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="strava" />
+        </intent>
+        <package android:name="com.strava" />
     </queries>
 
     <!-- Required to query activities that can process text, see:
