@@ -361,6 +361,7 @@ class LiquidGlassAccentCard extends StatelessWidget {
     super.key,
     required this.child,
     this.isActive = false,
+    this.filled = false,
     this.color,
     this.radius = 24,
     this.padding,
@@ -370,6 +371,10 @@ class LiquidGlassAccentCard extends StatelessWidget {
 
   final Widget child;
   final bool isActive;
+
+  /// Voll gefuellt (Accent-Gruen oder [color]) statt fast
+  /// transparent: fuer Filled-Buttons mit dunklem Text (A2).
+  final bool filled;
   final Color? color;
   final double radius;
   final EdgeInsetsGeometry? padding;
@@ -385,12 +390,18 @@ class LiquidGlassAccentCard extends StatelessWidget {
       padding: padding,
       margin: margin,
       decoration: BoxDecoration(
-        color: (color ?? (isLight ? theme.colorScheme.surfaceContainerLow : ultraDarkElevated))
-            .withValues(alpha: 0.06),
+        color: filled
+            ? (color ?? accentGreen)
+            : (color ?? (isLight ? theme.colorScheme.surfaceContainerLow : ultraDarkElevated))
+                .withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(radius),
         border: Border.fromBorderSide(
           BorderSide(
-            color: isActive ? accentGreen : glassBorder,
+            color: filled
+                ? (color ?? accentGreen)
+                : isActive
+                ? accentGreen
+                : glassBorder,
             width: isActive ? 2 : 1,
           ),
         ),

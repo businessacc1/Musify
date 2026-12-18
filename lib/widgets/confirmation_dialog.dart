@@ -46,7 +46,12 @@ class ConfirmationDialog extends StatelessWidget {
 
     return Dialog(
       backgroundColor: Colors.transparent,
-      child: LiquidGlassContainer(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: 400,
+          maxHeight: MediaQuery.sizeOf(context).height * 0.85,
+        ),
+        child: LiquidGlassContainer(
         radius: 24,
         opacity: 1.0, // fully opaque dialog
         padding: const EdgeInsets.all(24),
@@ -74,10 +79,16 @@ class ConfirmationDialog extends StatelessWidget {
             ),
             if (confirmationMessage != null) ...[
               const SizedBox(height: 12),
-              Text(
-                confirmationMessage!,
-                style: TextStyle(color: colorScheme.onSurfaceVariant),
-                textAlign: TextAlign.center,
+              // Lange Nachrichten scrollen statt zu ueberlaufen (A4).
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 220),
+                child: SingleChildScrollView(
+                  child: Text(
+                    confirmationMessage!,
+                    style: TextStyle(color: colorScheme.onSurfaceVariant),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
               ),
             ],
             const SizedBox(height: 24),
@@ -104,12 +115,14 @@ class ConfirmationDialog extends StatelessWidget {
                 ),
                 LiquidGlassAccentCard(
                   radius: 12,
+                  filled: true,
+                  color: isDangerous ? colorScheme.error : null,
                   padding: EdgeInsets.zero,
                   child: TextButton(
                     onPressed: onSubmit,
                     style: AppButtons.text(
                       foregroundColor: isDangerous
-                          ? colorScheme.error
+                          ? Colors.white
                           : ultraDark,
                     ),
                     child: Text(
@@ -122,6 +135,7 @@ class ConfirmationDialog extends StatelessWidget {
               ],
             ),
           ],
+        ),
         ),
       ),
     );

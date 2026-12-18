@@ -42,19 +42,31 @@ class GlassDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isLight = theme.brightness == Brightness.light;
     return Dialog(
       backgroundColor: Colors.transparent,
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: maxWidth),
+        constraints: BoxConstraints(
+          maxWidth: maxWidth,
+          maxHeight: MediaQuery.sizeOf(context).height * 0.85,
+        ),
         child: Container(
           padding: padding,
           decoration: BoxDecoration(
-            // Fully opaque: dialogs must not show the page through them.
-            color: ultraDarkElevated,
+            // Fully opaque and theme-aware: dialogs must not show the
+            // page through them, and text stays readable in light
+            // mode (A1).
+            color: isLight
+                ? theme.colorScheme.surfaceContainerLow
+                : ultraDarkElevated,
             borderRadius: BorderRadius.circular(radius),
-            border: Border.all(color: glassBorder),
+            border: Border.all(
+              color: isLight ? theme.colorScheme.outlineVariant : glassBorder,
+            ),
           ),
-          child: child,
+          // Lange Inhalte scrollen statt zu ueberlaufen (A4).
+          child: SingleChildScrollView(child: child),
         ),
       ),
     );
@@ -174,13 +186,15 @@ class GlassDialogAction extends StatelessWidget {
       case _DialogActionVariant.filled:
         return LiquidGlassAccentCard(
           radius: 12,
+          filled: true,
+          color: isDestructive ? destructiveColor : null,
           // No container padding: the button padding (AppButtons) is
           // the whole pill, otherwise the action grows twice.
           padding: EdgeInsets.zero,
           child: TextButton(
             onPressed: onPressed,
             style: AppButtons.text(
-              foregroundColor: isDestructive ? destructiveColor : ultraDark,
+              foregroundColor: isDestructive ? Colors.white : ultraDark,
             ),
             child: Text(
               label,

@@ -381,10 +381,12 @@ void showAddToPlaylistDialog(
     }
   }
 
+  final outerContext = context;
   showDialog(
     context: context,
     builder: (BuildContext context) {
       final colorScheme = Theme.of(context).colorScheme;
+      final isLight = Theme.of(context).brightness == Brightness.light;
 
       void addTo(Map playlist) {
         if (song != null) {
@@ -403,8 +405,10 @@ void showAddToPlaylistDialog(
       }
 
       return Dialog(
-        // Deckend: kein Durchscheinen der Seite dahinter.
-        backgroundColor: ultraDarkElevated,
+        // Deckend und themeabhaengig: kein Durchscheinen der Seite
+        // dahinter, Text im Light-Mode lesbar (A1).
+        backgroundColor:
+            isLight ? colorScheme.surfaceContainerLow : ultraDarkElevated,
         surfaceTintColor: Colors.transparent,
         insetPadding: const EdgeInsets.symmetric(
           horizontal: 24,
@@ -412,7 +416,9 @@ void showAddToPlaylistDialog(
         ),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(24),
-          side: const BorderSide(color: glassBorder),
+          side: BorderSide(
+            color: isLight ? colorScheme.outlineVariant : glassBorder,
+          ),
         ),
         child: Semantics(
           label: context.l10n!.addToPlaylist,
@@ -427,13 +433,42 @@ void showAddToPlaylistDialog(
                       horizontal: 24,
                       vertical: 28,
                     ),
-                    child: Text(
-                      context.l10n!.noCustomPlaylists,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: colorScheme.onSurfaceVariant,
-                        fontSize: 15,
-                      ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          context.l10n!.noCustomPlaylists,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: colorScheme.onSurfaceVariant,
+                            fontSize: 15,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        // Leerzustand: direkt Playlist erstellen (A11).
+                        FilledButton(
+                          onPressed: () {
+                            Navigator.pop(context);
+                            showCreatePlaylistDialog(
+                              outerContext,
+                              songToAdd: song,
+                              songsToAdd: songs,
+                            );
+                          },
+                          style: FilledButton.styleFrom(
+                            backgroundColor: accentGreen,
+                            foregroundColor: ultraDark,
+                          ),
+                          child: Text(
+                            context.l10n!.createPlaylist,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   )
                 : ClipRRect(
@@ -442,10 +477,11 @@ void showAddToPlaylistDialog(
                       shrinkWrap: true,
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       itemCount: playlists.length,
-                      separatorBuilder: (_, _) => const Divider(
+                      separatorBuilder: (_, _) => Divider(
                         height: 1,
                         indent: 76,
-                        color: Color(0x1AFFFFFF),
+                        color:
+                            colorScheme.outlineVariant.withValues(alpha: 0.4),
                       ),
                       itemBuilder: (context, index) {
                       final playlist = playlists[index];

@@ -55,7 +55,8 @@ class GlassSnackBar extends SnackBar {
     return SnackBar(
       content: LiquidGlassContainer(
         radius: borderRadius,
-        opacity: opacity,
+        // Deckend genug fuer lesbaren Text ueber Inhalten (A1/A2).
+        opacity: opacity < 0.5 ? 0.95 : opacity,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -75,8 +76,10 @@ class GlassSnackBar extends SnackBar {
             ),
             if (actionLabel != null && onActionPressed != null) ...[
               const SizedBox(width: 12),
-              LiquidGlassAccentCard(
+              Flexible(
+                child: LiquidGlassAccentCard(
                 radius: 8,
+                filled: true,
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 child: TextButton(
                   onPressed: () {
@@ -95,6 +98,7 @@ class GlassSnackBar extends SnackBar {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontWeight: FontWeight.w600, fontSize: AppType.sizeBodySmall),
                   ),
+                ),
                 ),
               ),
             ],
@@ -163,7 +167,7 @@ class GlassToast extends SnackBar {
     return SnackBar(
       content: LiquidGlassContainer(
         radius: borderRadius,
-        opacity: opacity,
+        opacity: opacity < 0.5 ? 0.95 : opacity,
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         child: Row(
           mainAxisSize: MainAxisSize.min,

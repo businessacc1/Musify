@@ -188,6 +188,7 @@ class GlassEmptyStateVariants {
       action: onAction != null
           ? LiquidGlassAccentCard(
               radius: 12,
+              filled: true,
               padding: EdgeInsets.zero, // button padding is the pill (AppButtons)
               child: TextButton(
                 onPressed: onAction,
@@ -244,6 +245,7 @@ class GlassEmptyStateVariants {
       action: onRetry != null
           ? LiquidGlassAccentCard(
               radius: 12,
+              filled: true,
               padding: EdgeInsets.zero, // button padding is the pill (AppButtons)
               child: TextButton(
                 onPressed: onRetry,
@@ -281,6 +283,7 @@ class GlassEmptyStateVariants {
       action: onCreate != null
           ? LiquidGlassAccentCard(
               radius: 12,
+              filled: true,
               padding: EdgeInsets.zero, // button padding is the pill (AppButtons)
               child: TextButton(
                 onPressed: onCreate,
@@ -318,6 +321,7 @@ class GlassEmptyStateVariants {
       action: onExplore != null
           ? LiquidGlassAccentCard(
               radius: 12,
+              filled: true,
               padding: EdgeInsets.zero, // button padding is the pill (AppButtons)
               child: TextButton(
                 onPressed: onExplore,
@@ -344,6 +348,7 @@ class GlassEmptyStateVariants {
       action: onDownload != null
           ? LiquidGlassAccentCard(
               radius: 12,
+              filled: true,
               padding: EdgeInsets.zero, // button padding is the pill (AppButtons)
               child: TextButton(
                 onPressed: onDownload,
@@ -383,6 +388,7 @@ class GlassEmptyStateVariants {
       action: onRetry != null
           ? LiquidGlassAccentCard(
               radius: 12,
+              filled: true,
               padding: EdgeInsets.zero, // button padding is the pill (AppButtons)
               child: TextButton(
                 onPressed: onRetry,

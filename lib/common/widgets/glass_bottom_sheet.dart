@@ -46,21 +46,36 @@ class GlassBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isLight = theme.brightness == Brightness.light;
+    // Themeabhaengig deckend, damit Text im Light-Mode lesbar
+    // bleibt (A1).
+    final background =
+        isLight ? theme.colorScheme.surfaceContainerLow : ultraDarkElevated;
     return Container(
       decoration: BoxDecoration(
-        // Fully opaque sheet background.
-        color: ultraDarkElevated,
+        color: background,
         borderRadius: BorderRadius.vertical(top: Radius.circular(radius)),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.vertical(top: Radius.circular(radius)),
         child: Container(
-          color: ultraDarkElevated,
+          color: background,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               if (showDragHandle) _DragHandle(opacity: opacity),
-              Padding(padding: padding, child: child),
+              Flexible(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxHeight: MediaQuery.sizeOf(context).height * 0.85,
+                  ),
+                  child: SingleChildScrollView(
+                    padding: padding,
+                    child: child,
+                  ),
+                ),
+              ),
               // Safe area padding for bottom
               SizedBox(height: MediaQuery.of(context).padding.bottom),
             ],
@@ -235,6 +250,8 @@ class GlassActionSheetAction extends StatelessWidget {
       case _ActionSheetActionVariant.primary:
         return LiquidGlassAccentCard(
           radius: 16,
+          filled: true,
+          color: isDestructive ? destructiveColor : null,
           padding: const EdgeInsets.symmetric(vertical: 12),
           child: Material(
             color: Colors.transparent,
@@ -250,7 +267,7 @@ class GlassActionSheetAction extends StatelessWidget {
                     if (icon != null) ...[
                       IconTheme(
                         data: IconThemeData(
-                          color: isDestructive ? destructiveColor : ultraDark,
+                          color: isDestructive ? Colors.white : ultraDark,
                           size: 20,
                         ),
                         child: icon!,
@@ -263,7 +280,7 @@ class GlassActionSheetAction extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          color: isDestructive ? destructiveColor : ultraDark,
+                          color: isDestructive ? Colors.white : ultraDark,
                           fontWeight: FontWeight.w600,
                           fontSize: AppType.sizeTitleSmall,
                         ),
