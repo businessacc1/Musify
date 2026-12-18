@@ -305,6 +305,7 @@ class _SearchPageState extends State<SearchPage> {
     final showQueries = _suggestions.isNotEmpty || _activeQuery.isEmpty;
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(title: Text(context.l10n!.search)),
       body: SingleChildScrollView(
         padding: commonSingleChildScrollViewPadding,

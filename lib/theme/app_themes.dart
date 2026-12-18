@@ -255,7 +255,7 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     ),
     appBarTheme: base.appBarTheme.copyWith(
-      backgroundColor: bgColor,
+      backgroundColor: Colors.transparent,
       foregroundColor: effectiveColorScheme.primary,
       elevation: 0,
       scrolledUnderElevation: 0,
