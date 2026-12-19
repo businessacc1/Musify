@@ -32,7 +32,7 @@ import 'package:musify/services/listening_stats_service.dart';
 import 'package:musify/services/playlists_manager.dart';
 import 'package:musify/services/settings_manager.dart';
 import 'package:musify/theme/app_typography.dart';
-import 'package:musify/theme/liquid_glass.dart';
+import 'package:musify/theme/liquid_glass.dart' hide accentGreen;
 import 'package:musify/utilities/sport_mode.dart';
 import 'package:musify/utilities/app_utils.dart';
 import 'package:musify/utilities/async_loader.dart';
